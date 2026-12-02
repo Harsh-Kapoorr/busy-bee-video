@@ -1,13 +1,34 @@
-const CACHE_VERSION = 'localcut-v1';
+const CACHE_VERSION = 'localcut-v2';
 const APP_SHELL = [
   '/',
+  '/boot.js',
   '/manifest.webmanifest',
   '/favicon.svg',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_VERSION)
+      .then(async (cache) => {
+        await cache.addAll(APP_SHELL);
+        try {
+          const res = await fetch('/sw-precache.json');
+          if (res.ok) {
+            const extraUrls = await res.json();
+            if (Array.isArray(extraUrls)) {
+              await Promise.all(
+                extraUrls.map((u) =>
+                  typeof u === 'string' ? cache.add(u).catch(() => {}) : Promise.resolve()
+                )
+              );
+            }
+          }
+        } catch {
+          // sw-precache.json is optional during dev server runs
+        }
+      })
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -19,6 +40,25 @@ self.addEventListener('activate', (event) => {
         Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)))
       )
       .then(() => self.clients.claim())
+      .then(() =>
+        self.clients.matchAll({ type: 'window' }).then((clients) =>
+          caches.open(CACHE_VERSION).then((cache) =>
+            Promise.all(
+              clients.map((client) => {
+                try {
+                  const u = new URL(client.url);
+                  if (u.origin === self.location.origin) {
+                    return cache.add(u.href).catch(() => {});
+                  }
+                } catch {
+                  // ignore
+                }
+                return Promise.resolve();
+              })
+            )
+          )
+        )
+      )
   );
 });
 

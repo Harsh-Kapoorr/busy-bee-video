@@ -220,6 +220,7 @@ export async function probeMediaFile(file: File): Promise<MediaProbeInfo> {
 
     let audioBitrate: number | null = null;
     if (audioTrack) {
+      await ensureAacEncoder().catch(() => {});
       try {
         const aStats = await audioTrack.computePacketStats(80);
         if (aStats.averageBitrate > 0) {
