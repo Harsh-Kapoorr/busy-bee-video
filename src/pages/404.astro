@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found — LocalCut"
+  description="The requested LocalCut video tool page could not be found."
+  canonicalPath="/404"
+>
+  <main class="min-h-dvh flex flex-col items-center justify-center px-4 text-center">
+    <p class="font-mono-tabular text-sm mb-2" style="color: var(--accent-cyan);">404</p>
+    <h1 class="text-3xl font-bold mb-3">Tool not found</h1>
+    <p class="mb-6 text-sm" style="color: var(--text-secondary);">
+      Head back to the studio to compress, trim, convert, or edit videos 100% locally.
+    </p>
+    <a
+      href="/"
+      class="inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-medium text-white min-h-[44px]"
+      style="background-color: var(--accent-primary);"
+    >
+      Back to LocalCut Studio
+    </a>
+  </main>
+</BaseLayout>

@@ -1,0 +1,97 @@
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { join, extname } from 'node:path';
+
+const DIST_DIR = join(process.cwd(), 'dist');
+const portIdx = process.argv.indexOf('--port');
+const PORT = portIdx !== -1 ? Number(process.argv[portIdx + 1]) : 4321;
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.wasm': 'application/wasm',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+const SECURITY_HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I=' 'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy':
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+};
+
+async function resolveFile(urlPath) {
+  const cleanPath = decodeURIComponent(urlPath.split('?')[0] || '/');
+  const candidates = [];
+
+  if (cleanPath === '/') {
+    candidates.push(join(DIST_DIR, 'index.html'));
+  } else {
+    const trimmed = cleanPath.replace(/^\/+/, '');
+    candidates.push(join(DIST_DIR, trimmed));
+    candidates.push(join(DIST_DIR, trimmed, 'index.html'));
+    candidates.push(join(DIST_DIR, `${trimmed}.html`));
+  }
+
+  for (const candidate of candidates) {
+    if (!candidate.startsWith(DIST_DIR)) continue;
+    try {
+      const info = await stat(candidate);
+      if (info.isFile()) return candidate;
+    } catch {
+      // try next
+    }
+  }
+  return null;
+}
+
+const server = createServer(async (req, res) => {
+  try {
+    const filePath = await resolveFile(req.url || '/');
+    if (!filePath) {
+      const notFoundPath = join(DIST_DIR, '404.html');
+      try {
+        const body = await readFile(notFoundPath);
+        res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(body);
+      } catch {
+        res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+      }
+      return;
+    }
+
+    const ext = extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const body = await readFile(filePath);
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      'Content-Type': contentType,
+      'Cache-Control':
+        req.url?.startsWith('/_astro/') || req.url?.startsWith('/wasm/')
+          ? 'public, max-age=31536000, immutable'
+          : 'no-cache',
+    });
+    res.end(body);
+  } catch (err) {
+    res.writeHead(500, { 'Content-Type': 'text/plain' });
+    res.end(String(err));
+  }
+});
+
+server.listen(PORT, 'localhost', () => {
+  console.log(`LocalCut static server listening at http://localhost:${PORT}`);
+});

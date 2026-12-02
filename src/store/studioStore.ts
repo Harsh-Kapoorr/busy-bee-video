@@ -1,0 +1,365 @@
+import { create } from 'zustand';
+import type {
+  CompressOptions,
+  ConvertOptions,
+  DeviceProfile,
+  ExtractAudioOptions,
+  GifOptions,
+  IphoneFixOptions,
+  MediaProbeInfo,
+  MergeOptions,
+  MuteOptions,
+  PreviewSliceResult,
+  ProcessResult,
+  ResizeCropOptions,
+  RotateSpeedOptions,
+  StripMetadataOptions,
+  ToolId,
+  TrimOptions,
+} from '@/engine/types';
+
+export interface BatchItem {
+  id: string;
+  file: File;
+  status: 'queued' | 'processing' | 'done' | 'error';
+  progress: number;
+  result?: ProcessResult;
+  error?: string;
+}
+
+export interface ToolPresetOverride {
+  tool: ToolId;
+  compress?: Partial<CompressOptions>;
+  trim?: Partial<TrimOptions>;
+  convert?: Partial<ConvertOptions>;
+  iphoneFix?: Partial<IphoneFixOptions>;
+  extractAudio?: Partial<ExtractAudioOptions>;
+  resizeCrop?: Partial<ResizeCropOptions>;
+  gif?: Partial<GifOptions>;
+  rotateSpeed?: Partial<RotateSpeedOptions>;
+  stripMetadata?: Partial<StripMetadataOptions>;
+}
+
+interface StudioState {
+  activeTool: ToolId;
+  file: File | null;
+  videoUrl: string | null;
+  probe: MediaProbeInfo | null;
+  isProbing: boolean;
+  thumbnails: string[];
+  currentTime: number;
+  isPlaying: boolean;
+
+  // Multi-file lists (Merge & Batch)
+  mergeFiles: File[];
+  batchItems: BatchItem[];
+  batchOperation: 'compress' | 'convert' | 'mute' | 'extract-audio' | 'strip-metadata';
+
+  // Processing state
+  isProcessing: boolean;
+  progress: number;
+  statusMessage: string;
+  error: string | null;
+  result: ProcessResult | null;
+
+  // 3-second Before/After split-screen preview
+  previewSlice: PreviewSliceResult | null;
+  isGeneratingPreview: boolean;
+
+  // Hardware & UI chrome
+  deviceProfile: DeviceProfile | null;
+  showPrivacyDrawer: boolean;
+  showShortcutsModal: boolean;
+  theme: 'dark' | 'light';
+
+  // Tool options
+  compress: CompressOptions;
+  trim: TrimOptions;
+  convert: ConvertOptions;
+  iphoneFix: IphoneFixOptions;
+  extractAudio: ExtractAudioOptions;
+  mute: MuteOptions;
+  resizeCrop: ResizeCropOptions;
+  gif: GifOptions;
+  merge: MergeOptions;
+  rotateSpeed: RotateSpeedOptions;
+  stripMetadata: StripMetadataOptions;
+
+  // Actions
+  setActiveTool: (tool: ToolId) => void;
+  applyPreset: (preset: ToolPresetOverride) => void;
+  setLoadedMedia: (file: File, probe: MediaProbeInfo, videoUrl: string) => void;
+  setProbing: (isProbing: boolean) => void;
+  setThumbnails: (urls: string[]) => void;
+  clearMedia: () => void;
+  setCurrentTime: (t: number) => void;
+  setIsPlaying: (playing: boolean) => void;
+
+  setMergeFiles: (files: File[]) => void;
+  reorderMergeFiles: (fromIdx: number, toIdx: number) => void;
+  removeMergeFile: (idx: number) => void;
+
+  setBatchItems: (items: BatchItem[]) => void;
+  updateBatchItem: (id: string, patch: Partial<BatchItem>) => void;
+  setBatchOperation: (op: StudioState['batchOperation']) => void;
+
+  setProcessing: (isProcessing: boolean, statusMessage?: string) => void;
+  setProgress: (progress: number) => void;
+  setError: (error: string | null) => void;
+  setResult: (result: ProcessResult | null) => void;
+
+  setPreviewSlice: (slice: PreviewSliceResult | null) => void;
+  setGeneratingPreview: (v: boolean) => void;
+
+  setDeviceProfile: (profile: DeviceProfile) => void;
+  setShowPrivacyDrawer: (open: boolean) => void;
+  setShowShortcutsModal: (open: boolean) => void;
+  toggleTheme: () => void;
+
+  updateCompress: (patch: Partial<CompressOptions>) => void;
+  updateTrim: (patch: Partial<TrimOptions>) => void;
+  updateConvert: (patch: Partial<ConvertOptions>) => void;
+  updateIphoneFix: (patch: Partial<IphoneFixOptions>) => void;
+  updateExtractAudio: (patch: Partial<ExtractAudioOptions>) => void;
+  updateMute: (patch: Partial<MuteOptions>) => void;
+  updateResizeCrop: (patch: Partial<ResizeCropOptions>) => void;
+  updateGif: (patch: Partial<GifOptions>) => void;
+  updateMerge: (patch: Partial<MergeOptions>) => void;
+  updateRotateSpeed: (patch: Partial<RotateSpeedOptions>) => void;
+  updateStripMetadata: (patch: Partial<StripMetadataOptions>) => void;
+}
+
+export const useStudioStore = create<StudioState>((set, get) => ({
+  activeTool: 'compress',
+  file: null,
+  videoUrl: null,
+  probe: null,
+  isProbing: false,
+  thumbnails: [],
+  currentTime: 0,
+  isPlaying: false,
+
+  mergeFiles: [],
+  batchItems: [],
+  batchOperation: 'compress',
+
+  isProcessing: false,
+  progress: 0,
+  statusMessage: '',
+  error: null,
+  result: null,
+
+  previewSlice: null,
+  isGeneratingPreview: false,
+
+  deviceProfile: null,
+  showPrivacyDrawer: false,
+  showShortcutsModal: false,
+  theme: 'dark',
+
+  compress: {
+    mode: 'target-mb',
+    targetMb: 10,
+    qualityTier: 'high',
+    codec: 'avc',
+    autoScaleBpp: true,
+    muteAudio: false,
+    audioBitrateKbps: 128,
+  },
+  trim: {
+    startSec: 0,
+    endSec: 5,
+    mode: 'lossless',
+    cutMode: 'keep',
+  },
+  convert: {
+    targetContainer: 'mp4',
+    videoCodec: 'avc',
+    qualityTier: 'high',
+    preferStreamCopy: true,
+  },
+  iphoneFix: {
+    toneMapHdr: true,
+    qualityTier: 'high',
+    bakeRotation: true,
+  },
+  extractAudio: {
+    format: 'mp3',
+    mp3BitrateKbps: 192,
+  },
+  mute: {
+    keepTrackIndices: [],
+  },
+  resizeCrop: {
+    aspectPreset: '9:16',
+    fitMode: 'blur-fill',
+    bgColor: '#000000',
+    targetWidth: 1080,
+    targetHeight: 1920,
+    cropBox: { x: 0, y: 0, w: 1, h: 1 },
+    qualityTier: 'high',
+  },
+  gif: {
+    format: 'gif',
+    startSec: 0,
+    endSec: 4,
+    fps: 15,
+    width: 480,
+    loopCount: 0,
+    dither: true,
+  },
+  merge: {
+    targetWidth: 1280,
+    targetHeight: 720,
+    targetFps: 30,
+    preferStreamCopy: true,
+    qualityTier: 'high',
+  },
+  rotateSpeed: {
+    rotation: 90,
+    flipH: false,
+    flipV: false,
+    bakePixels: false,
+    speed: 1.0,
+    muteAudio: false,
+    qualityTier: 'high',
+  },
+  stripMetadata: {
+    verifyClean: true,
+  },
+
+  setActiveTool: (tool) =>
+    set({
+      activeTool: tool,
+      error: null,
+      result: null,
+      previewSlice: null,
+    }),
+
+  applyPreset: (preset) =>
+    set((s) => ({
+      activeTool: preset.tool,
+      compress: preset.compress ? { ...s.compress, ...preset.compress } : s.compress,
+      trim: preset.trim ? { ...s.trim, ...preset.trim } : s.trim,
+      convert: preset.convert ? { ...s.convert, ...preset.convert } : s.convert,
+      iphoneFix: preset.iphoneFix ? { ...s.iphoneFix, ...preset.iphoneFix } : s.iphoneFix,
+      extractAudio: preset.extractAudio ? { ...s.extractAudio, ...preset.extractAudio } : s.extractAudio,
+      resizeCrop: preset.resizeCrop ? { ...s.resizeCrop, ...preset.resizeCrop } : s.resizeCrop,
+      gif: preset.gif ? { ...s.gif, ...preset.gif } : s.gif,
+      rotateSpeed: preset.rotateSpeed ? { ...s.rotateSpeed, ...preset.rotateSpeed } : s.rotateSpeed,
+    })),
+
+  setLoadedMedia: (file, probe, videoUrl) => {
+    const prevUrl = get().videoUrl;
+    if (prevUrl && prevUrl !== videoUrl) {
+      URL.revokeObjectURL(prevUrl);
+    }
+    const prevThumbs = get().thumbnails;
+    for (const u of prevThumbs) URL.revokeObjectURL(u);
+
+    const dur = Math.max(0.5, probe.duration || 5);
+    set((s) => ({
+      file,
+      probe,
+      videoUrl,
+      isProbing: false,
+      thumbnails: [],
+      currentTime: 0,
+      isPlaying: false,
+      error: null,
+      result: null,
+      previewSlice: null,
+      trim: {
+        ...s.trim,
+        startSec: 0,
+        endSec: Number(dur.toFixed(2)),
+      },
+      gif: {
+        ...s.gif,
+        startSec: 0,
+        endSec: Number(Math.min(dur, 4).toFixed(2)),
+      },
+    }));
+  },
+
+  setProbing: (isProbing) => set({ isProbing }),
+  setThumbnails: (urls) => set({ thumbnails: urls }),
+
+  clearMedia: () => {
+    const prevUrl = get().videoUrl;
+    if (prevUrl) URL.revokeObjectURL(prevUrl);
+    for (const u of get().thumbnails) URL.revokeObjectURL(u);
+    set({
+      file: null,
+      videoUrl: null,
+      probe: null,
+      thumbnails: [],
+      currentTime: 0,
+      isPlaying: false,
+      result: null,
+      previewSlice: null,
+      error: null,
+    });
+  },
+
+  setCurrentTime: (currentTime) => set({ currentTime }),
+  setIsPlaying: (isPlaying) => set({ isPlaying }),
+
+  setMergeFiles: (mergeFiles) => set({ mergeFiles, result: null, error: null }),
+  reorderMergeFiles: (fromIdx, toIdx) =>
+    set((s) => {
+      const next = [...s.mergeFiles];
+      if (fromIdx < 0 || toIdx < 0 || fromIdx >= next.length || toIdx >= next.length) return s;
+      const [moved] = next.splice(fromIdx, 1);
+      if (moved) next.splice(toIdx, 0, moved);
+      return { mergeFiles: next };
+    }),
+  removeMergeFile: (idx) =>
+    set((s) => ({ mergeFiles: s.mergeFiles.filter((_, i) => i !== idx) })),
+
+  setBatchItems: (batchItems) => set({ batchItems }),
+  updateBatchItem: (id, patch) =>
+    set((s) => ({
+      batchItems: s.batchItems.map((it) => (it.id === id ? { ...it, ...patch } : it)),
+    })),
+  setBatchOperation: (batchOperation) => set({ batchOperation }),
+
+  setProcessing: (isProcessing, statusMessage = '') =>
+    set({ isProcessing, statusMessage, progress: isProcessing ? 0 : get().progress }),
+  setProgress: (progress) => set({ progress }),
+  setError: (error) => set({ error, isProcessing: false }),
+  setResult: (result) => set({ result, isProcessing: false, progress: 1 }),
+
+  setPreviewSlice: (previewSlice) => set({ previewSlice, isGeneratingPreview: false }),
+  setGeneratingPreview: (isGeneratingPreview) => set({ isGeneratingPreview }),
+
+  setDeviceProfile: (deviceProfile) => set({ deviceProfile }),
+  setShowPrivacyDrawer: (showPrivacyDrawer) => set({ showPrivacyDrawer }),
+  setShowShortcutsModal: (showShortcutsModal) => set({ showShortcutsModal }),
+
+  toggleTheme: () =>
+    set((s) => {
+      const next = s.theme === 'dark' ? 'light' : 'dark';
+      if (typeof document !== 'undefined') {
+        document.documentElement.setAttribute('data-theme', next);
+      }
+      try {
+        localStorage.setItem('localcut-theme', next);
+      } catch {
+        // ignore
+      }
+      return { theme: next };
+    }),
+
+  updateCompress: (patch) => set((s) => ({ compress: { ...s.compress, ...patch } })),
+  updateTrim: (patch) => set((s) => ({ trim: { ...s.trim, ...patch } })),
+  updateConvert: (patch) => set((s) => ({ convert: { ...s.convert, ...patch } })),
+  updateIphoneFix: (patch) => set((s) => ({ iphoneFix: { ...s.iphoneFix, ...patch } })),
+  updateExtractAudio: (patch) => set((s) => ({ extractAudio: { ...s.extractAudio, ...patch } })),
+  updateMute: (patch) => set((s) => ({ mute: { ...s.mute, ...patch } })),
+  updateResizeCrop: (patch) => set((s) => ({ resizeCrop: { ...s.resizeCrop, ...patch } })),
+  updateGif: (patch) => set((s) => ({ gif: { ...s.gif, ...patch } })),
+  updateMerge: (patch) => set((s) => ({ merge: { ...s.merge, ...patch } })),
+  updateRotateSpeed: (patch) => set((s) => ({ rotateSpeed: { ...s.rotateSpeed, ...patch } })),
+  updateStripMetadata: (patch) => set((s) => ({ stripMetadata: { ...s.stripMetadata, ...patch } })),
+}));

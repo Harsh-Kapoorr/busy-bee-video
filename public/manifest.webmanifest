@@ -1,0 +1,18 @@
+{
+  "name": "LocalCut — 100% Local Studio Video Suite",
+  "short_name": "LocalCut",
+  "description": "Studio-grade, 100% client-side browser video compressor, trimmer, converter, and privacy toolkit. Zero uploads, works offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0C",
+  "theme_color": "#0A0A0C",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

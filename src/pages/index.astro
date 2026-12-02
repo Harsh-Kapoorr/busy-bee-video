@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { StudioApp } from '../studio/StudioApp';
+import { SEO_PAGES } from '../data/seo-pages';
+
+const coreTools = SEO_PAGES.filter((p) => p.category === 'core');
+const compressPresets = SEO_PAGES.filter((p) => p.category === 'compress');
+const convertPairs = SEO_PAGES.filter((p) => p.category === 'convert');
+const workflowPages = SEO_PAGES.filter((p) => p.category === 'workflow');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'LocalCut Studio Video Suite',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any (Web Browser)',
+  url: 'https://localcut.app/',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description:
+    '100% client-side, studio-grade browser video compressor, trimmer, converter, audio extractor, cropper, merger, and privacy metadata stripper.',
+};
+---
+
+<BaseLayout
+  title="LocalCut — 100% Local Studio-Grade Browser Video Suite"
+  description="Compress, trim, convert, crop, mute, merge, and strip GPS metadata from videos 100% locally in your browser. Zero uploads, zero watermarks, works offline."
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialPreset={{ tool: 'compress' }}
+    pageHeadline="LocalCut Video Studio"
+    pageSubheadline="12 studio-grade video tools running 100% locally on your GPU via WebCodecs. Zero uploads, zero watermarks."
+  />
+
+  {/* Below-the-fold full directory of 52 static tools & presets */}
+  <section
+    class="border-t py-12 px-4 sm:px-6"
+    style="border-color: var(--border-subtle); background-color: var(--bg-panel);"
+  >
+    <div class="max-w-6xl mx-auto space-y-10">
+      <div>
+        <h2 class="text-base font-semibold mb-3">12 Core Studio Tools</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {coreTools.map((p) => (
+            <a href={`/${p.slug}`} class="rounded-xl p-3.5 studio-control block">
+              <div class="text-sm font-medium">{p.headline}</div>
+              <div class="text-xs mt-1 line-clamp-2" style="color: var(--text-secondary);">
+                {p.subheadline}
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
+            Platform &amp; Target Size Presets
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            {compressPresets.map((p) => (
+              <a href={`/${p.slug}`} class="px-2.5 py-1.5 rounded-lg text-xs studio-control">
+                {p.headline}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
+            Format &amp; Audio Converters
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            {convertPairs.map((p) => (
+              <a href={`/${p.slug}`} class="px-2.5 py-1.5 rounded-lg text-xs studio-control">
+                {p.headline}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
+            Social Reframing &amp; Privacy Workflows
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            {workflowPages.map((p) => (
+              <a href={`/${p.slug}`} class="px-2.5 py-1.5 rounded-lg text-xs studio-control">
+                {p.headline}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

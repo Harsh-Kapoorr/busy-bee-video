@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { StudioApp } from '../studio/StudioApp';
+import { SEO_PAGES, type SeoPageEntry } from '../data/seo-pages';
+
+export function getStaticPaths() {
+  return SEO_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: SeoPageEntry;
+}
+
+const { page } = Astro.props;
+const relatedPages = SEO_PAGES.filter(
+  (p) => p.slug !== page.slug && (p.category === page.category || p.category === 'core')
+).slice(0, 8);
+const canonicalUrl = new URL('/' + page.slug, Astro.site).toString();
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `LocalCut — ${page.headline}`,
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Any (Web Browser)',
+    url: canonicalUrl,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: page.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: page.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  canonicalPath={`/${page.slug}`}
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialPreset={page.preset}
+    pageHeadline={page.headline}
+    pageSubheadline={page.subheadline}
+  />
+
+  <section
+    class="border-t py-12 px-4 sm:px-6"
+    style="border-color: var(--border-subtle); background-color: var(--bg-panel);"
+  >
+    <div class="max-w-4xl mx-auto space-y-10">
+      <div>
+        <h2 class="text-lg font-semibold mb-3">Why run {page.headline} locally?</h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm" style="color: var(--text-secondary);">
+          {page.highlights.map((h) => (
+            <li class="rounded-xl p-4 studio-control leading-relaxed">{h}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-semibold mb-4">Frequently Asked Questions</h2>
+        <div class="space-y-3">
+          {page.faqs.map((faq) => (
+            <div class="rounded-xl p-4 studio-control">
+              <h3 class="font-medium text-sm">{faq.q}</h3>
+              <p class="mt-2 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+                {faq.a}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold mb-3" style="color: var(--text-secondary);">
+          Related 100% Local Video Tools
+        </h2>
+        <div class="flex flex-wrap gap-2">
+          {relatedPages.map((rel) => (
+            <a href={`/${rel.slug}`} class="px-3 py-1.5 rounded-lg text-xs studio-control">
+              {rel.headline}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
