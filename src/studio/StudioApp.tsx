@@ -78,6 +78,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         const existing = useStudioStore.getState().mergeFiles;
         const combined = [...existing, ...files].slice(0, 20);
         setMergeFiles(combined);
+        window.minilytics?.('goal', 'video_loaded', { tool });
         return;
       }
 
@@ -90,6 +91,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           progress: 0,
         }));
         setBatchItems([...existing, ...added]);
+        window.minilytics?.('goal', 'video_loaded', { tool });
         return;
       }
 
@@ -104,6 +106,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         }
         const url = URL.createObjectURL(selected);
         setLoadedMedia(selected, probed, url);
+        window.minilytics?.('goal', 'video_loaded', { tool });
 
         import('@/engine/processor')
           .then(({ extractFilmstripThumbnails }) => extractFilmstripThumbnails(selected, 8, 128))
@@ -205,12 +208,14 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           setProgress((i + 1) / items.length);
         }
         setProcessing(false);
+        window.minilytics?.('goal', 'export_completed', { tool: 'batch' });
         return;
       }
 
       if (s.activeTool === 'merge') {
         const res = await mediaEngine.merge(s.mergeFiles, s.merge, onProg);
         setResult(res);
+        window.minilytics?.('goal', 'export_completed', { tool: 'merge' });
         return;
       }
 
@@ -311,7 +316,10 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           setProcessing(false);
           return;
       }
-      if (res) setResult(res);
+      if (res) {
+        setResult(res);
+        window.minilytics?.('goal', 'export_completed', { tool: s.activeTool });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Processing failed.');
     } finally {

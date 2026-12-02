@@ -20,6 +20,8 @@ export const HeroCardArc: React.FC<HeroCardArcProps> = ({ onSelectTool }) => {
         {/* Card 1: Far Left — Shrink Video */}
         <button
           type="button"
+          data-ml-goal="hero_tool_click"
+          data-ml-goal-tool="compress"
           onClick={() => onSelectTool('compress')}
           className="hero-arc-card relative overflow-hidden hidden md:flex flex-col justify-between shrink-0 w-[154px] h-[192px] rounded-[22px] p-4 text-left bg-white/95 backdrop-blur-xl border text-[#0B1220] shadow-[0_24px_50px_-20px_rgba(4,18,61,0.32)] cursor-pointer"
           style={{
@@ -47,6 +49,8 @@ export const HeroCardArc: React.FC<HeroCardArcProps> = ({ onSelectTool }) => {
         {/* Card 2: Mid Left — Fix Colors */}
         <button
           type="button"
+          data-ml-goal="hero_tool_click"
+          data-ml-goal-tool="color-filter"
           onClick={() => onSelectTool('color-filter')}
           className="hero-arc-card relative overflow-hidden hidden sm:flex flex-col justify-between shrink-0 w-[162px] h-[202px] rounded-[24px] p-4 text-left text-white border shadow-[0_26px_54px_-18px_rgba(4,18,61,0.38)] cursor-pointer"
           style={{
@@ -75,6 +79,8 @@ export const HeroCardArc: React.FC<HeroCardArcProps> = ({ onSelectTool }) => {
         {/* Card 3: Inner Left — Resize for Reels */}
         <button
           type="button"
+          data-ml-goal="hero_tool_click"
+          data-ml-goal-tool="resize-crop"
           onClick={() => onSelectTool('resize-crop')}
           className="hero-arc-card relative overflow-hidden flex flex-col justify-between shrink-0 w-[170px] h-[210px] rounded-[24px] p-4 text-left bg-white/95 backdrop-blur-xl border text-[#0B1220] shadow-[0_26px_56px_-18px_rgba(4,18,61,0.34)] cursor-pointer"
           style={{
@@ -102,6 +108,8 @@ export const HeroCardArc: React.FC<HeroCardArcProps> = ({ onSelectTool }) => {
         {/* Card 4: Center — Trim & Cut */}
         <button
           type="button"
+          data-ml-goal="hero_tool_click"
+          data-ml-goal-tool="trim"
           onClick={() => onSelectTool('trim')}
           className="hero-arc-center relative overflow-hidden shrink-0 w-[188px] h-[220px] rounded-[26px] p-5 text-left text-white border shadow-[0_30px_64px_-18px_rgba(4,18,61,0.52)] cursor-pointer flex flex-col justify-between"
           style={{
@@ -130,6 +138,8 @@ export const HeroCardArc: React.FC<HeroCardArcProps> = ({ onSelectTool }) => {
         {/* Card 5: Inner Right — Boost Volume */}
         <button
           type="button"
+          data-ml-goal="hero_tool_click"
+          data-ml-goal-tool="volume-boost"
           onClick={() => onSelectTool('volume-boost')}
           className="hero-arc-card relative overflow-hidden flex flex-col justify-between shrink-0 w-[170px] h-[210px] rounded-[24px] p-4 text-left text-white border shadow-[0_26px_56px_-18px_rgba(4,18,61,0.36)] cursor-pointer"
           style={{
@@ -158,6 +168,8 @@ export const HeroCardArc: React.FC<HeroCardArcProps> = ({ onSelectTool }) => {
         {/* Card 6: Mid Right — Grab a Photo */}
         <button
           type="button"
+          data-ml-goal="hero_tool_click"
+          data-ml-goal-tool="extract-frames"
           onClick={() => onSelectTool('extract-frames')}
           className="hero-arc-card relative overflow-hidden hidden sm:flex flex-col justify-between shrink-0 w-[162px] h-[202px] rounded-[24px] p-4 text-left bg-white/95 backdrop-blur-xl border text-[#0B1220] shadow-[0_26px_54px_-18px_rgba(4,18,61,0.32)] cursor-pointer"
           style={{
@@ -185,6 +197,8 @@ export const HeroCardArc: React.FC<HeroCardArcProps> = ({ onSelectTool }) => {
         {/* Card 7: Far Right — Make a GIF */}
         <button
           type="button"
+          data-ml-goal="hero_tool_click"
+          data-ml-goal-tool="gif"
           onClick={() => onSelectTool('gif')}
           className="hero-arc-card relative overflow-hidden hidden md:flex flex-col justify-between shrink-0 w-[154px] h-[192px] rounded-[22px] p-4 text-left text-[#0B1220] border shadow-[0_24px_50px_-20px_rgba(4,18,61,0.32)] cursor-pointer"
           style={{

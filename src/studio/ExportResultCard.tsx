@@ -16,6 +16,7 @@ import {
 import { formatBytes } from './formatters';
 
 export const ExportResultCard: React.FC = () => {
+  const activeTool = useStudioStore((s) => s.activeTool);
   const result = useStudioStore((s) => s.result);
   const file = useStudioStore((s) => s.file);
   const profile = useStudioStore((s) => s.deviceProfile);
@@ -128,6 +129,8 @@ export const ExportResultCard: React.FC = () => {
         <button
           type="button"
           data-testid="download-output-btn"
+          data-ml-goal="download_result"
+          data-ml-goal-tool={activeTool}
           onClick={() => handleDownload(false)}
           className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white min-h-[44px] cursor-pointer flex-1 sm:flex-initial"
           style={{ backgroundColor: 'var(--accent-emerald)' }}
@@ -139,6 +142,8 @@ export const ExportResultCard: React.FC = () => {
         {profile?.storageTier === 1 && (
           <button
             type="button"
+            data-ml-goal="save_to_disk"
+            data-ml-goal-tool={activeTool}
             onClick={() => handleDownload(true)}
             className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium min-h-[44px] studio-control cursor-pointer"
           >
@@ -150,6 +155,8 @@ export const ExportResultCard: React.FC = () => {
         {supportsNativeShare && (
           <button
             type="button"
+            data-ml-goal="share_result"
+            data-ml-goal-tool={activeTool}
             onClick={handleNativeShare}
             className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium min-h-[44px] studio-control cursor-pointer"
           >

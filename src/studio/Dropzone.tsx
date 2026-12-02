@@ -192,6 +192,8 @@ export const Dropzone: React.FC<DropzoneProps> = ({
               <button
                 type="button"
                 data-testid="browse-file-btn"
+                data-ml-goal="choose_video_click"
+                data-ml-goal-tool={activeTool}
                 onClick={(e) => {
                   e.stopPropagation();
                   inputRef.current?.click();
@@ -334,6 +336,8 @@ export const Dropzone: React.FC<DropzoneProps> = ({
               <button
                 key={tool.id}
                 type="button"
+                data-ml-goal="tool_card_click"
+                data-ml-goal-tool={tool.id}
                 onClick={() => handleSelectTool(tool.id)}
                 className="studio-bento-card rounded-2xl p-4 text-left cursor-pointer flex flex-col justify-between gap-3"
                 style={

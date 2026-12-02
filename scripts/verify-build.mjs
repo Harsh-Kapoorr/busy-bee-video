@@ -18,6 +18,7 @@ const ALLOWED_EXTERNAL_PREFIXES = [
   'http://www.w3.org/',
   'https://www.w3.org/',
   'https://trydemotion.com',
+  'https://minilytics.harsh-kapoor0704.workers.dev',
   'https://developer.mozilla.org',
   'https://github.com/',
 ];
