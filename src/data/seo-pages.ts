@@ -38,7 +38,7 @@ function buildEntry(spec: SeedSpec): SeoPageEntry {
   const defaultFaqs: SeoFaq[] = [
     {
       q: `Are my videos uploaded to a server when using ${spec.headline}?`,
-      a: 'No. Busy Bee Video runs 100% inside your browser using hardware-accelerated WebCodecs and OPFS streaming. Zero bytes of your media ever leave your device, enforced by a strict Content-Security-Policy (connect-src self).',
+      a: 'No. Busy Bee Video runs 100% inside your browser using hardware-accelerated WebCodecs and OPFS streaming. Zero bytes of your media ever leave your device, enforced by a strict Content-Security-Policy (only anonymous Minilytics telemetry is allowlisted).',
     },
     {
       q: 'Does this tool add watermarks or require an account?',

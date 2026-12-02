@@ -107,6 +107,8 @@ export const Dropzone: React.FC<DropzoneProps> = ({
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
+            data-ml-goal="add_more_videos_click"
+            data-ml-goal-tool={activeTool}
             onClick={() => inputRef.current?.click()}
             className="electric-pill-btn inline-flex items-center gap-2 rounded-full pl-4 pr-2 py-1.5 text-xs font-semibold cursor-pointer"
           >
@@ -155,7 +157,12 @@ export const Dropzone: React.FC<DropzoneProps> = ({
       {/* Clear, Tactile Frosted Drag & Drop Box Right Inside the Sunlit Hero */}
       <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-4">
         <div
-          onClick={() => inputRef.current?.click()}
+          data-ml-goal="choose_video_click"
+          data-ml-goal-tool={activeTool}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('[data-testid="browse-file-btn"]')) return;
+            inputRef.current?.click();
+          }}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -194,10 +201,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
                 data-testid="browse-file-btn"
                 data-ml-goal="choose_video_click"
                 data-ml-goal-tool={activeTool}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  inputRef.current?.click();
-                }}
+                onClick={() => inputRef.current?.click()}
                 className="electric-pill-btn inline-flex items-center gap-2.5 rounded-full pl-5 pr-2 py-2 text-sm font-semibold min-h-[46px] cursor-pointer"
               >
                 {isBusy ? (

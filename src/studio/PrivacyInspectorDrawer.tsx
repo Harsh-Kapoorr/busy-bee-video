@@ -2,6 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { X, ShieldCheck, WifiOff, Cpu, HardDrive } from 'lucide-react';
 import { useStudioStore } from '@/store/studioStore';
 
+const ALLOWED_ANALYTICS_PREFIXES = [
+  'https://minilytics.harsh-kapoor0704.workers.dev',
+  'https://static.cloudflareinsights.com',
+  'https://cloudflareinsights.com',
+];
+
 export const PrivacyInspectorDrawer: React.FC = () => {
   const open = useStudioStore((s) => s.showPrivacyDrawer);
   const setOpen = useStudioStore((s) => s.setShowPrivacyDrawer);
@@ -18,7 +24,8 @@ export const PrivacyInspectorDrawer: React.FC = () => {
       const ext = entries.filter(
         (e) =>
           e.name.startsWith('http') &&
-          !e.name.startsWith(origin)
+          !e.name.startsWith(origin) &&
+          !ALLOWED_ANALYTICS_PREFIXES.some((prefix) => e.name.startsWith(prefix))
       );
       setExternalRequests(ext.length);
     } catch {
@@ -67,10 +74,10 @@ export const PrivacyInspectorDrawer: React.FC = () => {
             <div>
               <div className="font-medium">Outbound Media Uploads &amp; External Requests</div>
               <div className="font-mono-tabular text-xs mt-1" style={{ color: 'var(--accent-emerald)' }}>
-                {externalRequests} external requests • 0 bytes uploaded
+                {externalRequests} unapproved external requests • 0 bytes of media uploaded
               </div>
               <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-                Enforced by strict browser Content-Security-Policy (<code>connect-src &apos;self&apos;</code>). Open DevTools → Network to verify live.
+                Enforced by strict browser Content-Security-Policy (only anonymous Minilytics telemetry is allowlisted; media never leaves your device). Open DevTools → Network to verify live.
               </p>
             </div>
           </div>

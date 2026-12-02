@@ -1066,6 +1066,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
                 {it.status === 'done' && it.result ? (
                   <button
                     type="button"
+                    data-ml-goal="download_batch_item"
                     onClick={() => saveBlobToUserDevice(it.result!.blob, it.result!.fileName)}
                     className="p-2 rounded-lg studio-panel cursor-pointer"
                     style={{ color: 'var(--accent-emerald)' }}
@@ -1088,6 +1089,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
             <button
               type="button"
               data-testid="download-batch-zip-btn"
+              data-ml-goal="download_batch_zip"
               onClick={handleDownloadBatchZip}
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold text-white min-h-[44px] cursor-pointer"
               style={{ backgroundColor: 'var(--accent-emerald)' }}
@@ -1779,6 +1781,8 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
         <button
           type="button"
           data-testid="generate-preview-btn"
+          data-ml-goal="preview_click"
+          data-ml-goal-tool={activeTool}
           disabled={isGeneratingPreview || isProcessing}
           onClick={onGeneratePreview}
           className="w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-medium min-h-[44px] studio-control cursor-pointer disabled:opacity-50"
@@ -1798,6 +1802,8 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
           <button
             type="button"
             data-testid="run-export-btn"
+            data-ml-goal="export_click"
+            data-ml-goal-tool={activeTool}
             disabled={!canExecute || isProcessing}
             onClick={onRunPrimaryAction}
             className="studio-ink-btn w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold min-h-[48px] cursor-pointer disabled:opacity-50"
