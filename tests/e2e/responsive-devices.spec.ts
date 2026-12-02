@@ -31,7 +31,7 @@ test.describe('Responsive Multi-Device Layout & Touch Target Audit', () => {
 
       // On mobile, verify primary interactive buttons meet >= 44px touch target height
       if (vp.isMobile) {
-        const privacyBtnBox = await page.getByTestId('privacy-verify-btn').boundingBox();
+        const privacyBtnBox = await page.getByTestId('privacy-verify-btn-mobile').boundingBox();
         expect(privacyBtnBox!.height).toBeGreaterThanOrEqual(44);
         const demoBtnBox = await page.getByTestId('try-demo-btn').boundingBox();
         expect(demoBtnBox!.height).toBeGreaterThanOrEqual(44);

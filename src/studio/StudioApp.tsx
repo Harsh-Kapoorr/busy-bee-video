@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useStudioStore, type ToolPresetOverride } from '@/store/studioStore';
 import { mediaEngine } from '@/engine/worker-client';
 import { cleanupOrphanOpfsFiles, requestWakeLock } from '@/engine/io';
-import { TopToolBar } from './TopToolBar';
+import { TopNav } from './TopNav';
+import { HeroAtmosphereCanvas } from './HeroAtmosphereCanvas';
 import { PrivacyInspectorDrawer } from './PrivacyInspectorDrawer';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
+import { CommandPalette } from './CommandPalette';
 import { Dropzone } from './Dropzone';
 import { VideoStage } from './VideoStage';
 import { TimelineScrubber } from './TimelineScrubber';
@@ -26,6 +28,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const initializedRef = useRef(false);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   const activeTool = useStudioStore((s) => s.activeTool);
   const file = useStudioStore((s) => s.file);
@@ -50,7 +53,6 @@ export const StudioApp: React.FC<StudioAppProps> = ({
   const setPreviewSlice = useStudioStore((s) => s.setPreviewSlice);
   const setGeneratingPreview = useStudioStore((s) => s.setGeneratingPreview);
 
-  // Hydrate preset once on mount + run OPFS orphan sweep + probe hardware
   useEffect(() => {
     if (!initializedRef.current && initialPreset) {
       initializedRef.current = true;
@@ -91,7 +93,6 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         return;
       }
 
-      // Single-file studio load
       const selected = files[0]!;
       setProbing(true);
       try {
@@ -104,7 +105,6 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         const url = URL.createObjectURL(selected);
         setLoadedMedia(selected, probed, url);
 
-        // Extract filmstrip thumbnails lazily in background (code-split)
         import('@/engine/processor')
           .then(({ extractFilmstripThumbnails }) => extractFilmstripThumbnails(selected, 8, 128))
           .then((thumbs) => {
@@ -125,7 +125,6 @@ export const StudioApp: React.FC<StudioAppProps> = ({
     [setError, setMergeFiles, setBatchItems, setProbing, setLoadedMedia, setThumbnails]
   );
 
-  // Global clipboard paste support (Cmd+V)
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const files = Array.from(e.clipboardData?.files ?? []);
@@ -252,6 +251,65 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         case 'strip-metadata':
           res = await mediaEngine.stripMetadata(s.file, s.probe, s.stripMetadata, onProg);
           break;
+        case 'extract-frames':
+          res = await mediaEngine.extractFrames(
+            s.file,
+            s.probe,
+            { ...s.extractFrames, timestampSec: s.currentTime },
+            onProg
+          );
+          break;
+        case 'volume-boost':
+          res = await mediaEngine.volumeBoost(s.file, s.probe, s.volumeBoost, onProg);
+          break;
+        case 'loop-video':
+          res = await mediaEngine.loopVideo(s.file, s.probe, s.loopVideo, onProg);
+          break;
+        case 'reverse-video':
+          res = await mediaEngine.reverseVideo(s.file, s.probe, s.reverseVideo, onProg);
+          break;
+        case 'watermark':
+          res = await mediaEngine.watermark(s.file, s.probe, s.watermark, onProg);
+          break;
+        case 'color-filter':
+          res = await mediaEngine.colorFilter(s.file, s.probe, s.colorFilter, onProg);
+          break;
+        case 'replace-audio':
+          res = await mediaEngine.replaceAudio(s.file, s.probe, s.replaceAudio, onProg);
+          break;
+        case 'blur-video':
+          res = await mediaEngine.blurVideo(s.file, s.probe, s.blurVideo, onProg);
+          break;
+        case 'fade-video':
+          res = await mediaEngine.fadeVideo(s.file, s.probe, s.fadeVideo, onProg);
+          break;
+        case 'split-video':
+          res = await mediaEngine.splitVideo(s.file, s.probe, s.splitVideo, onProg);
+          break;
+        case 'timelapse':
+          res = await mediaEngine.timelapse(s.file, s.probe, s.timelapse, onProg);
+          break;
+        case 'letterbox':
+          res = await mediaEngine.letterbox(s.file, s.probe, s.letterbox, onProg);
+          break;
+        case 'change-fps':
+          res = await mediaEngine.changeFps(s.file, s.probe, s.changeFps, onProg);
+          break;
+        case 'image-to-video':
+          res = await mediaEngine.imageToVideo(s.file, s.probe, s.imageToVideo, onProg);
+          break;
+        case 'vignette':
+          res = await mediaEngine.vignette(s.file, s.probe, s.vignette, onProg);
+          break;
+        case 'frame-video':
+          res = await mediaEngine.frameVideo(s.file, s.probe, s.frameVideo, onProg);
+          break;
+        case 'normalize-audio':
+          res = await mediaEngine.normalizeAudio(s.file, s.probe, s.normalizeAudio, onProg);
+          break;
+        case 'video-inspector':
+          setProcessing(false);
+          return;
       }
       if (res) setResult(res);
     } catch (err) {
@@ -263,9 +321,14 @@ export const StudioApp: React.FC<StudioAppProps> = ({
     }
   }, [setError, setResult, setProcessing, setProgress, updateBatchItem]);
 
-  // NLE Keyboard Shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((o) => !o);
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
         return;
@@ -278,6 +341,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         e.preventDefault();
         s.setShowShortcutsModal(!s.showShortcutsModal);
       } else if (e.key === 'Escape') {
+        setCommandOpen(false);
         s.setShowShortcutsModal(false);
         s.setShowPrivacyDrawer(false);
         s.setPreviewSlice(null);
@@ -319,87 +383,132 @@ export const StudioApp: React.FC<StudioAppProps> = ({
       : batchItems.length > 0
     : Boolean(file && probe);
 
+
+
   return (
     <div className="min-h-dvh flex flex-col">
-      <TopToolBar />
-
-      <main className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-4 sm:py-6">
-        {/* Compact Above-the-Fold Tool Header */}
-        <div className="mb-4 sm:mb-5 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-              {pageHeadline || toolMeta.name}
-            </h1>
-            <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-              {pageSubheadline || toolMeta.tagline}
-            </p>
+      {!hasActiveMedia ? (
+        /* Flagship Live WebGL Volumetric Sky + 3D Curved Card Arc + Daylight Editorial Workspace */
+        <div className="relative">
+          {/* Full-bleed live drifting clouds + Antimetal halftone dot-matrix canvas behind hero & 3D card arc */}
+          <div className="absolute top-0 inset-x-0 h-[760px] sm:h-[820px] hero-sky-stage overflow-hidden pointer-events-none">
+            <HeroAtmosphereCanvas />
           </div>
-          <span
-            className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full studio-control"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            100% Local • Zero Uploads • Airplane-Mode Ready
-          </span>
-        </div>
 
-        {/* Error Banner (non-crashing, user-friendly) */}
-        {error && (
-          <div
-            data-testid="studio-error-banner"
-            role="alert"
-            className="mb-4 rounded-xl p-3.5 flex items-start gap-2.5 text-xs sm:text-sm"
-            style={{
-              backgroundColor: 'rgba(244, 63, 94, 0.12)',
-              border: '1px solid rgba(244, 63, 94, 0.35)',
-              color: 'var(--accent-rose)',
-            }}
-          >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
+          <div className="relative z-10">
+            <TopNav
+              overHero
+              showToolRail={false}
+              onOpenCommandPalette={() => setCommandOpen(true)}
+            />
 
-        {/* Main Adaptive Workspace: Dropzone -> NLE Studio Grid */}
-        {!hasActiveMedia ? (
-          <div className="max-w-3xl mx-auto">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6 text-center">
+              {pageHeadline && pageHeadline !== 'Busy Bee' && activeTool === initialPreset?.tool ? (
+                <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-0.035em] text-white leading-[1.05] max-w-3xl mx-auto drop-shadow-[0_2px_18px_rgba(4,18,61,0.28)]">
+                  {pageHeadline}
+                </h1>
+              ) : (
+                <h1 className="max-w-3xl mx-auto drop-shadow-[0_2px_18px_rgba(4,18,61,0.28)]">
+                  <span className="block text-5xl sm:text-7xl font-semibold tracking-[-0.04em] text-white leading-[1.02]">
+                    Free video tools
+                  </span>
+                  <span className="block text-2xl sm:text-4xl font-serif-editorial italic font-normal text-[#FEF08A] mt-1.5">
+                    right in your browser
+                  </span>
+                </h1>
+              )}
+
+              <p className="text-sm sm:text-base text-white/90 mt-3.5 max-w-xl mx-auto leading-relaxed">
+                {pageSubheadline && activeTool === initialPreset?.tool
+                  ? pageSubheadline
+                  : 'Shrink file sizes, trim clips, convert formats, resize for Reels, grab photos, or boost audio. Everything stays private on your device.'}
+              </p>
+            </div>
+
+            {error && (
+              <div className="max-w-3xl mx-auto px-4 sm:px-6 mb-5">
+                <div
+                  data-testid="studio-error-banner"
+                  role="alert"
+                  className="rounded-2xl p-4 flex items-start gap-2.5 text-xs sm:text-sm bg-white text-rose-600 shadow-lg"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              </div>
+            )}
+
             <Dropzone
               multiple={isMultiTool}
               isBusy={isProbing}
               onFilesSelected={handleFilesSelected}
             />
           </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-4 items-start">
-            {/* Left Stage + Timeline + Result */}
-            <div className="space-y-4 min-w-0">
-              {!isMultiTool ? (
-                <>
-                  <VideoStage videoRef={videoRef} />
-                  <TimelineScrubber videoRef={videoRef} />
-                </>
-              ) : (
-                <Dropzone
-                  multiple
-                  isBusy={false}
-                  onFilesSelected={handleFilesSelected}
+        </div>
+      ) : (
+        /* Full-Width Focused Studio Editor Workspace */
+        <>
+          <TopNav
+            overHero={false}
+            showToolRail
+            onOpenCommandPalette={() => setCommandOpen(true)}
+          />
+
+          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div className="mb-5">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em]">
+                {toolMeta.name}
+              </h1>
+              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+                {toolMeta.tagline}
+              </p>
+            </div>
+
+            {error && (
+              <div
+                data-testid="studio-error-banner"
+                role="alert"
+                className="mb-5 rounded-xl p-3.5 flex items-start gap-2.5 text-xs sm:text-sm studio-panel"
+                style={{ borderColor: 'var(--accent-rose)', color: 'var(--accent-rose)' }}
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_350px] gap-6 items-start">
+              <div className="space-y-4 min-w-0">
+                {!isMultiTool ? (
+                  <>
+                    <VideoStage videoRef={videoRef} />
+                    {(activeTool === 'trim' || activeTool === 'gif') && (
+                      <TimelineScrubber videoRef={videoRef} />
+                    )}
+                  </>
+                ) : (
+                  <Dropzone
+                    multiple
+                    compact
+                    isBusy={false}
+                    onFilesSelected={handleFilesSelected}
+                  />
+                )}
+                <ExportResultCard />
+              </div>
+
+              <div className="xl:sticky xl:top-28">
+                <ToolInspector
+                  onRunPrimaryAction={handleRunPrimaryAction}
+                  onGeneratePreview={handleGeneratePreview}
+                  onAddMoreFiles={handleFilesSelected}
                 />
-              )}
-              <ExportResultCard />
+              </div>
             </div>
+          </main>
+        </>
+      )}
 
-            {/* Right Studio Inspector */}
-            <div className="lg:sticky lg:top-[116px]">
-              <ToolInspector
-                onRunPrimaryAction={handleRunPrimaryAction}
-                onGeneratePreview={handleGeneratePreview}
-                onAddMoreFiles={handleFilesSelected}
-              />
-            </div>
-          </div>
-        )}
-      </main>
-
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
       <PrivacyInspectorDrawer />
       <KeyboardShortcutsModal />
     </div>

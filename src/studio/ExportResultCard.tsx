@@ -5,7 +5,7 @@ import {
   HardDriveDownload,
   Share2,
   ShieldCheck,
-  Sparkles,
+  Zap,
 } from 'lucide-react';
 import { useStudioStore } from '@/store/studioStore';
 import {
@@ -62,7 +62,7 @@ export const ExportResultCard: React.FC = () => {
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 shrink-0" style={{ color: 'var(--accent-emerald)' }} />
           <div>
-            <h3 className="text-sm font-semibold">Export Complete</h3>
+            <h3 className="text-sm font-semibold">Done</h3>
             <p className="text-xs font-mono-tabular" style={{ color: 'var(--text-secondary)' }}>
               {result.fileName}
             </p>
@@ -81,7 +81,7 @@ export const ExportResultCard: React.FC = () => {
                 color: 'var(--accent-emerald)',
               }}
             >
-              -{savingsPct}% smaller
+              {savingsPct}% smaller
             </span>
           )}
           <span className="px-2 py-1 rounded-lg studio-control" style={{ color: 'var(--text-secondary)' }}>
@@ -96,11 +96,11 @@ export const ExportResultCard: React.FC = () => {
           style={{
             backgroundColor: result.usedStreamCopy
               ? 'rgba(16, 185, 129, 0.14)'
-              : 'rgba(99, 102, 241, 0.14)',
-            color: result.usedStreamCopy ? 'var(--accent-emerald)' : 'var(--accent-cyan)',
+              : 'rgba(29, 108, 246, 0.12)',
+            color: result.usedStreamCopy ? 'var(--accent-emerald)' : 'var(--accent-primary)',
           }}
         >
-          <Sparkles className="w-3 h-3" />
+          <Zap className="w-3 h-3" />
           <span>{result.engineLabel}</span>
         </span>
         {result.summaryNote && (
@@ -119,12 +119,11 @@ export const ExportResultCard: React.FC = () => {
         >
           <ShieldCheck className="w-4 h-4 shrink-0" />
           <span>
-            Forensic verification: <strong>{result.remainingSensitiveTags.length} sensitive tags remaining</strong> in output file bytes.
+            Verified clean: <strong>{result.remainingSensitiveTags.length} private tags remaining</strong>.
           </span>
         </div>
       )}
 
-      {/* Action Buttons */}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <button
           type="button"

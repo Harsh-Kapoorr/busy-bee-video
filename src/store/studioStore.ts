@@ -1,21 +1,38 @@
 import { create } from 'zustand';
 import type {
+  BlurVideoOptions,
+  ChangeFpsOptions,
+  ColorFilterOptions,
   CompressOptions,
   ConvertOptions,
   DeviceProfile,
   ExtractAudioOptions,
+  ExtractFramesOptions,
+  FadeVideoOptions,
+  FrameVideoOptions,
   GifOptions,
+  ImageToVideoOptions,
   IphoneFixOptions,
+  LetterboxOptions,
+  LoopVideoOptions,
   MediaProbeInfo,
   MergeOptions,
   MuteOptions,
+  NormalizeAudioOptions,
   PreviewSliceResult,
   ProcessResult,
+  ReplaceAudioOptions,
   ResizeCropOptions,
+  ReverseVideoOptions,
   RotateSpeedOptions,
+  SplitVideoOptions,
   StripMetadataOptions,
+  TimelapseOptions,
   ToolId,
   TrimOptions,
+  VignetteOptions,
+  VolumeBoostOptions,
+  WatermarkOptions,
 } from '@/engine/types';
 
 export interface BatchItem {
@@ -84,6 +101,23 @@ interface StudioState {
   merge: MergeOptions;
   rotateSpeed: RotateSpeedOptions;
   stripMetadata: StripMetadataOptions;
+  extractFrames: ExtractFramesOptions;
+  volumeBoost: VolumeBoostOptions;
+  loopVideo: LoopVideoOptions;
+  reverseVideo: ReverseVideoOptions;
+  watermark: WatermarkOptions;
+  colorFilter: ColorFilterOptions;
+  replaceAudio: ReplaceAudioOptions;
+  blurVideo: BlurVideoOptions;
+  fadeVideo: FadeVideoOptions;
+  splitVideo: SplitVideoOptions;
+  timelapse: TimelapseOptions;
+  letterbox: LetterboxOptions;
+  changeFps: ChangeFpsOptions;
+  imageToVideo: ImageToVideoOptions;
+  vignette: VignetteOptions;
+  frameVideo: FrameVideoOptions;
+  normalizeAudio: NormalizeAudioOptions;
 
   // Actions
   setActiveTool: (tool: ToolId) => void;
@@ -127,6 +161,23 @@ interface StudioState {
   updateMerge: (patch: Partial<MergeOptions>) => void;
   updateRotateSpeed: (patch: Partial<RotateSpeedOptions>) => void;
   updateStripMetadata: (patch: Partial<StripMetadataOptions>) => void;
+  updateExtractFrames: (patch: Partial<ExtractFramesOptions>) => void;
+  updateVolumeBoost: (patch: Partial<VolumeBoostOptions>) => void;
+  updateLoopVideo: (patch: Partial<LoopVideoOptions>) => void;
+  updateReverseVideo: (patch: Partial<ReverseVideoOptions>) => void;
+  updateWatermark: (patch: Partial<WatermarkOptions>) => void;
+  updateColorFilter: (patch: Partial<ColorFilterOptions>) => void;
+  updateReplaceAudio: (patch: Partial<ReplaceAudioOptions>) => void;
+  updateBlurVideo: (patch: Partial<BlurVideoOptions>) => void;
+  updateFadeVideo: (patch: Partial<FadeVideoOptions>) => void;
+  updateSplitVideo: (patch: Partial<SplitVideoOptions>) => void;
+  updateTimelapse: (patch: Partial<TimelapseOptions>) => void;
+  updateLetterbox: (patch: Partial<LetterboxOptions>) => void;
+  updateChangeFps: (patch: Partial<ChangeFpsOptions>) => void;
+  updateImageToVideo: (patch: Partial<ImageToVideoOptions>) => void;
+  updateVignette: (patch: Partial<VignetteOptions>) => void;
+  updateFrameVideo: (patch: Partial<FrameVideoOptions>) => void;
+  updateNormalizeAudio: (patch: Partial<NormalizeAudioOptions>) => void;
 }
 
 export const useStudioStore = create<StudioState>((set, get) => ({
@@ -155,7 +206,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   deviceProfile: null,
   showPrivacyDrawer: false,
   showShortcutsModal: false,
-  theme: 'dark',
+  theme: 'light',
 
   compress: {
     mode: 'target-mb',
@@ -226,6 +277,83 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   },
   stripMetadata: {
     verifyClean: true,
+  },
+  extractFrames: {
+    mode: 'single',
+    format: 'png',
+    timestampSec: 0,
+    burstCount: 8,
+  },
+  volumeBoost: {
+    gainPercent: 200,
+    softClip: true,
+  },
+  loopVideo: {
+    loopCount: 3,
+  },
+  reverseVideo: {
+    mode: 'reverse',
+    includeAudio: false,
+  },
+  watermark: {
+    text: '@yourhandle',
+    position: 'bottom-right',
+    opacity: 0.85,
+    fontSize: 100,
+    pillBackground: true,
+  },
+  colorFilter: {
+    preset: 'cinematic',
+    brightness: 100,
+    contrast: 105,
+    saturation: 110,
+  },
+  replaceAudio: {
+    audioFile: null,
+    keepOriginalAudio: false,
+    musicVolume: 100,
+  },
+  blurVideo: {
+    xPercent: 25,
+    yPercent: 25,
+    widthPercent: 40,
+    heightPercent: 30,
+    strength: 18,
+  },
+  fadeVideo: {
+    fadeInSec: 1,
+    fadeOutSec: 1.5,
+    fadeAudio: true,
+  },
+  splitVideo: {
+    segmentSec: 30,
+  },
+  timelapse: {
+    speedMultiplier: 8,
+  },
+  letterbox: {
+    ratio: '2.39:1',
+  },
+  changeFps: {
+    targetFps: 30,
+  },
+  imageToVideo: {
+    audioFile: null,
+    imageFile: null,
+    durationSec: 5,
+  },
+  vignette: {
+    intensity: 0.55,
+    grain: 0,
+  },
+  frameVideo: {
+    borderPx: 36,
+    color: '#FFFFFF',
+    rounded: true,
+  },
+  normalizeAudio: {
+    targetPeakDb: -1,
+    fadeEnds: true,
   },
 
   setActiveTool: (tool) =>
@@ -344,7 +472,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         document.documentElement.setAttribute('data-theme', next);
       }
       try {
-        localStorage.setItem('localcut-theme', next);
+        localStorage.setItem('busybee-theme', next);
       } catch {
         // ignore
       }
@@ -362,4 +490,21 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   updateMerge: (patch) => set((s) => ({ merge: { ...s.merge, ...patch } })),
   updateRotateSpeed: (patch) => set((s) => ({ rotateSpeed: { ...s.rotateSpeed, ...patch } })),
   updateStripMetadata: (patch) => set((s) => ({ stripMetadata: { ...s.stripMetadata, ...patch } })),
+  updateExtractFrames: (patch) => set((s) => ({ extractFrames: { ...s.extractFrames, ...patch } })),
+  updateVolumeBoost: (patch) => set((s) => ({ volumeBoost: { ...s.volumeBoost, ...patch } })),
+  updateLoopVideo: (patch) => set((s) => ({ loopVideo: { ...s.loopVideo, ...patch } })),
+  updateReverseVideo: (patch) => set((s) => ({ reverseVideo: { ...s.reverseVideo, ...patch } })),
+  updateWatermark: (patch) => set((s) => ({ watermark: { ...s.watermark, ...patch } })),
+  updateColorFilter: (patch) => set((s) => ({ colorFilter: { ...s.colorFilter, ...patch } })),
+  updateReplaceAudio: (patch) => set((s) => ({ replaceAudio: { ...s.replaceAudio, ...patch } })),
+  updateBlurVideo: (patch) => set((s) => ({ blurVideo: { ...s.blurVideo, ...patch } })),
+  updateFadeVideo: (patch) => set((s) => ({ fadeVideo: { ...s.fadeVideo, ...patch } })),
+  updateSplitVideo: (patch) => set((s) => ({ splitVideo: { ...s.splitVideo, ...patch } })),
+  updateTimelapse: (patch) => set((s) => ({ timelapse: { ...s.timelapse, ...patch } })),
+  updateLetterbox: (patch) => set((s) => ({ letterbox: { ...s.letterbox, ...patch } })),
+  updateChangeFps: (patch) => set((s) => ({ changeFps: { ...s.changeFps, ...patch } })),
+  updateImageToVideo: (patch) => set((s) => ({ imageToVideo: { ...s.imageToVideo, ...patch } })),
+  updateVignette: (patch) => set((s) => ({ vignette: { ...s.vignette, ...patch } })),
+  updateFrameVideo: (patch) => set((s) => ({ frameVideo: { ...s.frameVideo, ...patch } })),
+  updateNormalizeAudio: (patch) => set((s) => ({ normalizeAudio: { ...s.normalizeAudio, ...patch } })),
 }));

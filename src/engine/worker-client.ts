@@ -181,6 +181,126 @@ class MediaWorkerClient {
     return this.dispatch<ProcessResult>({ type: 'strip-metadata', file, probe, options }, onProgress);
   }
 
+  async extractFrames(
+    file: File,
+    probe: MediaProbeInfo,
+    options: import('./types').ExtractFramesOptions,
+    onProgress?: (p: number) => void
+  ): Promise<ProcessResult> {
+    const mod = await import('./extra-tools');
+    return mod.runExtractFramesTool(file, probe, options, onProgress);
+  }
+
+  async volumeBoost(
+    file: File,
+    probe: MediaProbeInfo,
+    options: import('./types').VolumeBoostOptions,
+    onProgress?: (p: number) => void
+  ): Promise<ProcessResult> {
+    const mod = await import('./extra-tools');
+    return mod.runVolumeBoostTool(file, probe, options, onProgress);
+  }
+
+  async loopVideo(
+    file: File,
+    probe: MediaProbeInfo,
+    options: import('./types').LoopVideoOptions,
+    onProgress?: (p: number) => void
+  ): Promise<ProcessResult> {
+    const mod = await import('./extra-tools');
+    return mod.runLoopVideoTool(file, probe, options, onProgress);
+  }
+
+  async reverseVideo(
+    file: File,
+    probe: MediaProbeInfo,
+    options: import('./types').ReverseVideoOptions,
+    onProgress?: (p: number) => void
+  ): Promise<ProcessResult> {
+    const mod = await import('./extra-tools');
+    return mod.runReverseVideoTool(file, probe, options, onProgress);
+  }
+
+  async watermark(
+    file: File,
+    probe: MediaProbeInfo,
+    options: import('./types').WatermarkOptions,
+    onProgress?: (p: number) => void
+  ): Promise<ProcessResult> {
+    const mod = await import('./extra-tools');
+    return mod.runWatermarkTool(file, probe, options, onProgress);
+  }
+
+  async colorFilter(
+    file: File,
+    probe: MediaProbeInfo,
+    options: import('./types').ColorFilterOptions,
+    onProgress?: (p: number) => void
+  ): Promise<ProcessResult> {
+    const mod = await import('./extra-tools');
+    return mod.runColorFilterTool(file, probe, options, onProgress);
+  }
+
+  async replaceAudio(
+    file: File,
+    probe: MediaProbeInfo,
+    options: import('./types').ReplaceAudioOptions,
+    onProgress?: (p: number) => void
+  ): Promise<ProcessResult> {
+    const mod = await import('./extra-tools');
+    return mod.runReplaceAudioTool(file, probe, options, onProgress);
+  }
+
+  async blurVideo(file: File, probe: MediaProbeInfo, options: import('./types').BlurVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runBlurVideoTool(file, probe, options, onProgress);
+  }
+
+  async fadeVideo(file: File, probe: MediaProbeInfo, options: import('./types').FadeVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runFadeVideoTool(file, probe, options, onProgress);
+  }
+
+  async splitVideo(file: File, probe: MediaProbeInfo, options: import('./types').SplitVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runSplitVideoTool(file, probe, options, onProgress);
+  }
+
+  async timelapse(file: File, probe: MediaProbeInfo, options: import('./types').TimelapseOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runTimelapseTool(file, probe, options, onProgress);
+  }
+
+  async letterbox(file: File, probe: MediaProbeInfo, options: import('./types').LetterboxOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runLetterboxTool(file, probe, options, onProgress);
+  }
+
+  async changeFps(file: File, probe: MediaProbeInfo, options: import('./types').ChangeFpsOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runChangeFpsTool(file, probe, options, onProgress);
+  }
+
+  async imageToVideo(file: File, probe: MediaProbeInfo, options: import('./types').ImageToVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runImageToVideoTool(file, probe, options, onProgress);
+  }
+
+  async vignette(file: File, probe: MediaProbeInfo, options: import('./types').VignetteOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runVignetteTool(file, probe, options, onProgress);
+  }
+
+  async frameVideo(file: File, probe: MediaProbeInfo, options: import('./types').FrameVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runFrameVideoTool(file, probe, options, onProgress);
+  }
+
+  async normalizeAudio(file: File, probe: MediaProbeInfo, options: import('./types').NormalizeAudioOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
+    const mod = await import('./pro-tools');
+    return mod.runNormalizeAudioTool(file, probe, options, onProgress);
+  }
+
   previewSlice(params: {
     file: File;
     probe: MediaProbeInfo;

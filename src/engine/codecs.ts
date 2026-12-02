@@ -70,19 +70,27 @@ export async function transcodeLegacyWithFfmpeg(
   targetExt: 'mp4' | 'webm' | 'mov' | 'mkv',
   onProgress?: (progress: number) => void
 ): Promise<Blob> {
-  const [wasmRes, coreJsRes] = await Promise.all([
-    fetch('/wasm/ffmpeg-core.wasm.gz'),
-    fetch('/wasm/ffmpeg-core.js'),
+  const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+  const [part0Res, part1Res, part2Res, coreJsRes] = await Promise.all([
+    fetch(`${base}/wasm/ffmpeg-core.wasm.gz.part0`),
+    fetch(`${base}/wasm/ffmpeg-core.wasm.gz.part1`),
+    fetch(`${base}/wasm/ffmpeg-core.wasm.gz.part2`),
+    fetch(`${base}/wasm/ffmpeg-core.js`),
   ]);
-  if (!wasmRes.ok || !wasmRes.body) {
-    throw new Error('Could not load local legacy decoder (/wasm/ffmpeg-core.wasm.gz).');
+  if (!part0Res.ok || !part1Res.ok || !part2Res.ok) {
+    throw new Error('Could not load local legacy decoder chunks.');
   }
   if (!coreJsRes.ok) {
     throw new Error('Could not load local legacy decoder script (/wasm/ffmpeg-core.js).');
   }
 
   onProgress?.(0.15);
-  const decompressedStream = wasmRes.body.pipeThrough(new DecompressionStream('gzip'));
+  const gzBlob = new Blob([
+    await part0Res.arrayBuffer(),
+    await part1Res.arrayBuffer(),
+    await part2Res.arrayBuffer(),
+  ]);
+  const decompressedStream = gzBlob.stream().pipeThrough(new DecompressionStream('gzip'));
   const wasmBlob = await new Response(decompressedStream, {
     headers: { 'Content-Type': 'application/wasm' },
   }).blob();

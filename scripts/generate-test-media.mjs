@@ -41,7 +41,7 @@ function generateAll() {
       '-metadata', 'com.apple.quicktime.location.ISO6709=+28.6139+077.2090/',
       '-metadata', 'com.apple.quicktime.make=Apple',
       '-metadata', 'com.apple.quicktime.model=iPhone 16 Pro',
-      '-metadata', 'comment=LocalCut GPS Test Fixture',
+      '-metadata', 'comment=Busy Bee GPS Test Fixture',
       '-metadata:s:v:0', 'rotate=90',
       '-movflags', '+faststart',
       sampleMov,

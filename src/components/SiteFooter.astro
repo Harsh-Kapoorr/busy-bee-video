@@ -1,0 +1,86 @@
+---
+import { SEO_PAGES } from '../data/seo-pages';
+
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const coreTools = SEO_PAGES.filter((p) => p.category === 'core');
+const compressPresets = SEO_PAGES.filter((p) => p.category === 'compress');
+const convertPairs = SEO_PAGES.filter((p) => p.category === 'convert');
+const workflowPages = SEO_PAGES.filter((p) => p.category === 'workflow');
+---
+
+<footer class="bg-[#090B10] text-slate-300 border-t border-white/8 overflow-hidden mt-10">
+  <div class="max-w-5xl mx-auto px-5 sm:px-6 pt-14 pb-8 space-y-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-white/10">
+      <div class="space-y-1.5 max-w-md">
+        <div class="text-white font-semibold text-lg tracking-tight">Busy Bee</div>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Free video tools that run right inside your browser. Your files stay on your device, with no sign up and no watermarks.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+        <span>Private · No uploads · Works offline</span>
+      </div>
+    </div>
+
+    {/* Clean Collapsible Directory (100% static HTML crawlable by Google, visually tidy) */}
+    <details class="group rounded-2xl bg-white/[0.03] border border-white/8 p-4 sm:p-5">
+      <summary class="flex items-center justify-between cursor-pointer list-none text-xs font-medium text-slate-300">
+        <span>Browse all 70 video tools &amp; shortcuts</span>
+        <span class="font-mono-tabular text-[11px] text-slate-500 group-open:rotate-180 transition-transform">▾</span>
+      </summary>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-5 mt-4 border-t border-white/8 text-xs text-slate-400">
+        <div>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-white mb-2.5">Core Tools</h3>
+          <ul class="space-y-1.5">
+            {coreTools.slice(0, 12).map((p) => (
+              <li><a href={`${base}/${p.slug}/`} class="hover:text-white transition">{p.headline}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-white mb-2.5">More &amp; Shrink</h3>
+          <ul class="space-y-1.5">
+            {coreTools.slice(12).map((p) => (
+              <li><a href={`${base}/${p.slug}/`} class="hover:text-white transition">{p.headline}</a></li>
+            ))}
+            {compressPresets.slice(0, 8).map((p) => (
+              <li><a href={`${base}/${p.slug}/`} class="hover:text-white transition">{p.headline}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-white mb-2.5">Converters</h3>
+          <ul class="space-y-1.5">
+            {convertPairs.slice(0, 12).map((p) => (
+              <li><a href={`${base}/${p.slug}/`} class="hover:text-white transition">{p.headline}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-white mb-2.5">Workflows</h3>
+          <ul class="space-y-1.5">
+            {workflowPages.map((p) => (
+              <li><a href={`${base}/${p.slug}/`} class="hover:text-white transition">{p.headline}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <span>Busy Bee Video</span>
+      <a href={`${base}/sitemap-index.xml`} class="hover:text-slate-300 transition">Sitemap</a>
+    </div>
+  </div>
+
+  {/* Monumental Editorial Wordmark */}
+  <div class="w-full select-none pointer-events-none overflow-hidden pt-2" aria-hidden="true">
+    <div
+      class="text-center font-black tracking-[-0.06em] leading-[0.80] uppercase text-white/[0.07]"
+      style="font-size: clamp(3.8rem, 15.5vw, 13.5rem);"
+    >
+      BUSY BEE
+    </div>
+  </div>
+</footer>

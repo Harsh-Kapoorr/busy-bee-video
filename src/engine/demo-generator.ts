@@ -105,11 +105,11 @@ export async function generateLocalDemoVideo(_retriedAacPolyfill = false): Promi
 
     ctx.fillStyle = '#F8FAFC';
     ctx.font = '700 52px sans-serif';
-    ctx.fillText('LOCALCUT STUDIO DEMO', 72, 130);
+    ctx.fillText('BUSY BEE VIDEO DEMO', 72, 130);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '500 24px sans-serif';
-    ctx.fillText('100% Client-Side WebCodecs • 1280x720 • 30fps • 48kHz Stereo', 72, 174);
+    ctx.fillText('By DEmotion (trydemotion.com) • 1280x720 • 30fps • 48kHz Stereo', 72, 174);
 
     const secs = Math.floor(t);
     const framesRem = f % fps;
@@ -142,5 +142,5 @@ export async function generateLocalDemoVideo(_retriedAacPolyfill = false): Promi
   if (!target.buffer) {
     throw new Error('Failed to finalize synthetic demo video.');
   }
-  return new File([target.buffer], 'localcut-demo-720p.mp4', { type: 'video/mp4' });
+  return new File([target.buffer], 'busy-bee-demo-720p.mp4', { type: 'video/mp4' });
 }

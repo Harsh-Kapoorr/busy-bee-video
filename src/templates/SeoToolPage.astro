@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { StudioApp } from '../studio/StudioApp';
+import SiteFooter from '../components/SiteFooter.astro';
 import { SEO_PAGES, type SeoPageEntry } from '../data/seo-pages';
 
 export function getStaticPaths() {
@@ -15,15 +16,16 @@ interface Props {
 }
 
 const { page } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
 const relatedPages = SEO_PAGES.filter(
   (p) => p.slug !== page.slug && (p.category === page.category || p.category === 'core')
 ).slice(0, 8);
-const canonicalUrl = new URL('/' + page.slug, Astro.site).toString();
+const canonicalUrl = new URL(`${base}/${page.slug}/`, Astro.site).toString();
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: `LocalCut — ${page.headline}`,
+    name: `Busy Bee — ${page.headline}`,
     applicationCategory: 'MultimediaApplication',
     operatingSystem: 'Any (Web Browser)',
     url: canonicalUrl,
@@ -57,25 +59,22 @@ const jsonLd = [
 
   <section
     class="border-t py-12 px-4 sm:px-6"
-    style="border-color: var(--border-subtle); background-color: var(--bg-panel);"
+    style="border-color: var(--border-subtle); background-color: var(--bg-canvas);"
   >
-    <div class="max-w-4xl mx-auto space-y-10">
-      <div>
-        <h2 class="text-lg font-semibold mb-3">Why run {page.headline} locally?</h2>
-        <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm" style="color: var(--text-secondary);">
-          {page.highlights.map((h) => (
-            <li class="rounded-xl p-4 studio-control leading-relaxed">{h}</li>
-          ))}
-        </ul>
+    <div class="max-w-5xl mx-auto space-y-8">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm" style="color: var(--text-secondary);">
+        {page.highlights.map((h) => (
+          <div class="rounded-xl p-4 studio-panel leading-relaxed">{h}</div>
+        ))}
       </div>
 
       <div>
-        <h2 class="text-lg font-semibold mb-4">Frequently Asked Questions</h2>
-        <div class="space-y-3">
+        <h2 class="text-base font-semibold mb-3">Frequently Asked Questions</h2>
+        <div class="space-y-2.5">
           {page.faqs.map((faq) => (
-            <div class="rounded-xl p-4 studio-control">
+            <div class="rounded-xl p-4 studio-panel">
               <h3 class="font-medium text-sm">{faq.q}</h3>
-              <p class="mt-2 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              <p class="mt-1.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
                 {faq.a}
               </p>
             </div>
@@ -84,12 +83,12 @@ const jsonLd = [
       </div>
 
       <div>
-        <h2 class="text-sm font-semibold mb-3" style="color: var(--text-secondary);">
-          Related 100% Local Video Tools
+        <h2 class="text-xs font-semibold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
+          Related Tools
         </h2>
         <div class="flex flex-wrap gap-2">
           {relatedPages.map((rel) => (
-            <a href={`/${rel.slug}`} class="px-3 py-1.5 rounded-lg text-xs studio-control">
+            <a href={`${base}/${rel.slug}`} class="px-3 py-1.5 rounded-lg text-xs studio-panel">
               {rel.headline}
             </a>
           ))}
@@ -97,4 +96,6 @@ const jsonLd = [
       </div>
     </div>
   </section>
+
+  <SiteFooter />
 </BaseLayout>

@@ -38,7 +38,7 @@ function buildEntry(spec: SeedSpec): SeoPageEntry {
   const defaultFaqs: SeoFaq[] = [
     {
       q: `Are my videos uploaded to a server when using ${spec.headline}?`,
-      a: 'No. LocalCut runs 100% inside your browser using hardware-accelerated WebCodecs and OPFS streaming. Zero bytes of your media ever leave your device, enforced by a strict Content-Security-Policy (connect-src self).',
+      a: 'No. Busy Bee Video runs 100% inside your browser using hardware-accelerated WebCodecs and OPFS streaming. Zero bytes of your media ever leave your device, enforced by a strict Content-Security-Policy (connect-src self).',
     },
     {
       q: 'Does this tool add watermarks or require an account?',
@@ -46,7 +46,7 @@ function buildEntry(spec: SeedSpec): SeoPageEntry {
     },
     {
       q: 'Does it work on iPhone, iPad, Mac, and Windows?',
-      a: 'Yes. LocalCut adapts automatically to iOS Safari, iPadOS, Android Chrome, macOS, Windows, and Linux with mobile memory guards and native Share Sheet export.',
+      a: 'Yes. Busy Bee Video adapts automatically to iOS Safari, iPadOS, Android Chrome, macOS, Windows, and Linux with mobile memory guards and native Share Sheet export.',
     },
   ];
 
@@ -67,7 +67,7 @@ const SEEDS: SeedSpec[] = [
   // ==================== 12 CORE TOOL HUBS ====================
   {
     slug: 'compress-video',
-    title: 'Smart Video Compressor Online — 100% Local | LocalCut',
+    title: 'Smart Video Compressor Online — 100% Local | Busy Bee',
     description: 'Compress videos to exact MB targets (Discord, WhatsApp, Email) 100% locally in your browser with BPP sharpness guards and zero uploads.',
     headline: 'Smart Video Compressor',
     subheadline: 'Hit exact MB limits (Discord, WhatsApp, Gmail) with perceptual BPP auto-scaling and 3-second split preview.',
@@ -76,7 +76,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'trim-video',
-    title: 'Lossless Video Trimmer & Cutter — Instant | LocalCut',
+    title: 'Lossless Video Trimmer & Cutter — Instant | Busy Bee',
     description: 'Trim and cut videos instantaneously in your browser with lossless keyframe stream-copy or frame-accurate cutting. Zero uploads, zero watermarks.',
     headline: 'Lossless Video Trimmer & Cutter',
     subheadline: 'Trim start/end or cut out the middle instantaneously with lossless stream-copy or frame-accurate WebCodecs.',
@@ -85,7 +85,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'convert-video',
-    title: 'Universal Video Format Converter — Local | LocalCut',
+    title: 'Universal Video Format Converter — Local | Busy Bee',
     description: 'Convert MP4, MOV, MKV, WebM, AVI, and WMV 100% locally in your browser. Instant lossless remux when codecs match, with zero uploads.',
     headline: 'Universal Format Converter',
     subheadline: 'Auto-detects instant lossless remux (MOV → MP4 in ~1s) or transcodes via hardware WebCodecs.',
@@ -94,7 +94,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'iphone-video-converter',
-    title: 'iPhone HDR & HEVC Video Fixer — Rec.709 MP4 | LocalCut',
+    title: 'iPhone HDR & HEVC Video Fixer — Rec.709 MP4 | Busy Bee',
     description: 'Fix washed-out 10-bit Dolby Vision and HLG iPhone MOV videos into crisp universal Rec.709 H.264 MP4 100% locally in your browser.',
     headline: 'iPhone HDR & HEVC Fixer',
     subheadline: 'Tone-map washed-out 10-bit iPhone Dolby Vision / HLG .MOV files into crisp universal Rec.709 H.264 MP4.',
@@ -103,7 +103,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'extract-audio',
-    title: 'Studio Audio Extractor — MP3, WAV & FLAC | LocalCut',
+    title: 'Studio Audio Extractor — MP3, WAV & FLAC | Busy Bee',
     description: 'Extract lossless original audio, high-bitrate MP3, uncompressed WAV, or lossless FLAC from any video 100% locally in your browser.',
     headline: 'Studio Audio Extractor',
     subheadline: 'Pull original lossless streams in <1s, or export 320 kbps MP3, 16-bit PCM WAV, and lossless FLAC.',
@@ -112,7 +112,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'mute-video',
-    title: 'Instant Mute Video — Remove Audio Losslessly | LocalCut',
+    title: 'Instant Mute Video — Remove Audio Losslessly | Busy Bee',
     description: 'Remove audio from any video instantaneously via zero-reencode stream copy. Preserves 100% original video quality with zero uploads.',
     headline: 'Instant Mute / Remove Audio',
     subheadline: 'Strip audio tracks in under a second with zero re-encoding and 100% original video quality.',
@@ -121,7 +121,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'resize-crop-video',
-    title: 'Crop, Resize & Social Video Reframer | LocalCut',
+    title: 'Crop, Resize & Social Video Reframer | Busy Bee',
     description: 'Reframe videos to 9:16 Reels, TikTok, Shorts, 1:1 Square, or 16:9 with interactive cropping and GPU blur-fill backgrounds locally.',
     headline: 'Crop, Resize & Social Reframer',
     subheadline: 'Convert 16:9 ↔ 9:16 with GPU Gaussian blur-fill backgrounds or crisp crop-to-fill framing.',
@@ -130,7 +130,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'video-to-gif',
-    title: 'Crisp Video to GIF Maker — 256-Color Local | LocalCut',
+    title: 'Crisp Video to GIF Maker — 256-Color Local | Busy Bee',
     description: 'Convert videos into sharp, non-muddy GIFs locally in your browser using 256-color median-cut quantization and Floyd-Steinberg dithering.',
     headline: 'Crisp Video to GIF Maker',
     subheadline: '256-color median-cut palette quantization with optional Floyd-Steinberg dithering, 100% local.',
@@ -139,7 +139,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'merge-videos',
-    title: 'Multi-Clip Video Merger — Combine Locally | LocalCut',
+    title: 'Multi-Clip Video Merger — Combine Locally | Busy Bee',
     description: 'Merge 2 to 20 video clips in your browser with touch-friendly reordering and automatic resolution normalization. Zero uploads, zero limits.',
     headline: 'Multi-Clip Video Merger',
     subheadline: 'Combine 2–20 clips with touch-friendly reordering and smart cross-orientation normalization.',
@@ -148,7 +148,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'rotate-speed-video',
-    title: 'Rotate, Flip & Video Speed Controller | LocalCut',
+    title: 'Rotate, Flip & Video Speed Controller | Busy Bee',
     description: 'Rotate videos 90°/180° losslessly, flip horizontally or vertically, and change playback speed from 0.25x to 4x locally in your browser.',
     headline: 'Rotate, Flip & Speed Controller',
     subheadline: 'Lossless instant container rotation, horizontal/vertical flip, and 0.25× to 4× speed retiming.',
@@ -157,7 +157,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'strip-video-metadata',
-    title: 'Strip Video Metadata & Remove GPS Locally | LocalCut',
+    title: 'Strip Video Metadata & Remove GPS Locally | Busy Bee',
     description: 'Inspect and forensically strip GPS coordinates, iPhone/Android device IDs, and timestamps from videos losslessly in your browser.',
     headline: 'Privacy Metadata Stripper & Inspector',
     subheadline: 'Detect hidden GPS coordinates and device tags, then strip them losslessly with forensic verification.',
@@ -166,18 +166,180 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'batch-video-tools',
-    title: 'Batch Video Processor & Streaming ZIP Export | LocalCut',
+    title: 'Batch Video Processor & Streaming ZIP | Busy Bee',
     description: 'Batch compress, remux, mute, extract MP3, or strip metadata from up to 25 videos locally with streaming zero-RAM ZIP download.',
     headline: 'Batch Queue Video Processor',
     subheadline: 'Process up to 25 videos sequentially on your device and download all results in a single streaming ZIP.',
     category: 'core',
     preset: { tool: 'batch' },
   },
+  {
+    slug: 'extract-frames',
+    title: 'Video Frame Extractor & PNG Thumbnail Grabber | Busy Bee',
+    description: 'Extract full-resolution PNG, JPEG, or WebP still frames at any timestamp or export a burst ZIP 100% locally in your browser.',
+    headline: 'Video Frame & Thumbnail Grabber',
+    subheadline: 'Grab crisp full-resolution PNG, JPG, or WebP stills at any playhead frame — or export a multi-frame ZIP.',
+    category: 'core',
+    preset: { tool: 'extract-frames' },
+  },
+  {
+    slug: 'volume-booster',
+    title: 'Video Volume Booster (+12 dB Soft Limiter) | Busy Bee',
+    description: 'Make quiet videos up to 400% louder (+12 dB) right in your browser with smooth anti-distortion soft limiting and zero uploads.',
+    headline: 'Audio Volume Booster',
+    subheadline: 'Amplify quiet phone or screen recordings up to 400% with smooth soft-clip distortion protection.',
+    category: 'core',
+    preset: { tool: 'volume-boost' },
+  },
+  {
+    slug: 'loop-video',
+    title: 'Seamless Video Loop Maker (2x to 8x) | Busy Bee',
+    description: 'Repeat any short video clip 2x, 3x, 5x, or 8x seamlessly for Instagram Reels, TikTok, and product demos locally in your browser.',
+    headline: 'Seamless Video Loop Maker',
+    subheadline: 'Repeat short clips 2× to 8× cleanly into a single MP4 for Reels, TikTok, and demos.',
+    category: 'core',
+    preset: { tool: 'loop-video' },
+  },
+  {
+    slug: 'video-inspector',
+    title: 'Video Codec, Bitrate & HDR Spec Inspector | Busy Bee',
+    description: 'Inspect video codec profile, exact fractional FPS, HDR color primaries, bitrate, and audio channels instantaneously in your browser.',
+    headline: 'Technical Video Spec Inspector',
+    subheadline: 'Read full container, codec, fractional FPS, HDR color space, and bitrate specs in milliseconds.',
+    category: 'core',
+    preset: { tool: 'video-inspector' },
+  },
+  {
+    slug: 'reverse-video',
+    title: 'Reverse Video & Boomerang Maker Online | Busy Bee',
+    description: 'Play any video backwards or create a smooth forward-and-back Boomerang clip 100% locally in your browser with zero uploads or watermarks.',
+    headline: 'Reverse Video & Boomerang Maker',
+    subheadline: 'Rewind clips backwards or create smooth forward-and-back Boomerangs locally in seconds.',
+    category: 'core',
+    preset: { tool: 'reverse-video' },
+  },
+  {
+    slug: 'add-watermark',
+    title: 'Add Watermark & Handle to Video — Local | Busy Bee',
+    description: 'Stamp your creator @handle or brand watermark onto any video with corner placement, opacity, and pill styling locally in your browser.',
+    headline: 'Watermark & Brand Handle Stamp',
+    subheadline: 'Protect your edits with a clean corner @handle or brand badge rendered locally on your GPU.',
+    category: 'core',
+    preset: { tool: 'watermark' },
+  },
+  {
+    slug: 'color-filter',
+    title: 'Video Color Grading & Filter Studio — Local | Busy Bee',
+    description: 'Apply Cinematic Warm, Noir B&W, Vivid Pop, Vintage Film, or Cool Teal looks plus brightness, contrast, and saturation locally in your browser.',
+    headline: 'Color Grade & Filter Studio',
+    subheadline: 'Instant one-click looks plus manual brightness, contrast, and saturation sliders — 100% local.',
+    category: 'core',
+    preset: { tool: 'color-filter' },
+  },
+  {
+    slug: 'replace-audio',
+    title: 'Add or Replace Music in Video — 100% Local | Busy Bee',
+    description: 'Swap any video soundtrack with your own MP3, WAV, or M4A music track right in your browser with smooth volume control and zero uploads.',
+    headline: 'Add or Replace Video Music',
+    subheadline: 'Drop any MP3, WAV, or M4A audio file to replace your video soundtrack cleanly in-browser.',
+    category: 'core',
+    preset: { tool: 'replace-audio' },
+  },
+  {
+    slug: 'blur-video',
+    title: 'Blur Faces & Hide Part of Video Locally | Busy Bee',
+    description: 'Blur faces, license plates, emails, or screen notifications in any video 100% locally in your browser with live preview and zero uploads.',
+    headline: 'Blur Part of Video',
+    subheadline: 'Position a soft blur box over private details with live preview before exporting.',
+    category: 'core',
+    preset: { tool: 'blur-video' },
+  },
+  {
+    slug: 'fade-video',
+    title: 'Add Fade In & Fade Out to Video Online | Busy Bee',
+    description: 'Add smooth fade in from black and fade out to black transitions to both video and audio locally in your browser with zero uploads.',
+    headline: 'Video Fade In & Fade Out',
+    subheadline: 'Smooth black fade transitions for video and audio in seconds.',
+    category: 'core',
+    preset: { tool: 'fade-video' },
+  },
+  {
+    slug: 'split-video',
+    title: 'Split Video into 15s, 30s or 60s Parts | Busy Bee',
+    description: 'Automatically split long videos into equal 15s, 30s, or 60s parts for WhatsApp Status and Instagram Stories locally in one ZIP.',
+    headline: 'Split Video into Equal Parts',
+    subheadline: 'Slice long clips into 15s, 30s, or 60s pieces losslessly and download as one ZIP.',
+    category: 'core',
+    preset: { tool: 'split-video' },
+  },
+  {
+    slug: 'timelapse-video',
+    title: 'Video to Timelapse Maker (4x to 32x) | Busy Bee',
+    description: 'Turn long recordings into smooth 4x, 8x, 16x, or 32x timelapses right in your browser with zero uploads and zero watermarks.',
+    headline: 'Video to Timelapse Maker',
+    subheadline: 'Speed up long clips into crisp 4x, 8x, 16x, or 32x timelapses locally.',
+    category: 'core',
+    preset: { tool: 'timelapse' },
+  },
+  {
+    slug: 'letterbox-video',
+    title: 'Add Cinematic Black Letterbox Bars Online | Busy Bee',
+    description: 'Add authentic 2.39:1 Anamorphic or 2.35:1 CinemaScope black bars to any video with live preview locally in your browser.',
+    headline: 'Add Cinematic Letterbox Bars',
+    subheadline: 'Give any clip an authentic widescreen movie look with live preview.',
+    category: 'core',
+    preset: { tool: 'letterbox' },
+  },
+  {
+    slug: 'change-fps',
+    title: 'Change Video Frame Rate (24, 30, 60 FPS) | Busy Bee',
+    description: 'Convert any video frame rate cleanly to 60fps, 30fps, 24fps film look, or 15fps right in your browser with zero uploads.',
+    headline: 'Video Frame Rate Converter',
+    subheadline: 'Convert frame rate smoothly to 60fps, 30fps, 24fps cinema, or 15fps.',
+    category: 'core',
+    preset: { tool: 'change-fps' },
+  },
+  {
+    slug: 'image-to-video',
+    title: 'Photo & Audio to MP4 Video Maker Online | Busy Bee',
+    description: 'Combine any cover photo with an MP3 or WAV audio track to export a clean HD MP4 video for YouTube or podcasts locally.',
+    headline: 'Photo & Audio to MP4 Video',
+    subheadline: 'Turn any cover image and audio track into a ready HD MP4 video.',
+    category: 'core',
+    preset: { tool: 'image-to-video' },
+  },
+  {
+    slug: 'vignette-video',
+    title: 'Add Cinema Vignette to Video Locally | Busy Bee',
+    description: 'Add soft dark cinema lens corners to any video with live stage preview 100% locally in your browser with zero watermarks.',
+    headline: 'Cinema Lens Vignette',
+    subheadline: 'Softly darken frame edges to pull viewer focus right to the center.',
+    category: 'core',
+    preset: { tool: 'vignette' },
+  },
+  {
+    slug: 'frame-video',
+    title: 'Add Borders & Rounded Frame to Video | Busy Bee',
+    description: 'Wrap any video in a clean white, black, or colored aesthetic border with optional rounded corners and live preview locally.',
+    headline: 'Add Borders & Rounded Frame',
+    subheadline: 'Style any clip with crisp borders and rounded corners in seconds.',
+    category: 'core',
+    preset: { tool: 'frame-video' },
+  },
+  {
+    slug: 'normalize-audio',
+    title: 'Auto Level & Normalize Video Audio Online | Busy Bee',
+    description: 'Automatically balance quiet or uneven video audio to crisp broadcast loudness (-1 dB peak) locally in your browser with zero uploads.',
+    headline: 'Auto Level & Normalize Audio',
+    subheadline: 'Automatically level quiet recordings to crisp, even broadcast volume.',
+    category: 'core',
+    preset: { tool: 'normalize-audio' },
+  },
 
   // ==================== 12 PLATFORM & SIZE COMPRESSOR PRESETS ====================
   {
     slug: 'compress-video-for-discord',
-    title: 'Compress Video for Discord (Under 10MB) | LocalCut',
+    title: 'Compress Video for Discord (Under 10MB) | Busy Bee',
     description: 'Shrink any video under Discord’s 10 MB free upload limit locally in your browser with smart BPP resolution scaling and zero uploads.',
     headline: 'Compress Video for Discord (10 MB)',
     subheadline: 'Pre-configured for Discord’s 10 MB limit with BPP sharpness protection and 3-second split preview.',
@@ -186,7 +348,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-for-whatsapp',
-    title: 'Compress Video for WhatsApp (Under 16MB) | LocalCut',
+    title: 'Compress Video for WhatsApp (Under 16MB) | Busy Bee',
     description: 'Compress videos cleanly under WhatsApp’s 16 MB sharing limit 100% locally in your browser with universal H.264 + AAC compatibility.',
     headline: 'Compress Video for WhatsApp (16 MB)',
     subheadline: 'Pre-tuned for WhatsApp 16 MB compatibility using universal H.264 video and crisp AAC audio.',
@@ -195,7 +357,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-for-email',
-    title: 'Compress Video for Email & Gmail (25MB) | LocalCut',
+    title: 'Compress Video for Email & Gmail (25MB) | Busy Bee',
     description: 'Shrink video attachments under Gmail and Outlook’s 25 MB limit 100% locally in your browser without uploading private footage.',
     headline: 'Compress Video for Email / Gmail (25 MB)',
     subheadline: 'Fits Gmail, Outlook, and Apple Mail 25 MB attachment limits while keeping private videos on your device.',
@@ -204,7 +366,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-for-slack',
-    title: 'Compress Video for Slack — Fast & Local | LocalCut',
+    title: 'Compress Video for Slack — Fast & Local | Busy Bee',
     description: 'Compress screen recordings and product demos for Slack channels locally in your browser with crisp text legibility and zero cloud uploads.',
     headline: 'Compress Video for Slack (50 MB)',
     subheadline: 'Ideal for screen recordings and team demos — zero uploads so confidential work stays on your machine.',
@@ -213,7 +375,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-for-telegram',
-    title: 'Compress Video for Telegram — 100% Local | LocalCut',
+    title: 'Compress Video for Telegram — 100% Local | Busy Bee',
     description: 'Optimize videos for fast Telegram sharing locally in your browser using hardware-accelerated WebCodecs H.264 encoding with zero watermarks.',
     headline: 'Compress Video for Telegram',
     subheadline: 'Fast H.264 MP4 compression tuned for instant inline playback in Telegram chats and channels.',
@@ -222,7 +384,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-for-twitter',
-    title: 'Compress Video for X / Twitter — Local MP4 | LocalCut',
+    title: 'Compress Video for X / Twitter — Local MP4 | Busy Bee',
     description: 'Compress videos into X (Twitter)-ready H.264 MP4 files with crisp bitrates 100% locally in your browser. Zero uploads, zero sign-up.',
     headline: 'Compress Video for X / Twitter',
     subheadline: 'Universal H.264 MP4 with balanced bitrate so X doesn’t crush your video quality on upload.',
@@ -231,7 +393,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-for-instagram',
-    title: 'Compress Video for Instagram Reels & Feed | LocalCut',
+    title: 'Compress Video for Instagram Reels & Feed | Busy Bee',
     description: 'Compress videos for Instagram Reels, Stories, and Feed locally in your browser with high perceptual clarity and zero cloud uploads.',
     headline: 'Compress Video for Instagram',
     subheadline: 'Crisp H.264 Rec.709 MP4 export tuned for Instagram Reels, Stories, and Feed posts.',
@@ -240,7 +402,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-under-8mb',
-    title: 'Compress Video Under 8MB — Exact Target | LocalCut',
+    title: 'Compress Video Under 8MB — Exact Target | Busy Bee',
     description: 'Compress any video strictly under 8 MB locally in your browser with automatic BPP resolution protection and zero server uploads.',
     headline: 'Compress Video Under 8 MB',
     subheadline: 'Strict 8 MB target with 4% container safety margin and automatic BPP resolution protection.',
@@ -249,7 +411,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-under-10mb',
-    title: 'Compress Video Under 10MB — Exact Target | LocalCut',
+    title: 'Compress Video Under 10MB — Exact Target | Busy Bee',
     description: 'Compress videos strictly under 10 MB locally in your browser using hardware WebCodecs with live 3-second before/after split preview.',
     headline: 'Compress Video Under 10 MB',
     subheadline: 'Exact 10 MB target size with real-time 3-second before/after quality verification.',
@@ -258,7 +420,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-under-25mb',
-    title: 'Compress Video Under 25MB — Exact Target | LocalCut',
+    title: 'Compress Video Under 25MB — Exact Target | Busy Bee',
     description: 'Shrink large videos cleanly under 25 MB for email and web portals 100% locally in your browser without losing sharpness.',
     headline: 'Compress Video Under 25 MB',
     subheadline: 'Hit the 25 MB ceiling accurately using hardware-accelerated WebCodecs encoding.',
@@ -267,7 +429,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-video-under-50mb',
-    title: 'Compress Video Under 50MB — Exact Target | LocalCut',
+    title: 'Compress Video Under 50MB — Exact Target | Busy Bee',
     description: 'Compress HD and 4K videos under 50 MB locally in your browser with zero file-size paywalls and zero cloud upload wait times.',
     headline: 'Compress Video Under 50 MB',
     subheadline: 'High-bitrate 50 MB target ideal for long screen recordings and 1080p/4K client reviews.',
@@ -276,7 +438,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'compress-4k-video',
-    title: 'Compress 4K Video Locally — Fast GPU Tool | LocalCut',
+    title: 'Compress 4K Video Locally — Fast GPU Tool | Busy Bee',
     description: 'Compress massive 4K videos directly on your device using hardware WebCodecs and OPFS streaming without uploading gigabytes to the cloud.',
     headline: 'Compress 4K Video Locally',
     subheadline: 'Skip multi-hour cloud uploads — compress 4K footage straight on your GPU with OPFS streaming.',
@@ -287,7 +449,7 @@ const SEEDS: SeedSpec[] = [
   // ==================== 16 FORMAT CONVERTER PAIRS ====================
   {
     slug: 'mov-to-mp4',
-    title: 'MOV to MP4 Converter — Instant Lossless Remux | LocalCut',
+    title: 'MOV to MP4 Converter — Instant Lossless Remux | Busy Bee',
     description: 'Convert QuickTime MOV to MP4 instantaneously via lossless stream-copy in your browser. Zero re-encoding, 100% original quality, zero uploads.',
     headline: 'MOV to MP4 Converter',
     subheadline: 'Instant lossless remux converts compatible H.264/AAC .MOV files to .MP4 in ~1 second with 0% quality loss.',
@@ -296,7 +458,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'mkv-to-mp4',
-    title: 'MKV to MP4 Converter — Instant Local Remux | LocalCut',
+    title: 'MKV to MP4 Converter — Instant Local Remux | Busy Bee',
     description: 'Convert MKV to MP4 locally in your browser with automatic lossless stream-copy when codecs are compatible. Zero uploads, zero size limits.',
     headline: 'MKV to MP4 Converter',
     subheadline: 'Remuxes H.264/HEVC .MKV files to universal .MP4 instantaneously without re-encoding.',
@@ -305,7 +467,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'webm-to-mp4',
-    title: 'WebM to MP4 Converter — Hardware WebCodecs | LocalCut',
+    title: 'WebM to MP4 Converter — Hardware WebCodecs | Busy Bee',
     description: 'Convert WebM (VP9/Opus) videos to universal H.264 MP4 100% locally in your browser using hardware-accelerated WebCodecs.',
     headline: 'WebM to MP4 Converter',
     subheadline: 'Transcodes VP9/AV1 WebM files into universal H.264 + AAC .MP4 locally on your GPU.',
@@ -314,7 +476,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'mp4-to-webm',
-    title: 'MP4 to WebM Converter (VP9 + Opus) — Local | LocalCut',
+    title: 'MP4 to WebM Converter (VP9 + Opus) — Local | Busy Bee',
     description: 'Convert MP4 videos to lightweight web-optimized VP9 + Opus WebM files 100% locally in your browser with zero server uploads.',
     headline: 'MP4 to WebM Converter',
     subheadline: 'Create compact VP9 + Opus .WebM assets for websites and documentation locally.',
@@ -323,7 +485,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'mp4-to-mov',
-    title: 'MP4 to MOV Converter — Instant Lossless | LocalCut',
+    title: 'MP4 to MOV Converter — Instant Lossless | Busy Bee',
     description: 'Convert MP4 to QuickTime MOV losslessly in your browser for Final Cut Pro, iMovie, and macOS workflows with zero uploads.',
     headline: 'MP4 to MOV Converter',
     subheadline: 'Losslessly re-wrap H.264/HEVC .MP4 files into QuickTime .MOV in under a second.',
@@ -332,7 +494,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'hevc-to-mp4',
-    title: 'HEVC (H.265) to H.264 MP4 Converter — Local | LocalCut',
+    title: 'HEVC (H.265) to H.264 MP4 Converter — Local | Busy Bee',
     description: 'Convert HEVC / H.265 videos to universally playable H.264 MP4 locally in your browser so videos play on Windows, Discord, and older devices.',
     headline: 'HEVC to Universal H.264 MP4',
     subheadline: 'Converts H.265/HEVC footage into universally compatible H.264 MP4 right on your device.',
@@ -341,7 +503,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'h265-to-h264',
-    title: 'H.265 to H.264 Converter — Fast GPU Local | LocalCut',
+    title: 'H.265 to H.264 Converter — Fast GPU Local | Busy Bee',
     description: 'Transcode H.265 (HEVC) videos to standard H.264 (AVC) MP4 100% locally in your browser using hardware WebCodecs acceleration.',
     headline: 'H.265 to H.264 Converter',
     subheadline: 'Hardware-accelerated H.265 → H.264 transcoding for maximum editing and playback compatibility.',
@@ -350,7 +512,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'avi-to-mp4',
-    title: 'AVI to MP4 Converter — 100% Local Browser | LocalCut',
+    title: 'AVI to MP4 Converter — 100% Local Browser | Busy Bee',
     description: 'Convert legacy AVI video files to modern H.264 MP4 locally in your browser using our self-hosted lazy WASM decoder with zero uploads.',
     headline: 'AVI to MP4 Converter',
     subheadline: 'Converts legacy .AVI files to modern H.264 MP4 locally via self-hosted WASM fallback.',
@@ -359,7 +521,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'ts-to-mp4',
-    title: 'MPEG-TS (.TS) to MP4 Converter — Instant | LocalCut',
+    title: 'MPEG-TS (.TS) to MP4 Converter — Instant | Busy Bee',
     description: 'Convert MPEG-TS (.ts) broadcast and OBS recordings to MP4 losslessly in your browser with zero re-encoding and zero uploads.',
     headline: 'TS to MP4 Converter',
     subheadline: 'Instantly remux MPEG-TS (.ts) streams into fast-start .MP4 files with zero quality loss.',
@@ -368,7 +530,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'mp4-to-mp3',
-    title: 'MP4 to MP3 Audio Converter — 320kbps Local | LocalCut',
+    title: 'MP4 to MP3 Audio Converter — 320kbps Local | Busy Bee',
     description: 'Extract crisp 128, 192, or 320 kbps MP3 audio from MP4 videos 100% locally in your browser with zero uploads and zero watermarks.',
     headline: 'MP4 to MP3 Converter',
     subheadline: 'Convert any MP4 video into high-quality 128/192/320 kbps MP3 audio right in your browser.',
@@ -377,7 +539,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'mov-to-mp3',
-    title: 'MOV to MP3 Converter — Local iPhone Audio | LocalCut',
+    title: 'MOV to MP3 Converter — Local iPhone Audio | Busy Bee',
     description: 'Extract clean MP3 audio from QuickTime and iPhone MOV videos 100% locally in your browser with zero file uploads.',
     headline: 'MOV to MP3 Converter',
     subheadline: 'Turn iPhone and QuickTime .MOV recordings into crisp MP3 audio locally.',
@@ -386,7 +548,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'video-to-wav',
-    title: 'Video to WAV Converter — 16-bit PCM Local | LocalCut',
+    title: 'Video to WAV Converter — 16-bit PCM Local | Busy Bee',
     description: 'Extract uncompressed 16-bit PCM WAV audio from MP4, MOV, MKV, and WebM videos locally for DAWs, podcasts, and Premiere Pro.',
     headline: 'Video to WAV Audio Extractor',
     subheadline: 'Export studio-ready uncompressed 16-bit PCM .WAV audio locally with zero cloud uploads.',
@@ -395,7 +557,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'video-to-flac',
-    title: 'Video to FLAC Converter — Lossless Audio | LocalCut',
+    title: 'Video to FLAC Converter — Lossless Audio | Busy Bee',
     description: 'Extract bit-perfect lossless FLAC audio from any video file 100% locally in your browser with zero uploads or quality degradation.',
     headline: 'Video to FLAC Lossless Extractor',
     subheadline: 'Archive crisp, lossless .FLAC audio from your videos entirely inside your browser.',
@@ -404,7 +566,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'mp4-to-gif',
-    title: 'MP4 to GIF Converter — High-Quality Palette | LocalCut',
+    title: 'MP4 to GIF Converter — High-Quality Palette | Busy Bee',
     description: 'Convert MP4 clips into sharp, smooth GIFs locally using 256-color median-cut palette quantization and Floyd-Steinberg dithering.',
     headline: 'MP4 to GIF Converter',
     subheadline: 'Crisp, non-muddy GIFs with custom 256-color palettes and exact trim selection.',
@@ -413,7 +575,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'mov-to-gif',
-    title: 'MOV to GIF Converter — iPhone & Mac Local | LocalCut',
+    title: 'MOV to GIF Converter — iPhone & Mac Local | Busy Bee',
     description: 'Convert QuickTime and iPhone MOV recordings into crisp looping GIFs locally in your browser with zero uploads or watermarks.',
     headline: 'MOV to GIF Converter',
     subheadline: 'Turn Mac screen recordings and iPhone .MOV clips into sharp looping GIFs locally.',
@@ -422,7 +584,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'webm-to-gif',
-    title: 'WebM to GIF Converter — 100% Local Browser | LocalCut',
+    title: 'WebM to GIF Converter — 100% Local Browser | Busy Bee',
     description: 'Convert WebM videos into crisp, universally shareable GIFs locally in your browser with customizable FPS, width, and dithering.',
     headline: 'WebM to GIF Converter',
     subheadline: 'Decode WebM locally and quantize into sharp 256-color looping GIFs.',
@@ -433,7 +595,7 @@ const SEEDS: SeedSpec[] = [
   // ==================== 12 ASPECT, PRIVACY & WORKFLOW PAGES ====================
   {
     slug: 'vertical-video-converter',
-    title: 'Vertical Video Converter (9:16 Blur Fill) | LocalCut',
+    title: 'Vertical Video Converter (9:16 Blur Fill) | Busy Bee',
     description: 'Turn horizontal videos into vertical 9:16 clips for TikTok, Reels, and Shorts using GPU blur-fill backgrounds or focal cropping locally.',
     headline: 'Vertical 9:16 Video Converter',
     subheadline: 'Reframe widescreen footage to 9:16 vertical with cinematic GPU blurred backgrounds.',
@@ -442,7 +604,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'convert-16-9-to-9-16',
-    title: 'Convert 16:9 to 9:16 Video — Blur Fill & Crop | LocalCut',
+    title: 'Convert 16:9 to 9:16 Video — Blur Fill & Crop | Busy Bee',
     description: 'Convert 16:9 landscape videos to 9:16 portrait cleanly in your browser with GPU Gaussian blur-fill or center crop-to-fill.',
     headline: 'Convert 16:9 to 9:16 Video',
     subheadline: 'Instant 16:9 → 9:16 reframing with GPU blur-fill or crop-to-fill, 100% local.',
@@ -451,7 +613,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'crop-video-for-reels',
-    title: 'Crop Video for Instagram Reels (9:16) | LocalCut',
+    title: 'Crop Video for Instagram Reels (9:16) | Busy Bee',
     description: 'Crop and resize any video into sharp 9:16 Instagram Reels format locally in your browser with blur-fill or crop-to-fill presets.',
     headline: 'Crop Video for Instagram Reels',
     subheadline: 'Exact 9:16 framing with GPU Gaussian blur-fill or crisp center crop.',
@@ -460,7 +622,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'crop-video-for-tiktok',
-    title: 'Crop Video for TikTok (9:16) — 100% Local | LocalCut',
+    title: 'Crop Video for TikTok (9:16) — 100% Local | Busy Bee',
     description: 'Reframe landscape or square videos for TikTok 9:16 vertical viewing locally in your browser with zero watermarks and zero uploads.',
     headline: 'Crop Video for TikTok (9:16)',
     subheadline: 'Export crisp 9:16 TikTok-ready MP4s locally with blur-fill or crop-to-fill.',
@@ -469,7 +631,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'crop-video-for-youtube-shorts',
-    title: 'Crop Video for YouTube Shorts (9:16) | LocalCut',
+    title: 'Crop Video for YouTube Shorts (9:16) | Busy Bee',
     description: 'Turn YouTube 16:9 highlights into vertical 9:16 YouTube Shorts locally in your browser with GPU blur-fill and crisp H.264 export.',
     headline: 'Crop Video for YouTube Shorts',
     subheadline: 'Repurpose widescreen YouTube videos into vertical 9:16 Shorts in seconds.',
@@ -478,7 +640,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'remove-gps-from-video',
-    title: 'Remove GPS Location From Video — Lossless | LocalCut',
+    title: 'Remove GPS Location From Video — Lossless | Busy Bee',
     description: 'Detect and permanently strip ISO-6709 GPS coordinates and camera device IDs from videos losslessly in your browser with forensic proof.',
     headline: 'Remove GPS Location From Video',
     subheadline: 'Inspect hidden GPS coordinates and strip them losslessly with a verified 0-tag forensic diff.',
@@ -487,7 +649,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'fix-washed-out-iphone-video',
-    title: 'Fix Washed-Out iPhone HDR Video — Rec.709 | LocalCut',
+    title: 'Fix Washed-Out iPhone HDR Video — Rec.709 | Busy Bee',
     description: 'Fix dull, gray, or overexposed iPhone 10-bit HDR videos by tone-mapping cleanly to Rec.709 8-bit H.264 MP4 locally in your browser.',
     headline: 'Fix Washed-Out iPhone HDR Video',
     subheadline: 'GPU HDR-to-SDR Rec.709 tone mapping restores rich contrast and universal playback.',
@@ -496,7 +658,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'cut-middle-of-video',
-    title: 'Cut Out Middle of Video — Remove Segment | LocalCut',
+    title: 'Cut Out Middle of Video — Remove Segment | Busy Bee',
     description: 'Remove unwanted middle sections, pauses, or mistakes from any video locally in your browser with visual timeline scrubbing.',
     headline: 'Cut Out Middle of Video',
     subheadline: 'Select the unwanted middle segment on the filmstrip timeline and splice the rest seamlessly.',
@@ -505,7 +667,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'speed-up-video',
-    title: 'Speed Up Video Online (1.5x, 2x, 4x) | LocalCut',
+    title: 'Speed Up Video Online (1.5x, 2x, 4x) | Busy Bee',
     description: 'Speed up videos up to 4x for timelapses, tutorials, and social clips 100% locally in your browser with zero uploads or watermarks.',
     headline: 'Speed Up Video (Up to 4×)',
     subheadline: 'Accelerate clips cleanly to 1.5×, 2×, or 4× right in your browser with zero uploads.',
@@ -514,7 +676,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'slow-down-video',
-    title: 'Slow Down Video (0.5x & 0.25x Slow-Mo) | LocalCut',
+    title: 'Slow Down Video (0.5x & 0.25x Slow-Mo) | Busy Bee',
     description: 'Create smooth 0.5x or 0.25x slow-motion videos locally in your browser without uploading your footage to any cloud server.',
     headline: 'Slow Down Video (Slow Motion)',
     subheadline: 'Retime clips to 0.5× or 0.25× slow motion locally on your device.',
@@ -523,7 +685,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'rotate-video-90-degrees',
-    title: 'Rotate Video 90° Losslessly — Zero Re-Encode | LocalCut',
+    title: 'Rotate Video 90° Losslessly — Zero Re-Encode | Busy Bee',
     description: 'Fix sideways phone videos by rotating 90°, 180°, or 270° instantaneously via lossless container matrix rotation with zero uploads.',
     headline: 'Rotate Video 90° Losslessly',
     subheadline: 'Instant container matrix rotation fixes sideways videos in <1s with 100% original quality.',
@@ -532,7 +694,7 @@ const SEEDS: SeedSpec[] = [
   },
   {
     slug: 'flip-video-horizontally',
-    title: 'Flip & Mirror Video Horizontally — Local | LocalCut',
+    title: 'Flip & Mirror Video Horizontally — Local | Busy Bee',
     description: 'Mirror or flip webcam and selfie videos horizontally or vertically 100% locally in your browser with zero watermarks or uploads.',
     headline: 'Flip & Mirror Video Horizontally',
     subheadline: 'Fix mirrored front-camera or webcam videos locally on your GPU.',

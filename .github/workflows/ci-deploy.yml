@@ -73,9 +73,9 @@ jobs:
         if: steps.cf-check.outputs.ready == 'true'
         run: npm ci --legacy-peer-deps
 
-      - name: Build & verify
+      - name: Build, verify & stage Cloudflare bundle
         if: steps.cf-check.outputs.ready == 'true'
-        run: npm run build && npm run build:verify
+        run: npm run build && npm run build:verify && node scripts/stage-cf.mjs
 
       - name: Deploy static assets to Cloudflare Workers ($0 assets-only)
         if: steps.cf-check.outputs.ready == 'true'

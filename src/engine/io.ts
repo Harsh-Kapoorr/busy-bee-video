@@ -1,6 +1,6 @@
 import { BufferTarget, StreamTarget } from 'mediabunny';
 
-const OPFS_PREFIX = 'localcut-tmp-';
+const OPFS_PREFIX = 'busybee-tmp-';
 
 export interface OutputTargetHandle {
   target: BufferTarget | StreamTarget;

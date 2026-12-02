@@ -10,7 +10,25 @@ export type ToolId =
   | 'merge'
   | 'rotate-speed'
   | 'strip-metadata'
-  | 'batch';
+  | 'batch'
+  | 'extract-frames'
+  | 'volume-boost'
+  | 'loop-video'
+  | 'video-inspector'
+  | 'reverse-video'
+  | 'watermark'
+  | 'color-filter'
+  | 'replace-audio'
+  | 'blur-video'
+  | 'fade-video'
+  | 'split-video'
+  | 'timelapse'
+  | 'letterbox'
+  | 'change-fps'
+  | 'image-to-video'
+  | 'vignette'
+  | 'frame-video'
+  | 'normalize-audio';
 
 export type ContainerFormat = 'mp4' | 'mov' | 'mkv' | 'webm';
 export type VideoCodecId = 'avc' | 'hevc' | 'vp9' | 'av1';
@@ -182,6 +200,102 @@ export interface RotateSpeedOptions {
 
 export interface StripMetadataOptions {
   verifyClean: boolean;
+}
+
+export interface ExtractFramesOptions {
+  mode: 'single' | 'burst';
+  format: 'png' | 'jpeg' | 'webp';
+  timestampSec: number;
+  burstCount: 4 | 8 | 12 | 20;
+}
+
+export interface VolumeBoostOptions {
+  gainPercent: number;
+  softClip: boolean;
+}
+
+export interface LoopVideoOptions {
+  loopCount: 2 | 3 | 4 | 5 | 8;
+}
+
+export interface ReverseVideoOptions {
+  mode: 'reverse' | 'boomerang';
+  includeAudio: boolean;
+}
+
+export interface WatermarkOptions {
+  text: string;
+  position: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center';
+  opacity: number;
+  fontSize: number;
+  pillBackground: boolean;
+}
+
+export type ColorFilterPreset = 'none' | 'cinematic' | 'noir' | 'vivid' | 'vintage' | 'cool';
+
+export interface ColorFilterOptions {
+  preset: ColorFilterPreset;
+  brightness: number;
+  contrast: number;
+  saturation: number;
+}
+
+export interface ReplaceAudioOptions {
+  audioFile: File | null;
+  keepOriginalAudio: boolean;
+  musicVolume: number;
+}
+
+export interface BlurVideoOptions {
+  xPercent: number;
+  yPercent: number;
+  widthPercent: number;
+  heightPercent: number;
+  strength: number;
+}
+
+export interface FadeVideoOptions {
+  fadeInSec: number;
+  fadeOutSec: number;
+  fadeAudio: boolean;
+}
+
+export interface SplitVideoOptions {
+  segmentSec: 15 | 30 | 60;
+}
+
+export interface TimelapseOptions {
+  speedMultiplier: 4 | 8 | 16 | 32;
+}
+
+export interface LetterboxOptions {
+  ratio: '2.39:1' | '2.35:1' | '1.85:1';
+}
+
+export interface ChangeFpsOptions {
+  targetFps: 15 | 24 | 30 | 60;
+}
+
+export interface ImageToVideoOptions {
+  audioFile: File | null;
+  imageFile: File | null;
+  durationSec: number;
+}
+
+export interface VignetteOptions {
+  intensity: number;
+  grain: number;
+}
+
+export interface FrameVideoOptions {
+  borderPx: number;
+  color: string;
+  rounded: boolean;
+}
+
+export interface NormalizeAudioOptions {
+  targetPeakDb: number;
+  fadeEnds: boolean;
 }
 
 export interface ProcessResult {

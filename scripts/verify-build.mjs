@@ -1,5 +1,6 @@
 import { readdir, stat, readFile } from 'node:fs/promises';
 import { join, relative, extname } from 'node:path';
+import { URL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const DIST_DIR = join(process.cwd(), 'dist');
@@ -16,7 +17,7 @@ const ALLOWED_EXTERNAL_PREFIXES = [
   'https://schema.org',
   'http://www.w3.org/',
   'https://www.w3.org/',
-  'https://localcut.app',
+  'https://trydemotion.com',
   'https://developer.mozilla.org',
   'https://github.com/',
 ];
@@ -91,6 +92,27 @@ async function main() {
   }
 
   // 3. Measure initial landing page HTML + CSS gzipped size
+  // Cloudflare serves directory pages with a trailing slash. Sitemaps and
+  // canonical tags must identify that final URL rather than a redirect.
+  for (const file of files.filter((file) => /sitemap-\d+\.xml$/.test(file))) {
+    const sitemap = await readFile(file, 'utf8');
+    for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const url = new URL(loc);
+      if (url.origin !== 'https://trydemotion.com' || !url.pathname.startsWith('/busybee-video/') || !url.pathname.endsWith('/')) {
+        errors.push(`Sitemap URL does not match the final public route: ${loc}`);
+        continue;
+      }
+      const pageFile = join(DIST_DIR, url.pathname.slice('/busybee-video/'.length), 'index.html');
+      try {
+        const html = await readFile(pageFile, 'utf8');
+        const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/);
+        if (canonical?.[1] !== loc) errors.push(`Canonical does not match sitemap: ${loc}`);
+      } catch {
+        errors.push(`Sitemap URL has no built HTML page: ${loc}`);
+      }
+    }
+  }
+
   const indexPath = join(DIST_DIR, 'index.html');
   let indexGzipKb = 0;
   try {
@@ -100,7 +122,7 @@ async function main() {
     errors.push('Missing dist/index.html');
   }
 
-  console.log('=== LocalCut Build Verification ===');
+  console.log('=== Busy Bee Build Verification ===');
   console.log(`Total files in dist/: ${files.length} / ${MAX_FILE_COUNT}`);
   console.log(
     `Largest asset: ${largestFile.path} (${(largestFile.bytes / 1024 / 1024).toFixed(3)} MiB / 25.000 MiB)`

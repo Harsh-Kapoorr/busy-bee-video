@@ -1,18 +1,17 @@
 {
-  "name": "LocalCut — 100% Local Studio Video Suite",
-  "short_name": "LocalCut",
-  "description": "Studio-grade, 100% client-side browser video compressor, trimmer, converter, and privacy toolkit. Zero uploads, works offline.",
-  "start_url": "/",
+  "name": "Busy Bee — Local Browser Video Suite",
+  "short_name": "Busy Bee",
+  "description": "20 fast, studio-grade video tools running 100% locally in your browser with zero uploads.",
+  "start_url": "/busybee-video",
+  "scope": "/busybee-video",
   "display": "standalone",
-  "background_color": "#0A0A0C",
-  "theme_color": "#0A0A0C",
-  "orientation": "any",
+  "background_color": "#FAF9F6",
+  "theme_color": "#111111",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/busybee-video/favicon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

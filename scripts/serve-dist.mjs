@@ -3,6 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 
 const DIST_DIR = join(process.cwd(), 'dist');
+const BASE_PREFIX = '/busybee-video';
 const portIdx = process.argv.indexOf('--port');
 const PORT = portIdx !== -1 ? Number(process.argv[portIdx + 1]) : 4321;
 
@@ -29,14 +30,18 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
-  'Permissions-Policy':
-    'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
 };
 
 async function resolveFile(urlPath) {
-  const cleanPath = decodeURIComponent(urlPath.split('?')[0] || '/');
-  const candidates = [];
+  let cleanPath = decodeURIComponent(urlPath.split('?')[0] || '/');
+  if (cleanPath === BASE_PREFIX || cleanPath === `${BASE_PREFIX}/`) {
+    cleanPath = '/';
+  } else if (cleanPath.startsWith(`${BASE_PREFIX}/`)) {
+    cleanPath = cleanPath.slice(BASE_PREFIX.length);
+  }
 
+  const candidates = [];
   if (cleanPath === '/') {
     candidates.push(join(DIST_DIR, 'index.html'));
   } else {
@@ -60,7 +65,14 @@ async function resolveFile(urlPath) {
 
 const server = createServer(async (req, res) => {
   try {
-    const filePath = await resolveFile(req.url || '/');
+    const rawUrl = req.url || '/';
+    if (rawUrl === '/') {
+      res.writeHead(302, { Location: BASE_PREFIX });
+      res.end();
+      return;
+    }
+
+    const filePath = await resolveFile(rawUrl);
     if (!filePath) {
       const notFoundPath = join(DIST_DIR, '404.html');
       try {
@@ -81,7 +93,7 @@ const server = createServer(async (req, res) => {
       ...SECURITY_HEADERS,
       'Content-Type': contentType,
       'Cache-Control':
-        req.url?.startsWith('/_astro/') || req.url?.startsWith('/wasm/')
+        rawUrl.includes('/_astro/') || rawUrl.includes('/wasm/')
           ? 'public, max-age=31536000, immutable'
           : 'no-cache',
     });
@@ -93,5 +105,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, 'localhost', () => {
-  console.log(`LocalCut static server listening at http://localhost:${PORT}`);
+  console.log(`Busy Bee Video static server listening at http://localhost:${PORT}${BASE_PREFIX}`);
 });

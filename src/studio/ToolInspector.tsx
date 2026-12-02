@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Play,
   Loader2,
@@ -13,6 +13,8 @@ import {
   CheckCircle2,
   XCircle,
   Plus,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { downloadZip } from 'client-zip';
 import { useStudioStore } from '@/store/studioStore';
@@ -69,6 +71,42 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
   const batchItems = useStudioStore((s) => s.batchItems);
   const batchOperation = useStudioStore((s) => s.batchOperation);
   const setBatchOperation = useStudioStore((s) => s.setBatchOperation);
+  const extractFrames = useStudioStore((s) => s.extractFrames);
+  const updateExtractFrames = useStudioStore((s) => s.updateExtractFrames);
+  const volumeBoost = useStudioStore((s) => s.volumeBoost);
+  const updateVolumeBoost = useStudioStore((s) => s.updateVolumeBoost);
+  const loopVideo = useStudioStore((s) => s.loopVideo);
+  const updateLoopVideo = useStudioStore((s) => s.updateLoopVideo);
+  const reverseVideo = useStudioStore((s) => s.reverseVideo);
+  const updateReverseVideo = useStudioStore((s) => s.updateReverseVideo);
+  const watermark = useStudioStore((s) => s.watermark);
+  const updateWatermark = useStudioStore((s) => s.updateWatermark);
+  const colorFilter = useStudioStore((s) => s.colorFilter);
+  const updateColorFilter = useStudioStore((s) => s.updateColorFilter);
+  const replaceAudio = useStudioStore((s) => s.replaceAudio);
+  const updateReplaceAudio = useStudioStore((s) => s.updateReplaceAudio);
+  const blurVideo = useStudioStore((s) => s.blurVideo);
+  const updateBlurVideo = useStudioStore((s) => s.updateBlurVideo);
+  const fadeVideo = useStudioStore((s) => s.fadeVideo);
+  const updateFadeVideo = useStudioStore((s) => s.updateFadeVideo);
+  const splitVideo = useStudioStore((s) => s.splitVideo);
+  const updateSplitVideo = useStudioStore((s) => s.updateSplitVideo);
+  const timelapse = useStudioStore((s) => s.timelapse);
+  const updateTimelapse = useStudioStore((s) => s.updateTimelapse);
+  const letterbox = useStudioStore((s) => s.letterbox);
+  const updateLetterbox = useStudioStore((s) => s.updateLetterbox);
+  const changeFps = useStudioStore((s) => s.changeFps);
+  const updateChangeFps = useStudioStore((s) => s.updateChangeFps);
+  const imageToVideo = useStudioStore((s) => s.imageToVideo);
+  const updateImageToVideo = useStudioStore((s) => s.updateImageToVideo);
+  const vignette = useStudioStore((s) => s.vignette);
+  const updateVignette = useStudioStore((s) => s.updateVignette);
+  const frameVideo = useStudioStore((s) => s.frameVideo);
+  const updateFrameVideo = useStudioStore((s) => s.updateFrameVideo);
+  const normalizeAudio = useStudioStore((s) => s.normalizeAudio);
+  const updateNormalizeAudio = useStudioStore((s) => s.updateNormalizeAudio);
+  const currentTime = useStudioStore((s) => s.currentTime);
+  const [copiedSpecs, setCopiedSpecs] = useState(false);
 
   const compressionPlan = useMemo(() => {
     if (!probe || compress.mode !== 'target-mb') return null;
@@ -106,7 +144,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
       input: it.result!.blob,
     }));
     const zipBlob = await downloadZip(entries).blob();
-    await saveBlobToUserDevice(zipBlob, `localcut-batch-${completedBatchItems.length}files.zip`);
+    await saveBlobToUserDevice(zipBlob, `busy-bee-batch-${completedBatchItems.length}files.zip`);
   };
 
   const canExecute =
@@ -145,13 +183,51 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
         return 'Strip All Metadata (Lossless)';
       case 'batch':
         return `Process ${batchItems.length} File${batchItems.length === 1 ? '' : 's'} Locally`;
+      case 'extract-frames':
+        return extractFrames.mode === 'burst'
+          ? `Extract ${extractFrames.burstCount} ${extractFrames.format.toUpperCase()} Frames (ZIP)`
+          : `Grab ${extractFrames.format.toUpperCase()} Frame @ ${currentTime.toFixed(1)}s`;
+      case 'volume-boost':
+        return `Boost Audio to ${Math.round(volumeBoost.gainPercent)}%`;
+      case 'loop-video':
+        return `Create ${loopVideo.loopCount}× Seamless Loop`;
+      case 'reverse-video':
+        return reverseVideo.mode === 'boomerang' ? 'Export Boomerang Clip' : 'Export Reversed Video';
+      case 'watermark':
+        return 'Stamp Watermark & Export';
+      case 'color-filter':
+        return `Apply ${colorFilter.preset === 'none' ? 'Color Grade' : colorFilter.preset} Look`;
+      case 'replace-audio':
+        return replaceAudio.audioFile ? 'Save Video with New Music' : 'Choose an Audio File First';
+      case 'blur-video':
+        return 'Apply Privacy Blur & Save';
+      case 'fade-video':
+        return 'Apply Smooth Fade & Save';
+      case 'split-video':
+        return `Split into ${splitVideo.segmentSec}s Parts (ZIP)`;
+      case 'timelapse':
+        return `Create ${timelapse.speedMultiplier}× Timelapse`;
+      case 'letterbox':
+        return `Add ${letterbox.ratio} Movie Bars`;
+      case 'change-fps':
+        return `Convert to ${changeFps.targetFps} FPS`;
+      case 'image-to-video':
+        return 'Create MP4 Video';
+      case 'vignette':
+        return 'Apply Vignette & Save';
+      case 'frame-video':
+        return 'Add Border Frame & Save';
+      case 'normalize-audio':
+        return 'Auto Level Audio & Save';
+      case 'video-inspector':
+        return 'Copy Spec Sheet';
     }
   };
 
   const pillBtn = (active: boolean) => ({
-    backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-control)',
-    color: active ? '#FFFFFF' : 'var(--text-primary)',
-    border: `1px solid ${active ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
+    backgroundColor: active ? 'var(--ink-bg)' : 'var(--bg-control)',
+    color: active ? 'var(--ink-fg)' : 'var(--text-primary)',
+    border: `1px solid ${active ? 'var(--ink-bg)' : 'var(--border-subtle)'}`,
   });
 
   return (
@@ -1023,6 +1099,681 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
         </div>
       )}
 
+      {/* ==================== TOOL 13: FRAME GRABBER ==================== */}
+      {activeTool === 'extract-frames' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => updateExtractFrames({ mode: 'single' })}
+              className="rounded-xl py-2 text-xs font-medium min-h-[44px] sm:min-h-[38px] cursor-pointer"
+              style={pillBtn(extractFrames.mode === 'single')}
+            >
+              Frame at Playhead
+            </button>
+            <button
+              type="button"
+              onClick={() => updateExtractFrames({ mode: 'burst' })}
+              className="rounded-xl py-2 text-xs font-medium min-h-[44px] sm:min-h-[38px] cursor-pointer"
+              style={pillBtn(extractFrames.mode === 'burst')}
+            >
+              Contact Sheet ZIP
+            </button>
+          </div>
+
+          <div>
+            <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+              Image Format
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(['png', 'jpeg', 'webp'] as const).map((fmt) => (
+                <button
+                  key={fmt}
+                  type="button"
+                  onClick={() => updateExtractFrames({ format: fmt })}
+                  className="rounded-xl py-2 text-xs font-mono-tabular uppercase font-semibold min-h-[40px] cursor-pointer"
+                  style={pillBtn(extractFrames.format === fmt)}
+                >
+                  .{fmt === 'jpeg' ? 'jpg' : fmt}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {extractFrames.mode === 'burst' ? (
+            <div>
+              <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                Frames to Extract Evenly
+              </label>
+              <div className="grid grid-cols-4 gap-1.5">
+                {([4, 8, 12, 20] as const).map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => updateExtractFrames({ burstCount: cnt })}
+                    className="rounded-xl py-2 text-xs font-mono-tabular min-h-[40px] cursor-pointer"
+                    style={pillBtn(extractFrames.burstCount === cnt)}
+                  >
+                    {cnt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl p-3 studio-control text-xs" style={{ color: 'var(--text-secondary)' }}>
+              Scrub the video player to any moment, then export a crisp full-resolution still at{' '}
+              <strong className="font-mono-tabular" style={{ color: 'var(--text-primary)' }}>
+                {currentTime.toFixed(2)}s
+              </strong>
+              .
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================== TOOL 14: AUDIO VOLUME BOOSTER ==================== */}
+      {activeTool === 'volume-boost' && (
+        <div className="space-y-4">
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span style={{ color: 'var(--text-secondary)' }}>Audio Gain Boost</span>
+              <span className="font-mono-tabular font-semibold">
+                {Math.round(volumeBoost.gainPercent)}% (+{(20 * Math.log10(Math.max(1, volumeBoost.gainPercent / 100))).toFixed(1)} dB)
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5 mb-2.5">
+              {([
+                [150, '150%'],
+                [200, '200%'],
+                [300, '300%'],
+                [400, '400%'],
+              ] as const).map(([g, label]) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => updateVolumeBoost({ gainPercent: g })}
+                  className="rounded-xl py-2 text-xs font-mono-tabular min-h-[40px] cursor-pointer"
+                  style={pillBtn(Math.abs(volumeBoost.gainPercent - g) < 5)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="range"
+              min={100}
+              max={400}
+              step={10}
+              value={volumeBoost.gainPercent}
+              onChange={(e) => updateVolumeBoost({ gainPercent: Number(e.target.value) })}
+              className="w-full studio-range"
+            />
+          </div>
+
+          <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
+            <span style={{ color: 'var(--text-secondary)' }}>Anti-Distortion Soft Limiter (tanh)</span>
+            <input
+              type="checkbox"
+              checked={volumeBoost.softClip}
+              onChange={(e) => updateVolumeBoost({ softClip: e.target.checked })}
+              className="w-4 h-4"
+              style={{ accentColor: 'var(--accent-primary)' }}
+            />
+          </label>
+        </div>
+      )}
+
+      {/* ==================== TOOL 15: SEAMLESS VIDEO LOOPER ==================== */}
+      {activeTool === 'loop-video' && (
+        <div className="space-y-4">
+          <div>
+            <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+              Repeat Count
+            </label>
+            <div className="grid grid-cols-5 gap-1.5">
+              {([2, 3, 4, 5, 8] as const).map((cnt) => (
+                <button
+                  key={cnt}
+                  type="button"
+                  onClick={() => updateLoopVideo({ loopCount: cnt })}
+                  className="rounded-xl py-2 text-xs font-mono-tabular font-semibold min-h-[40px] cursor-pointer"
+                  style={pillBtn(loopVideo.loopCount === cnt)}
+                >
+                  {cnt}×
+                </button>
+              ))}
+            </div>
+          </div>
+          {probe && (
+            <div className="rounded-xl p-3 studio-control text-xs flex items-center justify-between">
+              <span style={{ color: 'var(--text-secondary)' }}>Projected output duration</span>
+              <strong className="font-mono-tabular">
+                {(probe.duration * loopVideo.loopCount).toFixed(1)}s
+              </strong>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================== TOOL 16: TECHNICAL VIDEO SPEC INSPECTOR ==================== */}
+      {activeTool === 'video-inspector' && probe && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold">Media Technical Spec Sheet</span>
+            <button
+              type="button"
+              onClick={() => {
+                const summary = [
+                  `File: ${probe.fileName} (${formatBytes(probe.fileSize)})`,
+                  `Container: ${probe.container.toUpperCase()}`,
+                  `Duration: ${probe.duration.toFixed(2)}s`,
+                  `Resolution: ${probe.displayWidth}x${probe.displayHeight} (rotation ${probe.rotation}°)`,
+                  `Frame Rate: ${probe.fps.label} (${probe.fps.fps.toFixed(3)} fps)`,
+                  `Video Codec: ${probe.videoCodec ?? 'none'} @ ${probe.videoBitrate ? Math.round(probe.videoBitrate / 1000) + ' kbps' : 'n/a'}`,
+                  `Color Space: ${probe.hasHdr ? 'HDR' : 'SDR'} (${probe.colorSpace?.primaries ?? 'n/a'} / ${probe.colorSpace?.transfer ?? 'n/a'})`,
+                  `Audio: ${probe.audioCodec ?? 'none'} (${probe.audioChannels ?? 0}ch, ${probe.audioSampleRate ?? 0} Hz)`,
+                  `Metadata Tags: ${probe.metadataTags.length}`,
+                ].join('\n');
+                void navigator.clipboard?.writeText(summary);
+                setCopiedSpecs(true);
+                setTimeout(() => setCopiedSpecs(false), 1800);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg studio-control text-xs font-medium cursor-pointer"
+            >
+              {copiedSpecs ? <Check className="w-3.5 h-3.5" style={{ color: 'var(--accent-emerald)' }} /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedSpecs ? 'Copied!' : 'Copy Spec Sheet'}</span>
+            </button>
+          </div>
+          <div className="rounded-xl studio-control divide-y text-xs" style={{ borderColor: 'var(--border-subtle)' }}>
+            {([
+              ['Container', probe.container.toUpperCase()],
+              ['File Size', formatBytes(probe.fileSize)],
+              ['Duration', `${probe.duration.toFixed(2)} s`],
+              ['Resolution', `${probe.displayWidth} × ${probe.displayHeight}`],
+              ['Rotation', `${probe.rotation}°`],
+              ['Exact FPS', probe.fps.label],
+              ['Video Codec', probe.videoCodec ? probe.videoCodec.toUpperCase() : 'None'],
+              ['Video Bitrate', probe.videoBitrate ? `${Math.round(probe.videoBitrate / 1000)} kbps` : 'Auto'],
+              ['Dynamic Range', probe.hasHdr ? '10-bit HDR' : '8-bit SDR'],
+              ['Color Transfer', probe.colorSpace?.transfer ?? 'Rec.709 / sRGB'],
+              ['Audio Codec', probe.audioCodec ? probe.audioCodec.toUpperCase() : 'No Audio'],
+              ['Audio Format', probe.audioSampleRate ? `${probe.audioChannels ?? 2}ch • ${probe.audioSampleRate} Hz` : '—'],
+              ['Metadata Tags', `${probe.metadataTags.length} detected`],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex items-center justify-between px-3 py-2 gap-2">
+                <span style={{ color: 'var(--text-secondary)' }}>{k}</span>
+                <span className="font-mono-tabular font-medium text-right">{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ==================== TOOL 17: REVERSE & BOOMERANG ==================== */}
+      {activeTool === 'reverse-video' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => updateReverseVideo({ mode: 'reverse' })}
+              className="rounded-xl py-2 text-xs font-medium min-h-[40px] cursor-pointer"
+              style={pillBtn(reverseVideo.mode === 'reverse')}
+            >
+              Play Backwards
+            </button>
+            <button
+              type="button"
+              onClick={() => updateReverseVideo({ mode: 'boomerang' })}
+              className="rounded-xl py-2 text-xs font-medium min-h-[40px] cursor-pointer"
+              style={pillBtn(reverseVideo.mode === 'boomerang')}
+            >
+              Boomerang (Fwd+Rev)
+            </button>
+          </div>
+          <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
+            <span style={{ color: 'var(--text-secondary)' }}>Include Reversed Audio</span>
+            <input
+              type="checkbox"
+              checked={reverseVideo.includeAudio}
+              onChange={(e) => updateReverseVideo({ includeAudio: e.target.checked })}
+              className="w-4 h-4"
+              style={{ accentColor: 'var(--accent-primary)' }}
+            />
+          </label>
+          <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            Processes up to 15 seconds smoothly in memory for instant Reels, TikTok, and social loops.
+          </p>
+        </div>
+      )}
+
+      {/* ==================== TOOL 18: WATERMARK & HANDLE ==================== */}
+      {activeTool === 'watermark' && (
+        <div className="space-y-4">
+          <div>
+            <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+              Watermark Text / @Handle
+            </label>
+            <input
+              type="text"
+              value={watermark.text}
+              onChange={(e) => updateWatermark({ text: e.target.value })}
+              placeholder="@yourhandle or trydemotion.com"
+              className="w-full rounded-xl px-3 py-2 text-sm studio-control min-h-[42px]"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+              Corner Position
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {([
+                ['top-left', 'Top Left'],
+                ['top-right', 'Top Right'],
+                ['center', 'Center'],
+                ['bottom-left', 'Bottom Left'],
+                ['bottom-right', 'Bottom Right'],
+              ] as const).map(([pos, label]) => (
+                <button
+                  key={pos}
+                  type="button"
+                  onClick={() => updateWatermark({ position: pos })}
+                  className="rounded-xl py-2 text-[11px] font-medium min-h-[36px] cursor-pointer"
+                  style={pillBtn(watermark.position === pos)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1">
+              <span style={{ color: 'var(--text-secondary)' }}>Opacity</span>
+              <span className="font-mono-tabular">{Math.round(watermark.opacity * 100)}%</span>
+            </div>
+            <input
+              type="range"
+              min={0.2}
+              max={1}
+              step={0.05}
+              value={watermark.opacity}
+              onChange={(e) => updateWatermark({ opacity: Number(e.target.value) })}
+              className="w-full studio-range"
+            />
+          </div>
+          <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
+            <span style={{ color: 'var(--text-secondary)' }}>Dark Pill Badge Backing</span>
+            <input
+              type="checkbox"
+              checked={watermark.pillBackground}
+              onChange={(e) => updateWatermark({ pillBackground: e.target.checked })}
+              className="w-4 h-4"
+              style={{ accentColor: 'var(--accent-primary)' }}
+            />
+          </label>
+        </div>
+      )}
+
+      {/* ==================== TOOL 19: COLOR GRADE & FILTERS ==================== */}
+      {activeTool === 'color-filter' && (
+        <div className="space-y-4">
+          <div>
+            <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+              Instant Creator Look
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {([
+                ['cinematic', 'Cinematic'],
+                ['noir', 'Noir B&W'],
+                ['vivid', 'Vivid Pop'],
+                ['vintage', 'Vintage'],
+                ['cool', 'Cool Teal'],
+                ['none', 'Custom'],
+              ] as const).map(([p, label]) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => updateColorFilter({ preset: p })}
+                  className="rounded-xl py-2 text-xs font-medium min-h-[38px] cursor-pointer"
+                  style={pillBtn(colorFilter.preset === p)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {([
+            ['Brightness', 'brightness', colorFilter.brightness],
+            ['Contrast', 'contrast', colorFilter.contrast],
+            ['Saturation', 'saturation', colorFilter.saturation],
+          ] as const).map(([label, key, val]) => (
+            <div key={key}>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span style={{ color: 'var(--text-secondary)' }}>{label}</span>
+                <span className="font-mono-tabular">{val}%</span>
+              </div>
+              <input
+                type="range"
+                min={50}
+                max={160}
+                step={5}
+                value={val}
+                onChange={(e) => updateColorFilter({ [key]: Number(e.target.value) })}
+                className="w-full studio-range"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ==================== TOOL 20: REPLACE BACKGROUND MUSIC ==================== */}
+      {activeTool === 'replace-audio' && (
+        <div className="space-y-4">
+          <div>
+            <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+              Replacement Music / Voice Track (MP3, WAV, M4A)
+            </label>
+            <label className="w-full flex items-center justify-center gap-2 rounded-xl py-3 px-3 text-xs font-medium studio-control cursor-pointer min-h-[44px]">
+              <span className="truncate">
+                {replaceAudio.audioFile ? replaceAudio.audioFile.name : 'Choose audio file from device...'}
+              </span>
+              <input
+                type="file"
+                accept="audio/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  updateReplaceAudio({ audioFile: f });
+                }}
+              />
+            </label>
+          </div>
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1">
+              <span style={{ color: 'var(--text-secondary)' }}>Track Level</span>
+              <span className="font-mono-tabular">{replaceAudio.musicVolume}%</span>
+            </div>
+            <input
+              type="range"
+              min={20}
+              max={150}
+              step={5}
+              value={replaceAudio.musicVolume}
+              onChange={(e) => updateReplaceAudio({ musicVolume: Number(e.target.value) })}
+              className="w-full studio-range"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ==================== TOOL 21: PRIVACY BLUR ==================== */}
+      {activeTool === 'blur-video' && (
+        <div className="space-y-3">
+          {([
+            ['Horizontal Position', 'xPercent', blurVideo.xPercent, 0, 80],
+            ['Vertical Position', 'yPercent', blurVideo.yPercent, 0, 80],
+            ['Box Width', 'widthPercent', blurVideo.widthPercent, 10, 80],
+            ['Box Height', 'heightPercent', blurVideo.heightPercent, 10, 80],
+            ['Blur Strength', 'strength', blurVideo.strength, 6, 36],
+          ] as const).map(([label, key, val, min, max]) => (
+            <div key={key}>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span style={{ color: 'var(--text-secondary)' }}>{label}</span>
+                <span className="font-mono-tabular">{val}{key === 'strength' ? 'px' : '%'}</span>
+              </div>
+              <input
+                type="range"
+                min={min}
+                max={max}
+                value={val}
+                onChange={(e) => updateBlurVideo({ [key]: Number(e.target.value) })}
+                className="w-full studio-range"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ==================== TOOL 22: FADE IN & OUT ==================== */}
+      {activeTool === 'fade-video' && (
+        <div className="space-y-4">
+          {([
+            ['Fade In Duration', 'fadeInSec', fadeVideo.fadeInSec],
+            ['Fade Out Duration', 'fadeOutSec', fadeVideo.fadeOutSec],
+          ] as const).map(([label, key, val]) => (
+            <div key={key}>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span style={{ color: 'var(--text-secondary)' }}>{label}</span>
+                <span className="font-mono-tabular">{val.toFixed(1)}s</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={4}
+                step={0.5}
+                value={val}
+                onChange={(e) => updateFadeVideo({ [key]: Number(e.target.value) })}
+                className="w-full studio-range"
+              />
+            </div>
+          ))}
+          <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
+            <span style={{ color: 'var(--text-secondary)' }}>Also fade audio smoothly</span>
+            <input
+              type="checkbox"
+              checked={fadeVideo.fadeAudio}
+              onChange={(e) => updateFadeVideo({ fadeAudio: e.target.checked })}
+              className="w-4 h-4"
+            />
+          </label>
+        </div>
+      )}
+
+      {/* ==================== TOOL 23: SPLIT VIDEO INTO PARTS ==================== */}
+      {activeTool === 'split-video' && (
+        <div className="space-y-4">
+          <label className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
+            Length of each part
+          </label>
+          <div className="grid grid-cols-3 gap-1.5">
+            {([15, 30, 60] as const).map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => updateSplitVideo({ segmentSec: sec })}
+                className="rounded-xl py-2.5 text-xs font-mono-tabular font-semibold cursor-pointer"
+                style={pillBtn(splitVideo.segmentSec === sec)}
+              >
+                {sec} sec
+              </button>
+            ))}
+          </div>
+          {probe && (
+            <div className="rounded-xl p-3 studio-control text-xs flex items-center justify-between">
+              <span style={{ color: 'var(--text-secondary)' }}>Estimated parts</span>
+              <strong className="font-mono-tabular">
+                {Math.max(1, Math.ceil(probe.duration / splitVideo.segmentSec))} clips (ZIP)
+              </strong>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================== TOOL 24: TIMELAPSE ==================== */}
+      {activeTool === 'timelapse' && (
+        <div className="space-y-4">
+          <label className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
+            Timelapse Speed
+          </label>
+          <div className="grid grid-cols-4 gap-1.5">
+            {([4, 8, 16, 32] as const).map((sp) => (
+              <button
+                key={sp}
+                type="button"
+                onClick={() => updateTimelapse({ speedMultiplier: sp })}
+                className="rounded-xl py-2.5 text-xs font-mono-tabular font-semibold cursor-pointer"
+                style={pillBtn(timelapse.speedMultiplier === sp)}
+              >
+                {sp}×
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ==================== TOOL 25: CINEMATIC BARS ==================== */}
+      {activeTool === 'letterbox' && (
+        <div className="space-y-3">
+          <label className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
+            Widescreen Movie Aspect
+          </label>
+          <div className="grid grid-cols-3 gap-1.5">
+            {(['2.39:1', '2.35:1', '1.85:1'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => updateLetterbox({ ratio: r })}
+                className="rounded-xl py-2.5 text-xs font-mono-tabular font-semibold cursor-pointer"
+                style={pillBtn(letterbox.ratio === r)}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ==================== TOOL 26: CHANGE FPS ==================== */}
+      {activeTool === 'change-fps' && (
+        <div className="space-y-3">
+          <label className="text-xs font-medium block" style={{ color: 'var(--text-secondary)' }}>
+            Target Frame Rate
+          </label>
+          <div className="grid grid-cols-4 gap-1.5">
+            {([15, 24, 30, 60] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => updateChangeFps({ targetFps: f })}
+                className="rounded-xl py-2.5 text-xs font-mono-tabular font-semibold cursor-pointer"
+                style={pillBtn(changeFps.targetFps === f)}
+              >
+                {f} fps
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ==================== TOOL 27: PHOTO + AUDIO TO VIDEO ==================== */}
+      {activeTool === 'image-to-video' && (
+        <div className="space-y-3">
+          <label className="w-full flex items-center justify-center rounded-xl py-2.5 px-3 text-xs font-medium studio-control cursor-pointer min-h-[42px]">
+            <span className="truncate">
+              {imageToVideo.imageFile ? imageToVideo.imageFile.name : 'Choose cover photo (JPG / PNG)...'}
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => updateImageToVideo({ imageFile: e.target.files?.[0] ?? null })}
+            />
+          </label>
+          <label className="w-full flex items-center justify-center rounded-xl py-2.5 px-3 text-xs font-medium studio-control cursor-pointer min-h-[42px]">
+            <span className="truncate">
+              {imageToVideo.audioFile ? imageToVideo.audioFile.name : 'Choose audio track (MP3 / WAV)...'}
+            </span>
+            <input
+              type="file"
+              accept="audio/*"
+              className="hidden"
+              onChange={(e) => updateImageToVideo({ audioFile: e.target.files?.[0] ?? null })}
+            />
+          </label>
+        </div>
+      )}
+
+      {/* ==================== TOOL 28: VIGNETTE ==================== */}
+      {activeTool === 'vignette' && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-xs">
+            <span style={{ color: 'var(--text-secondary)' }}>Edge Darkness</span>
+            <span className="font-mono-tabular">{Math.round(vignette.intensity * 100)}%</span>
+          </div>
+          <input
+            type="range"
+            min={0.15}
+            max={0.9}
+            step={0.05}
+            value={vignette.intensity}
+            onChange={(e) => updateVignette({ intensity: Number(e.target.value) })}
+            className="w-full studio-range"
+          />
+        </div>
+      )}
+
+      {/* ==================== TOOL 29: BORDERS & FRAME ==================== */}
+      {activeTool === 'frame-video' && (
+        <div className="space-y-4">
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1">
+              <span style={{ color: 'var(--text-secondary)' }}>Border Thickness</span>
+              <span className="font-mono-tabular">{frameVideo.borderPx}px</span>
+            </div>
+            <input
+              type="range"
+              min={12}
+              max={96}
+              step={4}
+              value={frameVideo.borderPx}
+              onChange={(e) => updateFrameVideo({ borderPx: Number(e.target.value) })}
+              className="w-full studio-range"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            {['#FFFFFF', '#0B1220', '#FACC15', '#1D6CF6', '#F43F5E'].map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => updateFrameVideo({ color: c })}
+                className="w-8 h-8 rounded-full border-2 cursor-pointer"
+                style={{
+                  backgroundColor: c,
+                  borderColor: frameVideo.color === c ? '#1D6CF6' : 'var(--border-strong)',
+                }}
+                aria-label={`Set border color ${c}`}
+              />
+            ))}
+          </div>
+          <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
+            <span style={{ color: 'var(--text-secondary)' }}>Rounded inner corners</span>
+            <input
+              type="checkbox"
+              checked={frameVideo.rounded}
+              onChange={(e) => updateFrameVideo({ rounded: e.target.checked })}
+              className="w-4 h-4"
+            />
+          </label>
+        </div>
+      )}
+
+      {/* ==================== TOOL 30: AUTO LEVEL AUDIO ==================== */}
+      {activeTool === 'normalize-audio' && (
+        <div className="space-y-3">
+          <div className="rounded-xl p-3 studio-control text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Automatically scans your video audio and levels it cleanly to crisp broadcast loudness (-1 dB peak) without distortion.
+          </div>
+          <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
+            <span style={{ color: 'var(--text-secondary)' }}>Smooth fade at start &amp; end</span>
+            <input
+              type="checkbox"
+              checked={normalizeAudio.fadeEnds}
+              onChange={(e) => updateNormalizeAudio({ fadeEnds: e.target.checked })}
+              className="w-4 h-4"
+            />
+          </label>
+        </div>
+      )}
+
       {/* ==================== 3-SECOND SPLIT PREVIEW BUTTON ==================== */}
       {(activeTool === 'compress' || activeTool === 'iphone-fix') && file && probe && (
         <button
@@ -1042,48 +1793,49 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
       )}
 
       {/* ==================== PRIMARY EXPORT CTA ==================== */}
-      <div className="pt-1 space-y-2">
-        <button
-          type="button"
-          data-testid="run-export-btn"
-          disabled={!canExecute || isProcessing}
-          onClick={onRunPrimaryAction}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white min-h-[48px] transition cursor-pointer disabled:opacity-50"
-          style={{ backgroundColor: 'var(--accent-primary)' }}
-        >
-          {isProcessing ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Play className="w-4 h-4 fill-current" />
+      {activeTool !== 'video-inspector' && (
+        <div className="pt-1 space-y-2">
+          <button
+            type="button"
+            data-testid="run-export-btn"
+            disabled={!canExecute || isProcessing}
+            onClick={onRunPrimaryAction}
+            className="studio-ink-btn w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold min-h-[48px] cursor-pointer disabled:opacity-50"
+          >
+            {isProcessing ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Play className="w-4 h-4 fill-current" />
+            )}
+            <span>{renderPrimaryButtonLabel()}</span>
+          </button>
+
+          {isProcessing && (
+            <div className="space-y-1">
+              <div className="w-full h-2 rounded-full overflow-hidden studio-control">
+                <div
+                  className="h-full transition-all duration-150"
+                  style={{
+                    width: `${Math.max(4, Math.round(progress * 100))}%`,
+                    backgroundColor: 'var(--accent-cyan)',
+                  }}
+                />
+              </div>
+              <div className="flex justify-between text-[11px] font-mono-tabular" style={{ color: 'var(--text-muted)' }}>
+                <span>100% Local Processing</span>
+                <span>{Math.round(progress * 100)}%</span>
+              </div>
+            </div>
           )}
-          <span>{renderPrimaryButtonLabel()}</span>
-        </button>
 
-        {isProcessing && (
-          <div className="space-y-1">
-            <div className="w-full h-2 rounded-full overflow-hidden studio-control">
-              <div
-                className="h-full transition-all duration-150"
-                style={{
-                  width: `${Math.max(4, Math.round(progress * 100))}%`,
-                  backgroundColor: 'var(--accent-cyan)',
-                }}
-              />
+          {probe?.isLegacyFormat && activeTool !== 'convert' && (
+            <div className="rounded-xl p-2.5 text-[11px] flex items-start gap-2 studio-control" style={{ color: 'var(--accent-amber)' }}>
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>Legacy container detected — switch to Format Converter to decode via local FFmpeg fallback.</span>
             </div>
-            <div className="flex justify-between text-[11px] font-mono-tabular" style={{ color: 'var(--text-muted)' }}>
-              <span>100% Local Processing</span>
-              <span>{Math.round(progress * 100)}%</span>
-            </div>
-          </div>
-        )}
-
-        {probe?.isLegacyFormat && activeTool !== 'convert' && (
-          <div className="rounded-xl p-2.5 text-[11px] flex items-start gap-2 studio-control" style={{ color: 'var(--accent-amber)' }}>
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>Legacy container detected — switch to Format Converter to decode via local FFmpeg fallback.</span>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </aside>
   );
 };
