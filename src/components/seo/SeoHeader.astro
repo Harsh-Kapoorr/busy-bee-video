@@ -1,0 +1,62 @@
+---
+interface Props {
+  activeSection?: 'studio' | 'calculators' | 'specs' | 'compare' | 'vs' | 'guides';
+}
+
+const { activeSection } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+
+const navLinks = [
+  { id: 'studio', label: 'Tools', href: `${base}/` },
+  { id: 'calculators', label: 'Calculators', href: `${base}/calculators/` },
+  { id: 'specs', label: 'Platform Specs', href: `${base}/specs/` },
+  { id: 'compare', label: 'Formats', href: `${base}/compare/` },
+  { id: 'vs', label: 'Compare', href: `${base}/vs/` },
+  { id: 'guides', label: 'Guides', href: `${base}/guides/` },
+] as const;
+---
+
+<header class="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2">
+  <nav
+    aria-label="Primary pSEO navigation"
+    class="max-w-5xl mx-auto rounded-full glass-nav-solid px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3"
+  >
+    <a href={`${base}/`} class="flex items-center gap-2 shrink-0 group">
+      <span
+        class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold tracking-tight"
+        style="background-color: var(--electric-accent); color: var(--electric-fg);"
+      >
+        BB
+      </span>
+      <span class="font-semibold text-sm tracking-tight" style="color: var(--text-primary);">
+        Busy Bee
+      </span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-1 text-xs font-medium">
+      {navLinks.map((link) => {
+        const isActive = activeSection === link.id;
+        return (
+          <a
+            href={link.href}
+            class="px-3 py-1.5 rounded-full transition"
+            style={
+              isActive
+                ? 'background-color: var(--ink-bg); color: var(--ink-fg);'
+                : 'color: var(--text-secondary);'
+            }
+          >
+            {link.label}
+          </a>
+        );
+      })}
+    </div>
+
+    <a
+      href={`${base}/compress-video/`}
+      class="electric-pill-btn rounded-full px-3.5 py-1.5 text-xs font-semibold shrink-0"
+    >
+      Launch Studio
+    </a>
+  </nav>
+</header>

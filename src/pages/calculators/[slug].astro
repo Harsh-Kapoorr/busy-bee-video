@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeoHeader from '../../components/seo/SeoHeader.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import PlatformSpecCard from '../../components/seo/PlatformSpecCard.astro';
+import InlineToolCta from '../../components/seo/InlineToolCta.astro';
+import FunnelCrossLinks from '../../components/seo/FunnelCrossLinks.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { VideoCalculatorWidget } from '../../components/calculators/VideoCalculatorWidget';
+import { CALCULATOR_PAGES, type CalculatorPageEntry } from '../../data/tofu-calculators';
+import { getGuideBySlug } from '../../data/tofu-guides';
+import { getPlatformSpecBySlug } from '../../data/mofu-specs';
+import { getSeoPageBySlug } from '../../data/seo-pages';
+import { buildBreadcrumbSchema, buildFaqSchema, canonicalUrlFor } from '../../lib/seo-schema';
+
+export function getStaticPaths() {
+  return CALCULATOR_PAGES.map((calc) => ({
+    params: { slug: calc.slug },
+    props: { calc },
+  }));
+}
+
+interface Props {
+  calc: CalculatorPageEntry;
+}
+
+const { calc } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: 'Calculators', href: `${base}/calculators/` },
+  { label: calc.headline, href: `${base}/calculators/${calc.slug}/` },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: calc.headline,
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Any (Web Browser)',
+    url: canonicalUrlFor(`calculators/${calc.slug}`),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: calc.description,
+  },
+  buildBreadcrumbSchema([
+    { label: 'Busy Bee Studio', path: '' },
+    { label: 'Calculators', path: 'calculators' },
+    { label: calc.headline, path: `calculators/${calc.slug}` },
+  ]),
+  buildFaqSchema(calc.faqs),
+];
+
+const relatedTools = calc.relatedToolSlugs
+  .map((s) => getSeoPageBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((t) => ({ label: t.headline, href: `${base}/${t.slug}/`, tag: 'Tool' }));
+
+const relatedSpecs = calc.relatedSpecSlugs
+  .map((s) => getPlatformSpecBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((s) => ({ label: `${s.platformName} Specs`, href: `${base}/specs/${s.slug}/`, tag: 'Specs' }));
+
+const relatedGuides = calc.relatedGuideSlugs
+  .map((s) => getGuideBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((g) => ({ label: g.headline, href: `${base}/guides/${g.slug}/`, tag: 'Guide' }));
+
+const siblingCalcs = CALCULATOR_PAGES.filter((c) => c.slug !== calc.slug).map((c) => ({
+  label: c.headline,
+  href: `${base}/calculators/${c.slug}/`,
+  tag: 'Calc',
+}));
+---
+
+<BaseLayout
+  title={calc.title}
+  description={calc.description}
+  canonicalPath={`/calculators/${calc.slug}`}
+  jsonLd={jsonLd}
+>
+  <SeoHeader activeSection="calculators" />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="space-y-2.5 max-w-3xl">
+      <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        {calc.eyebrow}
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+        {calc.headline}
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        {calc.subheadline}
+      </p>
+    </header>
+
+    <VideoCalculatorWidget client:load kind={calc.kind} basePath={base} />
+
+    <section class="rounded-2xl p-4 sm:p-5 studio-panel">
+      <div class="text-[11px] font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">
+        Formula Used
+      </div>
+      <p class="text-xs sm:text-sm font-mono-tabular" style="color: var(--text-primary);">
+        {calc.formulaSummary}
+      </p>
+    </section>
+
+    <PlatformSpecCard
+      title="Quick Reference Benchmarks"
+      subtitle="Common real-world values for fast planning"
+      specs={calc.quickSpecs}
+    />
+
+    <InlineToolCta
+      title={calc.ctaTitle}
+      description={calc.ctaDescription}
+      toolSlug={calc.ctaToolSlug}
+      ctaLabel={calc.ctaLabel}
+    />
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+        Frequently Asked Questions
+      </h2>
+      <div class="space-y-2.5">
+        {calc.faqs.map((faq) => (
+          <div class="rounded-xl p-4 sm:p-5 studio-panel">
+            <h3 class="font-medium text-sm" style="color: var(--text-primary);">{faq.q}</h3>
+            <p class="mt-1.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              {faq.a}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <FunnelCrossLinks
+      groups={[
+        { heading: 'Run It Directly in Busy Bee', links: relatedTools },
+        { heading: 'Platform Video Limits', links: relatedSpecs },
+        { heading: 'Related Guides', links: relatedGuides },
+        { heading: 'More Calculators', links: siblingCalcs },
+      ]}
+    />
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

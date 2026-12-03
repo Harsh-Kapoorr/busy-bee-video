@@ -3,6 +3,46 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { StudioApp } from '../studio/StudioApp';
 import SiteFooter from '../components/SiteFooter.astro';
 
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+
+const resourceHubs = [
+  {
+    eyebrow: 'ToFu · Interactive Math',
+    title: 'Video Calculators',
+    description: 'Estimate MB/GB file size, target-MB bitrates, 9:16 crops, GIF weights, and LUFS loudness.',
+    href: `${base}/calculators/`,
+    count: '6 calculators',
+  },
+  {
+    eyebrow: 'MoFu · 2026 Limits',
+    title: 'Platform Video Specs',
+    description: 'Verified upload caps & export rules for Discord, WhatsApp, Gmail, Slack, Reels, TikTok, Shopify & GitHub.',
+    href: `${base}/specs/`,
+    count: '12 platforms',
+  },
+  {
+    eyebrow: 'MoFu · Technical',
+    title: 'Format & Codec Guides',
+    description: 'MOV vs MP4, MKV vs MP4, WebM vs MP4, H.264 vs H.265, Remux vs Transcode, CFR vs VFR.',
+    href: `${base}/compare/`,
+    count: '8 deep dives',
+  },
+  {
+    eyebrow: 'MoFu · Honest Matrix',
+    title: 'Tool Comparisons',
+    description: 'Transparent side-by-side comparisons against Clideo, VEED, Kapwing, FreeConvert, HandBrake & more.',
+    href: `${base}/vs/`,
+    count: '8 comparisons',
+  },
+  {
+    eyebrow: 'ToFu · Playbooks',
+    title: 'Troubleshooting Guides',
+    description: 'Fix Discord 10 MB errors, washed-out iPhone HDR, OBS MKV imports, VFR drift & NDA offline workflows.',
+    href: `${base}/guides/`,
+    count: '12 guides',
+  },
+];
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -40,6 +80,47 @@ const jsonLd = {
     pageHeadline="Busy Bee"
     pageSubheadline="Shrink file sizes, trim clips, convert formats, resize for Reels, grab photos, or boost audio. Everything stays private on your device."
   />
+
+  <section
+    class="border-t py-12 px-4 sm:px-6"
+    style="border-color: var(--border-subtle); background-color: var(--bg-canvas);"
+  >
+    <div class="max-w-5xl mx-auto space-y-6">
+      <div class="space-y-1">
+        <div class="text-[11px] font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+          Video Engineering Library
+        </div>
+        <h2 class="text-xl sm:text-2xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+          Calculators, 2026 platform specs, format guides &amp; honest comparisons
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {resourceHubs.map((hub) => (
+          <a
+            href={hub.href}
+            class="apple-card studio-bento-card rounded-2xl p-5 flex flex-col justify-between gap-3"
+          >
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-mono-tabular" style="color: var(--text-muted);">
+                <span>{hub.eyebrow}</span>
+                <span>{hub.count}</span>
+              </div>
+              <h3 class="text-base font-semibold tracking-tight" style="color: var(--text-primary);">
+                {hub.title}
+              </h3>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                {hub.description}
+              </p>
+            </div>
+            <div class="text-xs font-semibold" style="color: var(--accent-primary);">
+              Explore →
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <SiteFooter />
 </BaseLayout>

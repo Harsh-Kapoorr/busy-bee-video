@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeoHeader from '../../components/seo/SeoHeader.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import ComparisonMatrix from '../../components/seo/ComparisonMatrix.astro';
+import InlineToolCta from '../../components/seo/InlineToolCta.astro';
+import FunnelCrossLinks from '../../components/seo/FunnelCrossLinks.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { FORMAT_COMPARISONS, type FormatComparisonPage } from '../../data/mofu-formats';
+import { getSeoPageBySlug } from '../../data/seo-pages';
+import { getGuideBySlug } from '../../data/tofu-guides';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo-schema';
+
+export function getStaticPaths() {
+  return FORMAT_COMPARISONS.map((fmt) => ({
+    params: { slug: fmt.slug },
+    props: { fmt },
+  }));
+}
+
+interface Props {
+  fmt: FormatComparisonPage;
+}
+
+const { fmt } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: 'Format Guides', href: `${base}/compare/` },
+  { label: `${fmt.leftName} vs ${fmt.rightName}`, href: `${base}/compare/${fmt.slug}/` },
+];
+
+const jsonLd = [
+  buildArticleSchema({
+    headline: fmt.headline,
+    description: fmt.description,
+    path: `compare/${fmt.slug}`,
+    datePublished: '2026-12-03',
+    dateModified: '2026-12-03',
+  }),
+  buildBreadcrumbSchema([
+    { label: 'Busy Bee Studio', path: '' },
+    { label: 'Format Guides', path: 'compare' },
+    { label: `${fmt.leftName} vs ${fmt.rightName}`, path: `compare/${fmt.slug}` },
+  ]),
+  buildFaqSchema(fmt.faqs),
+];
+
+const relatedTools = fmt.relatedToolSlugs
+  .map((s) => getSeoPageBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((t) => ({ label: t.headline, href: `${base}/${t.slug}/`, tag: 'Tool' }));
+
+const relatedGuides = fmt.relatedGuideSlugs
+  .map((s) => getGuideBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((g) => ({ label: g.headline, href: `${base}/guides/${g.slug}/`, tag: 'Guide' }));
+
+const siblingFormats = FORMAT_COMPARISONS.filter((f) => f.slug !== fmt.slug)
+  .slice(0, 5)
+  .map((f) => ({ label: `${f.leftName} vs ${f.rightName}`, href: `${base}/compare/${f.slug}/`, tag: 'Compare' }));
+---
+
+<BaseLayout
+  title={fmt.title}
+  description={fmt.description}
+  canonicalPath={`/compare/${fmt.slug}`}
+  ogType="article"
+  publishedTime="2026-12-03"
+  modifiedTime="2026-12-03"
+  jsonLd={jsonLd}
+>
+  <SeoHeader activeSection="compare" />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="space-y-2.5 max-w-3xl">
+      <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        Technical Format Comparison
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+        {fmt.headline}
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        {fmt.summaryAnswer}
+      </p>
+    </header>
+
+    <ComparisonMatrix
+      leftHeading={fmt.leftName}
+      rightHeading={fmt.rightName}
+      rows={fmt.rows}
+    />
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <section class="apple-card rounded-2xl p-5 space-y-3">
+        <h2 class="text-base font-semibold" style="color: var(--text-primary);">When to use {fmt.leftName}</h2>
+        <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+          {fmt.whenToUseLeft.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="apple-card rounded-2xl p-5 space-y-3">
+        <h2 class="text-base font-semibold" style="color: var(--text-primary);">When to use {fmt.rightName}</h2>
+        <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+          {fmt.whenToUseRight.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <InlineToolCta
+      title={fmt.primaryToolLabel}
+      description={fmt.primaryToolPitch}
+      toolSlug={fmt.primaryToolSlug}
+      ctaLabel={fmt.primaryToolLabel}
+    />
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+        Frequently Asked Questions
+      </h2>
+      <div class="space-y-2.5">
+        {fmt.faqs.map((faq) => (
+          <div class="rounded-xl p-4 sm:p-5 studio-panel">
+            <h3 class="font-medium text-sm" style="color: var(--text-primary);">{faq.q}</h3>
+            <p class="mt-1.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              {faq.a}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <FunnelCrossLinks
+      groups={[
+        { heading: 'Convert Locally Now', links: relatedTools },
+        { heading: 'Deep-Dive Guides', links: relatedGuides },
+        { heading: 'More Format Comparisons', links: siblingFormats },
+      ]}
+    />
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

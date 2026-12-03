@@ -1,0 +1,47 @@
+---
+export interface FunnelLink {
+  label: string;
+  href: string;
+  tag?: string;
+}
+
+export interface FunnelGroup {
+  heading: string;
+  links: FunnelLink[];
+}
+
+interface Props {
+  groups: FunnelGroup[];
+}
+
+const { groups } = Astro.props;
+const visibleGroups = groups.filter((g) => g.links.length > 0);
+---
+
+{visibleGroups.length > 0 && (
+  <section class="space-y-5 pt-4">
+    {visibleGroups.map((group) => (
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
+          {group.heading}
+        </h2>
+        <div class="flex flex-wrap gap-2">
+          {group.links.map((link) => (
+            <a
+              href={link.href}
+              class="px-3 py-1.5 rounded-lg text-xs studio-panel hover:border-[var(--border-strong)] transition inline-flex items-center gap-1.5"
+              style="color: var(--text-primary);"
+            >
+              <span>{link.label}</span>
+              {link.tag && (
+                <span class="text-[10px] font-mono-tabular" style="color: var(--text-muted);">
+                  {link.tag}
+                </span>
+              )}
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+)}

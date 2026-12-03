@@ -1,0 +1,50 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description: string;
+  toolSlug: string;
+  ctaLabel?: string;
+  badgeText?: string;
+}
+
+const {
+  eyebrow = '100% Local Browser Tool',
+  title,
+  description,
+  toolSlug,
+  ctaLabel = 'Open Tool Now',
+  badgeText = 'Zero uploads · No watermark · Free',
+} = Astro.props;
+
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const cleanSlug = toolSlug.replace(/^\/+|\/+$/g, '');
+const href = cleanSlug ? `${base}/${cleanSlug}/` : `${base}/`;
+---
+
+<aside class="apple-card rounded-2xl p-5 sm:p-6 my-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+  <div class="space-y-1.5 max-w-xl">
+    <div class="flex flex-wrap items-center gap-2">
+      <span
+        class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full font-mono-tabular"
+        style="background-color: var(--bg-control); color: var(--accent-primary);"
+      >
+        {eyebrow}
+      </span>
+      <span class="text-[11px]" style="color: var(--text-muted);">{badgeText}</span>
+    </div>
+    <h3 class="text-base sm:text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+      {title}
+    </h3>
+    <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+      {description}
+    </p>
+  </div>
+
+  <a
+    href={href}
+    class="electric-pill-btn rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-center shrink-0"
+  >
+    {ctaLabel} →
+  </a>
+</aside>

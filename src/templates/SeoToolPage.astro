@@ -2,7 +2,20 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { StudioApp } from '../studio/StudioApp';
 import SiteFooter from '../components/SiteFooter.astro';
+import Breadcrumbs from '../components/seo/Breadcrumbs.astro';
+import WorkedExampleCard from '../components/seo/WorkedExampleCard.astro';
+import FunnelCrossLinks from '../components/seo/FunnelCrossLinks.astro';
 import { SEO_PAGES, type SeoPageEntry } from '../data/seo-pages';
+import { getGuideBySlug } from '../data/tofu-guides';
+import { getPlatformSpecBySlug } from '../data/mofu-specs';
+import { getCalculatorBySlug } from '../data/tofu-calculators';
+import { getFormatComparisonBySlug } from '../data/mofu-formats';
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildHowToSchema,
+  canonicalUrlFor,
+} from '../lib/seo-schema';
 
 export function getStaticPaths() {
   return SEO_PAGES.map((page) => ({
@@ -20,7 +33,33 @@ const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
 const relatedPages = SEO_PAGES.filter(
   (p) => p.slug !== page.slug && (p.category === page.category || p.category === 'core')
 ).slice(0, 8);
-const canonicalUrl = new URL(`${base}/${page.slug}/`, Astro.site).toString();
+
+const relatedGuides = page.relatedGuideSlugs
+  .map((s) => getGuideBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((g) => ({ label: g.headline, href: `${base}/guides/${g.slug}/`, tag: 'Guide' }));
+
+const relatedSpecs = page.relatedSpecSlugs
+  .map((s) => getPlatformSpecBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((s) => ({ label: `${s.platformName} Limits`, href: `${base}/specs/${s.slug}/`, tag: 'Specs' }));
+
+const relatedCalcs = page.relatedCalcSlugs
+  .map((s) => getCalculatorBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((c) => ({ label: c.headline, href: `${base}/calculators/${c.slug}/`, tag: 'Calc' }));
+
+const relatedCompares = page.relatedCompareSlugs
+  .map((s) => getFormatComparisonBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((f) => ({ label: `${f.leftName} vs ${f.rightName}`, href: `${base}/compare/${f.slug}/`, tag: 'Compare' }));
+
+const canonicalUrl = canonicalUrlFor(page.slug);
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: page.headline, href: `${base}/${page.slug}/` },
+];
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -32,15 +71,12 @@ const jsonLd = [
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description: page.description,
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: page.faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
+  buildBreadcrumbSchema([
+    { label: 'Busy Bee Studio', path: '' },
+    { label: page.headline, path: page.slug },
+  ]),
+  buildHowToSchema(`How to use ${page.headline}`, page.description, page.steps),
+  buildFaqSchema(page.faqs),
 ];
 ---
 
@@ -62,18 +98,60 @@ const jsonLd = [
     style="border-color: var(--border-subtle); background-color: var(--bg-canvas);"
   >
     <div class="max-w-5xl mx-auto space-y-8">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div class="space-y-2 max-w-3xl">
+        <h2 class="text-lg sm:text-xl font-semibold tracking-tight" style="color: var(--text-primary);">
+          About {page.headline}
+        </h2>
+        <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+          {page.uniqueIntro}
+        </p>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm" style="color: var(--text-secondary);">
         {page.highlights.map((h) => (
           <div class="rounded-xl p-4 studio-panel leading-relaxed">{h}</div>
         ))}
       </div>
 
+      <WorkedExampleCard example={page.workedExample} />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="apple-card rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-primary);">
+            How to Use {page.headline}
+          </h2>
+          <ol class="space-y-2.5 text-xs sm:text-sm" style="color: var(--text-secondary);">
+            {page.steps.map((step, i) => (
+              <li class="leading-relaxed">
+                <span class="font-semibold" style="color: var(--text-primary);">{i + 1}. {step.title}: </span>
+                {step.detail}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="apple-card rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-primary);">
+            Browser Limits &amp; Transparency
+          </h2>
+          <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+            {page.honestLimits.map((lim) => (
+              <li>{lim}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
       <div>
-        <h2 class="text-base font-semibold mb-3">Frequently Asked Questions</h2>
+        <h2 class="text-base font-semibold mb-3" style="color: var(--text-primary);">
+          Frequently Asked Questions
+        </h2>
         <div class="space-y-2.5">
           {page.faqs.map((faq) => (
             <div class="rounded-xl p-4 studio-panel">
-              <h3 class="font-medium text-sm">{faq.q}</h3>
+              <h3 class="font-medium text-sm" style="color: var(--text-primary);">{faq.q}</h3>
               <p class="mt-1.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
                 {faq.a}
               </p>
@@ -82,18 +160,13 @@ const jsonLd = [
         </div>
       </div>
 
-      <div>
-        <h2 class="text-xs font-semibold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
-          Related Tools
-        </h2>
-        <div class="flex flex-wrap gap-2">
-          {relatedPages.map((rel) => (
-            <a href={`${base}/${rel.slug}`} class="px-3 py-1.5 rounded-lg text-xs studio-panel">
-              {rel.headline}
-            </a>
-          ))}
-        </div>
-      </div>
+      <FunnelCrossLinks
+        groups={[
+          { heading: 'Related Tools', links: relatedPages.map((rel) => ({ label: rel.headline, href: `${base}/${rel.slug}/` })) },
+          { heading: 'Platform Specs & Comparisons', links: [...relatedSpecs, ...relatedCompares] },
+          { heading: 'Calculators & Troubleshooting Guides', links: [...relatedCalcs, ...relatedGuides] },
+        ]}
+      />
     </div>
   </section>
 

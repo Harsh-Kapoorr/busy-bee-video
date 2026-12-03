@@ -1,0 +1,57 @@
+---
+export interface SpecItem {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  specs: SpecItem[];
+  lastVerified?: string;
+}
+
+const { title, subtitle, specs, lastVerified } = Astro.props;
+---
+
+<section class="apple-card rounded-2xl p-5 sm:p-6 space-y-4">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <div>
+      <h2 class="text-base sm:text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+        {title}
+      </h2>
+      {subtitle && (
+        <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
+          {subtitle}
+        </p>
+      )}
+    </div>
+    {lastVerified && (
+      <span
+        class="text-[11px] font-mono-tabular px-2.5 py-1 rounded-full"
+        style="background-color: var(--bg-control); color: var(--text-muted);"
+      >
+        Verified {lastVerified}
+      </span>
+    )}
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    {specs.map((spec) => (
+      <div class="rounded-xl p-3.5 studio-panel space-y-1">
+        <div class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-muted);">
+          {spec.label}
+        </div>
+        <div class="text-sm sm:text-base font-semibold font-mono-tabular" style="color: var(--text-primary);">
+          {spec.value}
+        </div>
+        {spec.note && (
+          <div class="text-[11px] leading-snug" style="color: var(--text-secondary);">
+            {spec.note}
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+</section>

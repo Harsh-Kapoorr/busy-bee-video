@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeoHeader from '../../components/seo/SeoHeader.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { PLATFORM_SPEC_PAGES } from '../../data/mofu-specs';
+import { buildBreadcrumbSchema } from '../../lib/seo-schema';
+
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: 'Platform Video Specs', href: `${base}/specs/` },
+];
+const jsonLd = buildBreadcrumbSchema([
+  { label: 'Busy Bee Studio', path: '' },
+  { label: 'Platform Video Specs', path: 'specs' },
+]);
+---
+
+<BaseLayout
+  title="2026 Platform Video Size Limits & Export Specs | Busy Bee"
+  description="Verified 2026 video upload limits, codecs, and aspect ratios for Discord, WhatsApp, Gmail, Slack, Reels, TikTok, Shorts, X, LinkedIn, Shopify, Canvas, and GitHub."
+  canonicalPath="/specs"
+  jsonLd={jsonLd}
+>
+  <SeoHeader activeSection="specs" />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="space-y-3 max-w-2xl">
+      <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        2026 Platform Spec Directory
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+        Video upload limits &amp; export specs for every platform
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        Check exact MB ceilings, aspect ratios, and codec requirements—then launch a pre-configured local preset in one click.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {PLATFORM_SPEC_PAGES.map((spec) => (
+        <a
+          href={`${base}/specs/${spec.slug}/`}
+          class="apple-card studio-bento-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+        >
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-mono-tabular" style="color: var(--text-muted);">
+              <span>{spec.platformName}</span>
+              <span>{spec.specs[0]?.value}</span>
+            </div>
+            <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-primary);">
+              {spec.headline}
+            </h2>
+            <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+              {spec.subheadline}
+            </p>
+          </div>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">
+            View full spec sheet →
+          </div>
+        </a>
+      ))}
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

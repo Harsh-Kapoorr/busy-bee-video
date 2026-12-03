@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeoHeader from '../../components/seo/SeoHeader.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { COMPETITOR_COMPARISONS } from '../../data/mofu-comparisons';
+import { buildBreadcrumbSchema } from '../../lib/seo-schema';
+
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: 'Comparisons & Alternatives', href: `${base}/vs/` },
+];
+const jsonLd = buildBreadcrumbSchema([
+  { label: 'Busy Bee Studio', path: '' },
+  { label: 'Comparisons & Alternatives', path: 'vs' },
+]);
+---
+
+<BaseLayout
+  title="Busy Bee Video Alternatives & Honest Comparisons (2026)"
+  description="Honest 2026 comparisons of Busy Bee Video vs. Clideo, VEED, Kapwing, FreeConvert, CloudConvert, Ezgif, HandBrake, and Shutter Encoder."
+  canonicalPath="/vs"
+  jsonLd={jsonLd}
+>
+  <SeoHeader activeSection="vs" />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="space-y-3 max-w-2xl">
+      <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        Honest Tool Comparisons
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+        How Busy Bee compares to cloud &amp; desktop video tools
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        Transparent breakdowns of watermarks, daily quotas, local privacy, and exactly when another tool is the better fit.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {COMPETITOR_COMPARISONS.map((comp) => (
+        <a
+          href={`${base}/vs/${comp.slug}/`}
+          class="apple-card studio-bento-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+        >
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-mono-tabular" style="color: var(--text-muted);">
+              <span>Busy Bee vs. {comp.competitorName}</span>
+              <span>Checked {comp.lastVerified}</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+              {comp.headline}
+            </h2>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              {comp.verdictSummary}
+            </p>
+          </div>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">
+            Read comparison →
+          </div>
+        </a>
+      ))}
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

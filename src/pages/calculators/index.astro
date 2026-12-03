@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeoHeader from '../../components/seo/SeoHeader.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { CALCULATOR_PAGES } from '../../data/tofu-calculators';
+import { buildBreadcrumbSchema } from '../../lib/seo-schema';
+
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: 'Video Calculators', href: `${base}/calculators/` },
+];
+const jsonLd = buildBreadcrumbSchema([
+  { label: 'Busy Bee Studio', path: '' },
+  { label: 'Video Calculators', path: 'calculators' },
+]);
+---
+
+<BaseLayout
+  title="Free Video Bitrate, File Size & Crop Calculators | Busy Bee"
+  description="Interactive browser calculators for video file size (MB/GB), target-MB bitrate & BPP, 16:9 to 9:16 crop dimensions, GIF size, timelapse speed, and LUFS loudness."
+  canonicalPath="/calculators"
+  jsonLd={jsonLd}
+>
+  <SeoHeader activeSection="calculators" />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="space-y-3 max-w-2xl">
+      <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        Interactive Video Calculators
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+        Plan bitrates, file sizes, crops &amp; loudness before exporting
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        Instant, zero-upload browser calculators paired directly with Busy Bee’s 30 local WebCodecs video tools.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {CALCULATOR_PAGES.map((calc) => (
+        <a
+          href={`${base}/calculators/${calc.slug}/`}
+          class="apple-card studio-bento-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+        >
+          <div class="space-y-2">
+            <span class="text-[11px] font-mono-tabular uppercase tracking-wider" style="color: var(--text-muted);">
+              {calc.eyebrow}
+            </span>
+            <h2 class="text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+              {calc.headline}
+            </h2>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              {calc.subheadline}
+            </p>
+          </div>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">
+            Open calculator →
+          </div>
+        </a>
+      ))}
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeoHeader from '../../components/seo/SeoHeader.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import PlatformSpecCard from '../../components/seo/PlatformSpecCard.astro';
+import InlineToolCta from '../../components/seo/InlineToolCta.astro';
+import FunnelCrossLinks from '../../components/seo/FunnelCrossLinks.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { PLATFORM_SPEC_PAGES, type PlatformSpecPage } from '../../data/mofu-specs';
+import { getGuideBySlug } from '../../data/tofu-guides';
+import { getCalculatorBySlug } from '../../data/tofu-calculators';
+import { getSeoPageBySlug } from '../../data/seo-pages';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo-schema';
+
+export function getStaticPaths() {
+  return PLATFORM_SPEC_PAGES.map((spec) => ({
+    params: { slug: spec.slug },
+    props: { spec },
+  }));
+}
+
+interface Props {
+  spec: PlatformSpecPage;
+}
+
+const { spec } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: 'Platform Specs', href: `${base}/specs/` },
+  { label: spec.platformName, href: `${base}/specs/${spec.slug}/` },
+];
+
+const jsonLd = [
+  buildArticleSchema({
+    headline: spec.headline,
+    description: spec.description,
+    path: `specs/${spec.slug}`,
+    datePublished: spec.lastVerified,
+    dateModified: spec.lastVerified,
+  }),
+  buildBreadcrumbSchema([
+    { label: 'Busy Bee Studio', path: '' },
+    { label: 'Platform Specs', path: 'specs' },
+    { label: spec.platformName, path: `specs/${spec.slug}` },
+  ]),
+  buildFaqSchema(spec.faqs),
+];
+
+const relatedTools = spec.relatedToolSlugs
+  .map((s) => getSeoPageBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((t) => ({ label: t.headline, href: `${base}/${t.slug}/`, tag: 'Tool' }));
+
+const relatedGuides = spec.relatedGuideSlugs
+  .map((s) => getGuideBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((g) => ({ label: g.headline, href: `${base}/guides/${g.slug}/`, tag: 'Guide' }));
+
+const relatedCalcs = spec.relatedCalcSlugs
+  .map((s) => getCalculatorBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((c) => ({ label: c.headline, href: `${base}/calculators/${c.slug}/`, tag: 'Calc' }));
+---
+
+<BaseLayout
+  title={spec.title}
+  description={spec.description}
+  canonicalPath={`/specs/${spec.slug}`}
+  ogType="article"
+  publishedTime={spec.lastVerified}
+  modifiedTime={spec.lastVerified}
+  jsonLd={jsonLd}
+>
+  <SeoHeader activeSection="specs" />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="space-y-2.5 max-w-3xl">
+      <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        {spec.platformName} · 2026 Spec Sheet
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+        {spec.headline}
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        {spec.subheadline}
+      </p>
+    </header>
+
+    <PlatformSpecCard
+      title={`${spec.platformName} Quick Limits`}
+      specs={spec.specs}
+      lastVerified={spec.lastVerified}
+    />
+
+    <InlineToolCta
+      eyebrow="Pre-Configured Preset"
+      title={spec.primaryToolLabel}
+      description={spec.primaryToolPitch}
+      toolSlug={spec.primaryToolSlug}
+      ctaLabel={spec.primaryToolLabel}
+    />
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <section class="apple-card rounded-2xl p-5 space-y-3">
+        <h2 class="text-base font-semibold" style="color: var(--text-primary);">Recommended Export Settings</h2>
+        <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+          {spec.recommendedSettings.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="apple-card rounded-2xl p-5 space-y-3">
+        <h2 class="text-base font-semibold" style="color: var(--text-primary);">Common Upload Gotchas</h2>
+        <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+          {spec.gotchas.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+        Frequently Asked Questions
+      </h2>
+      <div class="space-y-2.5">
+        {spec.faqs.map((faq) => (
+          <div class="rounded-xl p-4 sm:p-5 studio-panel">
+            <h3 class="font-medium text-sm" style="color: var(--text-primary);">{faq.q}</h3>
+            <p class="mt-1.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              {faq.a}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <FunnelCrossLinks
+      groups={[
+        { heading: 'Ready-Made Busy Bee Presets', links: relatedTools },
+        { heading: 'Sizing Calculators', links: relatedCalcs },
+        { heading: 'Troubleshooting Guides', links: relatedGuides },
+      ]}
+    />
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

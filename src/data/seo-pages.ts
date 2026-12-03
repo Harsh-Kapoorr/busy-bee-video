@@ -1,4 +1,6 @@
 import type { ToolPresetOverride } from '@/store/studioStore';
+import type { WorkedExample } from '@/lib/seo-types';
+import { buildBofuEnrichment, type BofuStep } from '@/data/bofu-enrichment';
 
 export interface SeoFaq {
   q: string;
@@ -8,13 +10,21 @@ export interface SeoFaq {
 export interface SeoPageEntry {
   slug: string;
   title: string; // 30-65 chars
-  description: string; // 110-160 chars
+  description: string; // 110-165 chars
   headline: string;
   subheadline: string;
   category: 'core' | 'compress' | 'convert' | 'workflow';
   preset: ToolPresetOverride;
   highlights: string[];
+  uniqueIntro: string;
+  workedExample: WorkedExample;
+  steps: BofuStep[];
+  honestLimits: string[];
   faqs: SeoFaq[];
+  relatedGuideSlugs: string[];
+  relatedSpecSlugs: string[];
+  relatedCalcSlugs: string[];
+  relatedCompareSlugs: string[];
 }
 
 interface SeedSpec {
@@ -30,24 +40,11 @@ interface SeedSpec {
 }
 
 function buildEntry(spec: SeedSpec): SeoPageEntry {
+  const enrichment = buildBofuEnrichment(spec);
   const defaultHighlights = [
-    '100% client-side WebCodecs & WebGPU processing — zero server uploads.',
-    'Lossless stream-copy fast path whenever pixels do not need modification.',
-    'Works completely offline in Airplane Mode after initial page load.',
-  ];
-  const defaultFaqs: SeoFaq[] = [
-    {
-      q: `Are my videos uploaded to a server when using ${spec.headline}?`,
-      a: 'No. Busy Bee Video runs 100% inside your browser using hardware-accelerated WebCodecs and OPFS streaming. Zero bytes of your media ever leave your device, enforced by a strict Content-Security-Policy (only anonymous Minilytics telemetry is allowlisted).',
-    },
-    {
-      q: 'Does this tool add watermarks or require an account?',
-      a: 'Never. Every export is 100% watermark-free, unlimited, and free forever with no sign-up or paywall.',
-    },
-    {
-      q: 'Does it work on iPhone, iPad, Mac, and Windows?',
-      a: 'Yes. Busy Bee Video adapts automatically to iOS Safari, iPadOS, Android Chrome, macOS, Windows, and Linux with mobile memory guards and native Share Sheet export.',
-    },
+    `${spec.headline} runs 100% locally via WebCodecs — zero server uploads.`,
+    `Path: ${enrichment.workedExample.processingPath}.`,
+    'Works completely offline in Airplane Mode with zero watermarks or sign-ups.',
   ];
 
   return {
@@ -59,7 +56,15 @@ function buildEntry(spec: SeedSpec): SeoPageEntry {
     category: spec.category,
     preset: spec.preset,
     highlights: spec.highlights ?? defaultHighlights,
-    faqs: spec.faqs ?? defaultFaqs,
+    uniqueIntro: enrichment.uniqueIntro,
+    workedExample: enrichment.workedExample,
+    steps: enrichment.steps,
+    honestLimits: enrichment.honestLimits,
+    faqs: spec.faqs ?? enrichment.faqs,
+    relatedGuideSlugs: enrichment.relatedGuideSlugs,
+    relatedSpecSlugs: enrichment.relatedSpecSlugs,
+    relatedCalcSlugs: enrichment.relatedCalcSlugs,
+    relatedCompareSlugs: enrichment.relatedCompareSlugs,
   };
 }
 
@@ -700,6 +705,98 @@ const SEEDS: SeedSpec[] = [
     subheadline: 'Fix mirrored front-camera or webcam videos locally on your GPU.',
     category: 'workflow',
     preset: { tool: 'rotate-speed', rotateSpeed: { rotation: 0, flipH: true, bakePixels: true, speed: 1.0 } },
+  },
+
+  // ==================== 10 NEW HIGH-INTENT BOFU PRESETS ====================
+  {
+    slug: 'compress-video-for-shopify',
+    title: 'Compress Video for Shopify Storefronts | Busy Bee',
+    description: 'Optimize Shopify product and hero videos under 10 MB locally in H.264 MP4 so storefront pages load fast and protect Core Web Vitals.',
+    headline: 'Compress Video for Shopify (10 MB)',
+    subheadline: 'Keep product demos and hero loops lightweight (5–10 MB) for instant mobile storefront playback.',
+    category: 'compress',
+    preset: { tool: 'compress', compress: { mode: 'target-mb', targetMb: 10, codec: 'avc', autoScaleBpp: true } },
+  },
+  {
+    slug: 'compress-video-for-linkedin',
+    title: 'Compress Video for LinkedIn Feed & Demos | Busy Bee',
+    description: 'Compress B2B product demos and vertical videos for LinkedIn in crisp H.264 MP4 100% locally in your browser with zero uploads or watermarks.',
+    headline: 'Compress Video for LinkedIn (50 MB)',
+    subheadline: 'Fast-loading 1080p H.264 MP4 exports tuned for crisp LinkedIn desktop and mobile feeds.',
+    category: 'compress',
+    preset: { tool: 'compress', compress: { mode: 'target-mb', targetMb: 50, codec: 'avc', autoScaleBpp: true } },
+  },
+  {
+    slug: 'compress-video-for-canvas-lms',
+    title: 'Compress Video for Canvas LMS Assignments | Busy Bee',
+    description: 'Shrink student presentations and lectures under Canvas LMS upload limits in SpeedGrader-ready H.264 MP4 100% locally with zero watermarks.',
+    headline: 'Compress Video for Canvas LMS (25 MB)',
+    subheadline: 'Export SpeedGrader-compatible 720p/1080p H.264 MP4s that upload quickly on campus Wi-Fi.',
+    category: 'compress',
+    preset: { tool: 'compress', compress: { mode: 'target-mb', targetMb: 25, codec: 'avc', autoScaleBpp: true } },
+  },
+  {
+    slug: 'compress-video-for-github',
+    title: 'Compress Video for GitHub PRs (Under 10MB) | Busy Bee',
+    description: 'Shrink screen recordings and bug demos under GitHub’s 10 MB Pull Request and Issue limit locally—keeping private repo footage off cloud servers.',
+    headline: 'Compress Video for GitHub PR (10 MB)',
+    subheadline: 'Fits GitHub’s 10 MB PR/Issue cap with crisp code text legibility and 100% local privacy.',
+    category: 'compress',
+    preset: { tool: 'compress', compress: { mode: 'target-mb', targetMb: 10, codec: 'avc', autoScaleBpp: true } },
+  },
+  {
+    slug: 'blur-face-in-video',
+    title: 'Blur Face in Video Online — 100% Local | Busy Bee',
+    description: 'Blur faces and bystanders in videos right inside your browser with live preview and zero cloud uploads or service watermarks.',
+    headline: 'Blur Face in Video Locally',
+    subheadline: 'Position a soft privacy blur over faces with live preview before exporting clean MP4.',
+    category: 'workflow',
+    preset: { tool: 'blur-video' },
+  },
+  {
+    slug: 'blur-license-plate-video',
+    title: 'Blur License Plate in Dashcam Video Local | Busy Bee',
+    description: 'Redact license plates and street details from dashcam or street footage 100% locally in your browser without uploading private video.',
+    headline: 'Blur License Plate in Video',
+    subheadline: 'Cover license plates and private details locally before posting dashcam or vlog clips.',
+    category: 'workflow',
+    preset: { tool: 'blur-video' },
+  },
+  {
+    slug: 'split-video-for-whatsapp-status',
+    title: 'Split Video for WhatsApp Status (30s/60s) | Busy Bee',
+    description: 'Split long videos into exact 30-second or 60-second parts for WhatsApp Status locally in your browser and download all clips in one ZIP.',
+    headline: 'Split Video for WhatsApp Status',
+    subheadline: 'Slice long clips into ordered 30s or 60s WhatsApp Status segments locally in one ZIP.',
+    category: 'workflow',
+    preset: { tool: 'split-video' },
+  },
+  {
+    slug: 'fix-vfr-to-cfr-video',
+    title: 'Convert VFR to CFR Video (Fix Audio Sync) | Busy Bee',
+    description: 'Convert Variable Frame Rate (VFR) phone, Zoom, and OBS recordings to Constant Frame Rate (30/60fps CFR) locally to fix Premiere audio drift.',
+    headline: 'Convert VFR to Constant Frame Rate (CFR)',
+    subheadline: 'Lock unstable VFR recordings to steady 24, 30, or 60fps so audio stays in sync in editors.',
+    category: 'workflow',
+    preset: { tool: 'change-fps' },
+  },
+  {
+    slug: 'mp4-to-wav',
+    title: 'MP4 to WAV Audio Converter — 16-bit PCM | Busy Bee',
+    description: 'Convert MP4 videos to uncompressed 16-bit PCM WAV audio 100% locally in your browser for Premiere Pro, Audacity, Logic, and podcasts.',
+    headline: 'MP4 to WAV Audio Converter',
+    subheadline: 'Extract studio-ready 16-bit PCM .WAV audio from any MP4 locally with zero uploads.',
+    category: 'convert',
+    preset: { tool: 'extract-audio', extractAudio: { format: 'wav' } },
+  },
+  {
+    slug: 'mkv-to-mp3',
+    title: 'MKV to MP3 Audio Extractor — 320kbps Local | Busy Bee',
+    description: 'Extract crisp 128, 192, or 320 kbps MP3 audio from OBS and movie MKV files 100% locally in your browser with zero file uploads.',
+    headline: 'MKV to MP3 Audio Converter',
+    subheadline: 'Pull clean MP3 audio from .MKV recordings directly on your device with zero uploads.',
+    category: 'convert',
+    preset: { tool: 'extract-audio', extractAudio: { format: 'mp3', mp3BitrateKbps: 192 } },
   },
 ];
 

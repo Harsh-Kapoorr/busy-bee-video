@@ -1,0 +1,59 @@
+---
+export interface ComparisonRow {
+  criterion: string;
+  leftValue: string;
+  rightValue: string;
+}
+
+interface Props {
+  leftHeading: string;
+  rightHeading: string;
+  rows: ComparisonRow[];
+  lastVerified?: string;
+}
+
+const { leftHeading, rightHeading, rows, lastVerified } = Astro.props;
+---
+
+<section class="apple-card rounded-2xl overflow-hidden">
+  <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-2 border-b" style="border-color: var(--border-subtle);">
+    <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-primary);">
+      Side-by-Side Comparison
+    </h2>
+    {lastVerified && (
+      <span
+        class="text-[11px] font-mono-tabular px-2.5 py-0.5 rounded-full"
+        style="background-color: var(--bg-control); color: var(--text-muted);"
+      >
+        Checked {lastVerified}
+      </span>
+    )}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <thead>
+        <tr style="background-color: var(--bg-sidebar); border-bottom: 1px solid var(--border-subtle);">
+          <th class="py-3 px-4 font-semibold" style="color: var(--text-muted);">Criterion</th>
+          <th class="py-3 px-4 font-semibold" style="color: var(--text-primary);">{leftHeading}</th>
+          <th class="py-3 px-4 font-semibold" style="color: var(--text-secondary);">{rightHeading}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr style="border-bottom: 1px solid var(--border-subtle);">
+            <td class="py-3 px-4 font-medium align-top" style="color: var(--text-primary);">
+              {row.criterion}
+            </td>
+            <td class="py-3 px-4 align-top leading-relaxed" style="color: var(--text-primary);">
+              {row.leftValue}
+            </td>
+            <td class="py-3 px-4 align-top leading-relaxed" style="color: var(--text-secondary);">
+              {row.rightValue}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

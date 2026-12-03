@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeoHeader from '../../components/seo/SeoHeader.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { FORMAT_COMPARISONS } from '../../data/mofu-formats';
+import { buildBreadcrumbSchema } from '../../lib/seo-schema';
+
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: 'Format & Codec Guides', href: `${base}/compare/` },
+];
+const jsonLd = buildBreadcrumbSchema([
+  { label: 'Busy Bee Studio', path: '' },
+  { label: 'Format & Codec Guides', path: 'compare' },
+]);
+---
+
+<BaseLayout
+  title="Video Format & Codec Comparisons (MOV, MP4, MKV, HEVC) | Busy Bee"
+  description="Clear technical comparisons of MOV vs MP4, MKV vs MP4, WebM vs MP4, H.264 vs H.265, MP3 vs WAV vs FLAC, Remux vs Transcode, CFR vs VFR, and HDR vs SDR."
+  canonicalPath="/compare"
+  jsonLd={jsonLd}
+>
+  <SeoHeader activeSection="compare" />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="space-y-3 max-w-2xl">
+      <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        Video Engineering Reference
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+        Containers, codecs &amp; color spaces explained clearly
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        Pick the right video or audio format for editing, web delivery, and archiving—then convert locally in seconds.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {FORMAT_COMPARISONS.map((fmt) => (
+        <a
+          href={`${base}/compare/${fmt.slug}/`}
+          class="apple-card studio-bento-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+        >
+          <div class="space-y-2">
+            <div class="text-[11px] font-mono-tabular uppercase tracking-wider" style="color: var(--text-muted);">
+              {fmt.leftName} vs. {fmt.rightName}
+            </div>
+            <h2 class="text-base sm:text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+              {fmt.headline}
+            </h2>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              {fmt.summaryAnswer}
+            </p>
+          </div>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">
+            Read technical breakdown →
+          </div>
+        </a>
+      ))}
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

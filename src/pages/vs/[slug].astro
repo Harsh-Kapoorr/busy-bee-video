@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeoHeader from '../../components/seo/SeoHeader.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import ComparisonMatrix from '../../components/seo/ComparisonMatrix.astro';
+import InlineToolCta from '../../components/seo/InlineToolCta.astro';
+import FunnelCrossLinks from '../../components/seo/FunnelCrossLinks.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { COMPETITOR_COMPARISONS, type CompetitorComparisonPage } from '../../data/mofu-comparisons';
+import { getSeoPageBySlug } from '../../data/seo-pages';
+import { getGuideBySlug } from '../../data/tofu-guides';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo-schema';
+
+export function getStaticPaths() {
+  return COMPETITOR_COMPARISONS.map((comp) => ({
+    params: { slug: comp.slug },
+    props: { comp },
+  }));
+}
+
+interface Props {
+  comp: CompetitorComparisonPage;
+}
+
+const { comp } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const breadcrumbs = [
+  { label: 'Busy Bee Studio', href: `${base}/` },
+  { label: 'Comparisons', href: `${base}/vs/` },
+  { label: `vs. ${comp.competitorName}`, href: `${base}/vs/${comp.slug}/` },
+];
+
+const jsonLd = [
+  buildArticleSchema({
+    headline: comp.headline,
+    description: comp.description,
+    path: `vs/${comp.slug}`,
+    datePublished: comp.lastVerified,
+    dateModified: comp.lastVerified,
+  }),
+  buildBreadcrumbSchema([
+    { label: 'Busy Bee Studio', path: '' },
+    { label: 'Comparisons', path: 'vs' },
+    { label: `vs. ${comp.competitorName}`, path: `vs/${comp.slug}` },
+  ]),
+  buildFaqSchema(comp.faqs),
+];
+
+const relatedTools = comp.relatedToolSlugs
+  .map((s) => getSeoPageBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((t) => ({ label: t.headline, href: `${base}/${t.slug}/`, tag: 'Tool' }));
+
+const relatedGuides = comp.relatedGuideSlugs
+  .map((s) => getGuideBySlug(s))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((g) => ({ label: g.headline, href: `${base}/guides/${g.slug}/`, tag: 'Guide' }));
+
+const siblingComparisons = COMPETITOR_COMPARISONS.filter((c) => c.slug !== comp.slug)
+  .slice(0, 5)
+  .map((c) => ({ label: `vs. ${c.competitorName}`, href: `${base}/vs/${c.slug}/`, tag: 'VS' }));
+---
+
+<BaseLayout
+  title={comp.title}
+  description={comp.description}
+  canonicalPath={`/vs/${comp.slug}`}
+  ogType="article"
+  publishedTime={comp.lastVerified}
+  modifiedTime={comp.lastVerified}
+  jsonLd={jsonLd}
+>
+  <SeoHeader activeSection="vs" />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="space-y-2.5 max-w-3xl">
+      <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        Verified Comparison · {comp.lastVerified}
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+        {comp.headline}
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        {comp.verdictSummary}
+      </p>
+    </header>
+
+    <ComparisonMatrix
+      leftHeading="Busy Bee Video"
+      rightHeading={comp.competitorName}
+      rows={comp.rows}
+      lastVerified={comp.lastVerified}
+    />
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <section class="apple-card rounded-2xl p-5 space-y-3">
+        <h2 class="text-base font-semibold" style="color: var(--text-primary);">Choose Busy Bee Video when</h2>
+        <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+          {comp.chooseBusyBeeWhen.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="apple-card rounded-2xl p-5 space-y-3">
+        <h2 class="text-base font-semibold" style="color: var(--text-primary);">Choose {comp.competitorName} instead when</h2>
+        <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+          {comp.chooseCompetitorWhen.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <InlineToolCta
+      title={comp.primaryToolLabel}
+      description={comp.primaryToolPitch}
+      toolSlug={comp.primaryToolSlug}
+      ctaLabel={comp.primaryToolLabel}
+    />
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold tracking-tight" style="color: var(--text-primary);">
+        Frequently Asked Questions
+      </h2>
+      <div class="space-y-2.5">
+        {comp.faqs.map((faq) => (
+          <div class="rounded-xl p-4 sm:p-5 studio-panel">
+            <h3 class="font-medium text-sm" style="color: var(--text-primary);">{faq.q}</h3>
+            <p class="mt-1.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              {faq.a}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <FunnelCrossLinks
+      groups={[
+        { heading: 'Try These Busy Bee Tools', links: relatedTools },
+        { heading: 'Related Guides', links: relatedGuides },
+        { heading: 'More Comparisons', links: siblingComparisons },
+      ]}
+    />
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

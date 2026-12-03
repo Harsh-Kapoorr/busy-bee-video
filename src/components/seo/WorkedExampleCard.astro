@@ -1,0 +1,60 @@
+---
+export interface WorkedExample {
+  scenario: string;
+  inputLabel: string;
+  outputLabel: string;
+  settingsSummary: string;
+  processingPath: string;
+}
+
+interface Props {
+  example: WorkedExample;
+}
+
+const { example } = Astro.props;
+---
+
+<section class="apple-card rounded-2xl p-5 sm:p-6 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-primary);">
+      Worked Example
+    </h2>
+    <span
+      class="text-[11px] font-mono-tabular font-medium px-2.5 py-1 rounded-full"
+      style="background-color: var(--bg-control); color: var(--accent-emerald);"
+    >
+      {example.processingPath}
+    </span>
+  </div>
+
+  <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+    {example.scenario}
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div class="rounded-xl p-3.5 studio-panel">
+      <div class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-muted);">
+        Input File
+      </div>
+      <div class="mt-1 text-xs sm:text-sm font-mono-tabular font-medium" style="color: var(--text-primary);">
+        {example.inputLabel}
+      </div>
+    </div>
+    <div class="rounded-xl p-3.5 studio-panel">
+      <div class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-muted);">
+        Preset Settings
+      </div>
+      <div class="mt-1 text-xs sm:text-sm font-mono-tabular font-medium" style="color: var(--text-primary);">
+        {example.settingsSummary}
+      </div>
+    </div>
+    <div class="rounded-xl p-3.5 studio-panel">
+      <div class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-muted);">
+        Resulting Export
+      </div>
+      <div class="mt-1 text-xs sm:text-sm font-mono-tabular font-semibold" style="color: var(--accent-primary);">
+        {example.outputLabel}
+      </div>
+    </div>
+  </div>
+</section>
