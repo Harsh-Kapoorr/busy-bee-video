@@ -5,6 +5,7 @@ import {
   HardDriveDownload,
   Share2,
   ShieldCheck,
+  AlertTriangle,
   Zap,
 } from 'lucide-react';
 import { useStudioStore } from '@/store/studioStore';
@@ -14,6 +15,9 @@ import {
   shareBlobNatively,
 } from '@/engine/io';
 import { formatBytes } from './formatters';
+import { TOOL_REGISTRY } from './toolRegistry';
+import { mediaEngine } from '@/engine/worker-client';
+import type { ToolId } from '@/engine/types';
 
 export const ExportResultCard: React.FC = () => {
   const activeTool = useStudioStore((s) => s.activeTool);
@@ -21,6 +25,9 @@ export const ExportResultCard: React.FC = () => {
   const file = useStudioStore((s) => s.file);
   const profile = useStudioStore((s) => s.deviceProfile);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [nextTool, setNextTool] = useState<ToolId>('trim');
+  const [isContinuing, setContinuing] = useState(false);
+  const isMedia = result?.mimeType.startsWith('video/');
 
   const supportsNativeShare = useMemo(() => {
     if (!result) return false;
@@ -104,6 +111,8 @@ export const ExportResultCard: React.FC = () => {
           <Zap className="w-3 h-3" />
           <span>{result.engineLabel}</span>
         </span>
+        {result.preservedVideo && <span className="text-xs" style={{ color: 'var(--accent-emerald)' }}>Original video quality preserved</span>}
+        {result.verifiedTargetBytes && <span data-testid="verified-size" className="text-xs" style={{ color: 'var(--accent-emerald)' }}>Size limit verified against the exported file</span>}
         {result.summaryNote && (
           <span style={{ color: 'var(--text-secondary)' }}>{result.summaryNote}</span>
         )}
@@ -114,14 +123,12 @@ export const ExportResultCard: React.FC = () => {
           data-testid="forensic-clean-report"
           className="rounded-xl px-3.5 py-2.5 text-xs flex items-center gap-2"
           style={{
-            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-            color: 'var(--accent-emerald)',
+            backgroundColor: result.remainingSensitiveTags.length ? 'rgba(245, 158, 11, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+            color: result.remainingSensitiveTags.length ? 'var(--accent-amber)' : 'var(--accent-emerald)',
           }}
         >
-          <ShieldCheck className="w-4 h-4 shrink-0" />
-          <span>
-            Verified clean: <strong>{result.remainingSensitiveTags.length} private tags remaining</strong>.
-          </span>
+          {result.remainingSensitiveTags.length ? <AlertTriangle className="w-4 h-4 shrink-0" /> : <ShieldCheck className="w-4 h-4 shrink-0" />}
+          <span><strong>{result.remainingSensitiveTags.length} detected sensitive tags remaining</strong> in supported checks. Unknown metadata is not covered.</span>
         </div>
       )}
 
@@ -166,6 +173,23 @@ export const ExportResultCard: React.FC = () => {
         )}
       </div>
 
+      {isMedia && <div className="border-t pt-3 space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
+        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Keep editing this exported file locally.</p>
+        <div className="flex flex-wrap gap-2">
+          <select aria-label="Next editing tool" value={nextTool} onChange={e => setNextTool(e.target.value as ToolId)} className="min-w-0 flex-1 studio-control rounded-lg px-3 py-2 text-xs">{TOOL_REGISTRY.filter(t => !['merge', 'batch', 'image-to-video'].includes(t.id)).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+          <button type="button" disabled={isContinuing} className="studio-control rounded-lg px-3 py-2 text-xs disabled:opacity-40" onClick={async () => {
+            setContinuing(true);
+            try {
+              const next = new File([result.blob], result.fileName, { type: result.mimeType });
+              const nextProbe = await mediaEngine.probe(next);
+              const state = useStudioStore.getState();
+              state.setLoadedMedia(next, nextProbe, URL.createObjectURL(next));
+              state.setActiveTool(nextTool);
+            } catch (error) { setSavedNotice(error instanceof Error ? error.message : 'Could not open this result.'); }
+            finally { setContinuing(false); }
+          }}>{isContinuing ? 'Opening…' : 'Use exported file'}</button>
+        </div>
+      </div>}
       {savedNotice && (
         <p className="text-xs" style={{ color: 'var(--accent-emerald)' }}>
           {savedNotice}

@@ -297,6 +297,8 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   },
   watermark: {
     text: '@yourhandle',
+    logoFile: null,
+    logoWidthPercent: 20,
     position: 'bottom-right',
     opacity: 0.85,
     fontSize: 100,
@@ -312,6 +314,10 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     audioFile: null,
     keepOriginalAudio: false,
     musicVolume: 100,
+    originalVolume: 100,
+    loopMusic: true,
+    fadeSec: 0,
+    offsetSec: 0,
   },
   blurVideo: {
     xPercent: 25,
@@ -327,6 +333,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   },
   splitVideo: {
     segmentSec: 30,
+    mode: 'accurate',
   },
   timelapse: {
     speedMultiplier: 8,
@@ -385,7 +392,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     const prevThumbs = get().thumbnails;
     for (const u of prevThumbs) URL.revokeObjectURL(u);
 
-    const dur = Math.max(0.5, probe.duration || 5);
+    const dur = Math.max(0.001, probe.duration || 5);
     set((s) => ({
       file,
       probe,
@@ -397,6 +404,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       error: null,
       result: null,
       previewSlice: null,
+      extractAudio: { ...s.extractAudio, trackNumber: undefined },
       trim: {
         ...s.trim,
         startSec: 0,

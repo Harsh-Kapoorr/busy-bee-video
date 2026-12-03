@@ -1,3 +1,4 @@
+import { targetSizeBytes } from './media-plans';
 import type {
   CompressionPlan,
   ContainerFormat,
@@ -24,8 +25,13 @@ export function parseFractionalFps(rawFps: number): FractionalFps {
     return { fps: 30, numerator: 30, denominator: 1, label: '30', isFractional: false };
   }
 
+  // Exact integer footage must not be mistaken for its nearby NTSC rate (30 vs 29.97).
+  const integerRate = Math.round(rawFps);
+  if (Math.abs(rawFps - integerRate) < 0.005 && integerRate > 0) {
+    return { fps: integerRate, numerator: integerRate, denominator: 1, label: String(integerRate), isFractional: false };
+  }
   for (const rate of STANDARD_FRACTIONAL_RATES) {
-    if (Math.abs(rawFps - rate.approx) < 0.04) {
+    if (Math.abs(rawFps - rate.approx) < 0.01) {
       return {
         fps: rate.num / rate.den,
         numerator: rate.num,
@@ -110,6 +116,7 @@ const HEIGHT_LADDER = [2160, 1440, 1080, 720, 540, 480, 360];
 
 export function computeSmartCompressionPlan(params: {
   targetMb: number;
+  sizeUnit?: 'MB' | 'MiB';
   durationSec: number;
   width: number;
   height: number;
@@ -121,7 +128,7 @@ export function computeSmartCompressionPlan(params: {
   preferredAudioBitrateKbps?: number;
 }): CompressionPlan {
   const duration = Math.max(0.25, params.durationSec);
-  const targetBytes = Math.max(256 * 1024, Math.round(params.targetMb * 1024 * 1024));
+  const targetBytes = targetSizeBytes(params.targetMb, params.sizeUnit);
   const usableBytes = Math.floor(targetBytes * 0.96); // 4% container/muxing safety margin
   const totalBitrateBps = Math.floor((usableBytes * 8) / duration);
 
@@ -168,7 +175,7 @@ export function computeSmartCompressionPlan(params: {
       const newLabel = `${Math.min(outWidth, outHeight)}p`;
       scaleReason = `Auto-scaled ${origLabel} → ${newLabel}${
         outFps !== params.fps ? ` @ ${Math.round(outFps)}fps` : ''
-      } so your ${params.targetMb} MB export stays razor sharp.`;
+      } so your ${params.targetMb} MB export has a higher bit budget per pixel.`;
     }
   }
 

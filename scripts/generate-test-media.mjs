@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const FIXTURES_DIR = join(process.cwd(), 'tests', 'fixtures');
@@ -97,6 +97,27 @@ function generateAll() {
   // 6. sample_corrupt.mp4 — truncated invalid bytes
   const sampleCorrupt = join(FIXTURES_DIR, 'sample_corrupt.mp4');
   writeFileSync(sampleCorrupt, Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0xff, 0xfe, 0x00, 0x01]));
+
+  // Shared advanced fixtures are generated before parallel browser workers start.
+  const advanced = [
+    ['all-tools-music.wav', ['-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=48000:duration=1']],
+    ['all-tools-photo.png', ['-f', 'lavfi', '-i', 'color=c=magenta:size=160x90', '-frames:v', '1']],
+    ['pro-music.wav', ['-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=48000:duration=1']],
+    ['pro-long.mp4', ['-f', 'lavfi', '-i', 'testsrc2=size=160x90:rate=24:duration=16.2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-g', '24', '-preset', 'ultrafast']],
+  ];
+  for (const [name, args] of advanced) {
+    const output = join(FIXTURES_DIR, name);
+    if (!existsSync(output)) runFfmpeg([...args, output]);
+  }
+
+  // Set the known MP4 fixture's track matrix directly: FFmpeg releases differ in
+  // whether the legacy rotate metadata flag writes a display matrix during copy.
+  const rotated = Buffer.from(readFileSync(sampleClipA));
+  const tkhd = rotated.indexOf(Buffer.from('tkhd'));
+  if (tkhd < 0) throw new Error('Rotation fixture has no track header');
+  const matrixOffset = tkhd + 4 + (rotated[tkhd + 4] === 1 ? 52 : 40);
+  [0, 65536, 0, -65536, 0, 0, 0, 0, 1073741824].forEach((value, index) => rotated.writeInt32BE(value, matrixOffset + index * 4));
+  writeFileSync(join(FIXTURES_DIR, 'pro-rotated.mp4'), rotated);
 
   console.log('Synthetic test media fixtures ready.');
 }

@@ -11,9 +11,9 @@ export interface FrameTransformConfig {
 }
 
 /**
- * Hardware-accelerated GPU frame processor using WebGL2 (with seamless OffscreenCanvas 2D
- * fallback) for high-quality downscaling, social reframing with Gaussian blur-fill,
- * flip/rotation baking, and ACES filmic HDR-to-SDR tone mapping into Rec.709 sRGB.
+ * Canvas compositor for scaling, social blur-fill, crop, flip and rotation.
+ * Color conversion is managed by the browser decoder and sRGB canvas. This is not
+ * an explicit WebGL/WebGPU shader or a reference HDR tone mapper.
  */
 export class GpuFramePipeline {
   private canvas: OffscreenCanvas | HTMLCanvasElement;
@@ -82,12 +82,8 @@ export class GpuFramePipeline {
     const sh = Math.max(2, Math.round(crop.h * srcHeight));
 
     ctx.save();
-    // Apply subtle filmic ACES-inspired contrast/saturation compensation when tone-mapping HDR -> Rec.709 SDR
-    if (cfg.toneMapHdr) {
-      ctx.filter = 'contrast(1.06) saturate(1.12) brightness(1.02)';
-    } else {
-      ctx.filter = 'none';
-    }
+    // Canvas uses the browser decoder/color-management path; do not simulate HDR mapping with contrast filters.
+    ctx.filter = 'none';
 
     // 1. Background fill
     if (cfg.fitMode === 'blur-fill') {

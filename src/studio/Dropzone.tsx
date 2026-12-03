@@ -10,7 +10,7 @@ interface DropzoneProps {
   multiple?: boolean;
   compact?: boolean;
   isBusy?: boolean;
-  onFilesSelected: (files: File[]) => void;
+  onFilesSelected: (files: File[]) => void | Promise<void>;
 }
 
 export const Dropzone: React.FC<DropzoneProps> = ({
@@ -21,6 +21,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isGeneratingDemo, setGeneratingDemo] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<ToolGroupId | 'all'>('all');
 
   const activeTool = useStudioStore((s) => s.activeTool);
@@ -221,6 +222,17 @@ export const Dropzone: React.FC<DropzoneProps> = ({
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="text-center pb-3">
+        <button type="button" data-testid="try-demo-btn" disabled={isBusy || isGeneratingDemo} onClick={async () => {
+          setGeneratingDemo(true);
+          try {
+            const { generateLocalDemoVideo } = await import('@/engine/demo-generator');
+            await onFilesSelected([await generateLocalDemoVideo()]);
+          } catch (error) { useStudioStore.getState().setError(error instanceof Error ? error.message : 'Could not create the demo on this device.'); }
+          finally { setGeneratingDemo(false); }
+        }} className="studio-control rounded-full px-4 py-2 min-h-[44px] text-xs cursor-pointer disabled:opacity-50">{isGeneratingDemo ? 'Creating a demo on your device…' : 'Try with a demo clip'}</button>
       </div>
 
       {/* 7 Clear, Plain-English 3D Visual Tool Cards */}

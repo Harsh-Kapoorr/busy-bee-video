@@ -11,6 +11,7 @@ import {
 import { useStudioStore } from '@/store/studioStore';
 import { formatBitrate, formatBytes, formatDurationShort } from './formatters';
 import { canStreamCopy } from '@/engine/quality';
+import { EffectPreview, VISUAL_PREVIEW_TOOLS } from './EffectPreview';
 
 interface VideoStageProps {
   videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -26,17 +27,19 @@ export const VideoStage: React.FC<VideoStageProps> = ({ videoRef }) => {
   const rotateSpeed = useStudioStore((s) => s.rotateSpeed);
   const resizeCrop = useStudioStore((s) => s.resizeCrop);
   const updateResizeCrop = useStudioStore((s) => s.updateResizeCrop);
-  const watermark = useStudioStore((s) => s.watermark);
-  const colorFilter = useStudioStore((s) => s.colorFilter);
-  const blurVideo = useStudioStore((s) => s.blurVideo);
-  const letterbox = useStudioStore((s) => s.letterbox);
-  const vignette = useStudioStore((s) => s.vignette);
-  const frameVideo = useStudioStore((s) => s.frameVideo);
   const previewSlice = useStudioStore((s) => s.previewSlice);
   const setPreviewSlice = useStudioStore((s) => s.setPreviewSlice);
   const clearMedia = useStudioStore((s) => s.clearMedia);
   const setCurrentTime = useStudioStore((s) => s.setCurrentTime);
   const setIsPlaying = useStudioStore((s) => s.setIsPlaying);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.playbackRate = activeTool === 'rotate-speed' ? rotateSpeed.speed : 1;
+    video.preservesPitch = activeTool !== 'rotate-speed';
+    video.muted = activeTool === 'rotate-speed' && rotateSpeed.muteAudio;
+  }, [activeTool, rotateSpeed.speed, rotateSpeed.muteAudio, videoUrl, videoRef]);
 
   const [splitPos, setSplitPos] = useState(50);
   const [zoom, setZoom] = useState<1 | 2>(1);
@@ -152,7 +155,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({ videoRef }) => {
               className="font-mono-tabular px-2 py-0.5 rounded font-medium shrink-0"
               style={{ backgroundColor: 'rgba(245, 158, 11, 0.16)', color: 'var(--accent-amber)' }}
             >
-              10-bit HDR
+              HDR detected
             </span>
           )}
         </div>
@@ -280,7 +283,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({ videoRef }) => {
             <video
               ref={videoRef}
               src={videoUrl}
-              controls
+              controls={!VISUAL_PREVIEW_TOOLS.has(activeTool)}
               playsInline
               onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
               onPlay={() => setIsPlaying(true)}
@@ -291,106 +294,11 @@ export const VideoStage: React.FC<VideoStageProps> = ({ videoRef }) => {
                   activeTool === 'rotate-speed'
                     ? `rotate(${rotateSpeed.rotation}deg) scaleX(${rotateSpeed.flipH ? -1 : 1}) scaleY(${rotateSpeed.flipV ? -1 : 1})`
                     : undefined,
-                filter:
-                  activeTool === 'color-filter'
-                    ? [
-                        colorFilter.preset === 'cinematic'
-                          ? 'contrast(1.12) saturate(1.15) sepia(0.14)'
-                          : colorFilter.preset === 'noir'
-                            ? 'grayscale(1) contrast(1.28)'
-                            : colorFilter.preset === 'vivid'
-                              ? 'saturate(1.42) contrast(1.08)'
-                              : colorFilter.preset === 'vintage'
-                                ? 'sepia(0.38) contrast(0.95) brightness(1.04)'
-                                : colorFilter.preset === 'cool'
-                                  ? 'hue-rotate(-14deg) saturate(1.12) contrast(1.06)'
-                                  : '',
-                        `brightness(${colorFilter.brightness}%) contrast(${colorFilter.contrast}%) saturate(${colorFilter.saturation}%)`,
-                      ]
-                        .filter(Boolean)
-                        .join(' ')
-                    : undefined,
+
               }}
             />
 
-            {/* Live Watermark Badge Preview when Watermark tool is active */}
-            {activeTool === 'watermark' && (
-              <div
-                className={`absolute inset-4 pointer-events-none flex ${
-                  watermark.position === 'top-left'
-                    ? 'items-start justify-start'
-                    : watermark.position === 'top-right'
-                      ? 'items-start justify-end'
-                      : watermark.position === 'bottom-left'
-                        ? 'items-end justify-start'
-                        : watermark.position === 'center'
-                          ? 'items-center justify-center'
-                          : 'items-end justify-end'
-                }`}
-              >
-                <span
-                  className="px-3 py-1.5 rounded-lg text-white font-semibold tracking-tight select-none"
-                  style={{
-                    opacity: Math.max(0.15, Math.min(1, watermark.opacity)),
-                    fontSize: `${Math.max(11, Math.round((watermark.fontSize / 100) * 15))}px`,
-                    backgroundColor: watermark.pillBackground ? 'rgba(17, 17, 17, 0.72)' : 'transparent',
-                    textShadow: watermark.pillBackground ? undefined : '0 1px 4px rgba(0,0,0,0.8)',
-                  }}
-                >
-                  {(watermark.text || '@yourhandle').trim()}
-                </span>
-              </div>
-            )}
-
-            {/* Live Privacy Blur Box Preview */}
-            {activeTool === 'blur-video' && (
-              <div
-                className="absolute pointer-events-none rounded-xl border-2 border-dashed border-[#FACC15]"
-                style={{
-                  left: `${blurVideo.xPercent}%`,
-                  top: `${blurVideo.yPercent}%`,
-                  width: `${blurVideo.widthPercent}%`,
-                  height: `${blurVideo.heightPercent}%`,
-                  backdropFilter: `blur(${blurVideo.strength}px)`,
-                  WebkitBackdropFilter: `blur(${blurVideo.strength}px)`,
-                  backgroundColor: 'rgba(255,255,255,0.08)',
-                }}
-              />
-            )}
-
-            {/* Live Cinematic Letterbox Bars Preview */}
-            {activeTool === 'letterbox' && (
-              <>
-                <div
-                  className="absolute top-0 inset-x-0 bg-black pointer-events-none"
-                  style={{ height: letterbox.ratio === '2.39:1' ? '13%' : letterbox.ratio === '2.35:1' ? '11%' : '5%' }}
-                />
-                <div
-                  className="absolute bottom-0 inset-x-0 bg-black pointer-events-none"
-                  style={{ height: letterbox.ratio === '2.39:1' ? '13%' : letterbox.ratio === '2.35:1' ? '11%' : '5%' }}
-                />
-              </>
-            )}
-
-            {/* Live Cinema Vignette Preview */}
-            {activeTool === 'vignette' && (
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background: `radial-gradient(circle, rgba(0,0,0,0) 35%, rgba(0,0,0,${Math.min(0.92, vignette.intensity)}) 100%)`,
-                }}
-              />
-            )}
-
-            {/* Live Aesthetic Border & Frame Preview */}
-            {activeTool === 'frame-video' && (
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  boxShadow: `inset 0 0 0 ${Math.min(28, Math.max(6, Math.round(frameVideo.borderPx * 0.45)))}px ${frameVideo.color}`,
-                }}
-              />
-            )}
+            {VISUAL_PREVIEW_TOOLS.has(activeTool) && <EffectPreview videoRef={videoRef} />}
 
             {/* Visual Crop Box Overlay when Resize/Crop tool is active */}
             {activeTool === 'resize-crop' && (

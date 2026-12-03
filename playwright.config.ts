@@ -32,7 +32,7 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         launchOptions: process.env.CI
           ? {}
-          : { args: ['--single-process', '--no-sandbox'] },
+          : { args: ['--no-sandbox'], executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH },
       },
     },
     {

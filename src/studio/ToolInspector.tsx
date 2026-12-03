@@ -21,6 +21,9 @@ import { useStudioStore } from '@/store/studioStore';
 import { computeSmartCompressionPlan, canStreamCopy } from '@/engine/quality';
 import { saveBlobToUserDevice } from '@/engine/io';
 import { formatBytes } from './formatters';
+import { SavedToolPresets } from './SavedToolPresets';
+import { PrivacyRegionControls } from './PrivacyRegionControls';
+import { mediaEngine } from '@/engine/worker-client';
 import type {
   AudioOutputFormat,
   ContainerFormat,
@@ -31,12 +34,14 @@ import type {
 interface ToolInspectorProps {
   onRunPrimaryAction: () => void;
   onGeneratePreview: () => void;
+  onCancel: () => void;
   onAddMoreFiles: (files: File[]) => void;
 }
 
 export const ToolInspector: React.FC<ToolInspectorProps> = ({
   onRunPrimaryAction,
   onGeneratePreview,
+  onCancel,
   onAddMoreFiles,
 }) => {
   const activeTool = useStudioStore((s) => s.activeTool);
@@ -85,8 +90,6 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
   const updateColorFilter = useStudioStore((s) => s.updateColorFilter);
   const replaceAudio = useStudioStore((s) => s.replaceAudio);
   const updateReplaceAudio = useStudioStore((s) => s.updateReplaceAudio);
-  const blurVideo = useStudioStore((s) => s.blurVideo);
-  const updateBlurVideo = useStudioStore((s) => s.updateBlurVideo);
   const fadeVideo = useStudioStore((s) => s.fadeVideo);
   const updateFadeVideo = useStudioStore((s) => s.updateFadeVideo);
   const splitVideo = useStudioStore((s) => s.splitVideo);
@@ -112,6 +115,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
     if (!probe || compress.mode !== 'target-mb') return null;
     return computeSmartCompressionPlan({
       targetMb: compress.targetMb,
+      sizeUnit: compress.sizeUnit,
       durationSec: Math.max(0.5, probe.duration),
       width: probe.displayWidth || probe.width || 1280,
       height: probe.displayHeight || probe.height || 720,
@@ -158,7 +162,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
     if (isProcessing) return statusMessage || `Processing ${Math.round(progress * 100)}%...`;
     switch (activeTool) {
       case 'compress':
-        return compress.mode === 'target-mb' ? `Compress to ${compress.targetMb} MB` : 'Compress Video';
+        return compress.mode === 'target-mb' ? `Compress under ${compress.targetMb} ${compress.sizeUnit ?? 'MB'}` : 'Compress Video';
       case 'trim':
         return trim.cutMode === 'remove-middle' ? 'Cut Out Selected Segment' : 'Export Trimmed Video';
       case 'convert':
@@ -166,7 +170,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
           ? `Instant Remux to .${convert.targetContainer.toUpperCase()}`
           : `Convert to .${convert.targetContainer.toUpperCase()}`;
       case 'iphone-fix':
-        return 'Fix HDR & Export Rec.709 MP4';
+        return 'Export Compatible iPhone MP4';
       case 'extract-audio':
         return `Extract ${extractAudio.format === 'copy' ? 'Original Audio' : extractAudio.format.toUpperCase()}`;
       case 'mute':
@@ -174,23 +178,23 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
       case 'resize-crop':
         return `Export ${resizeCrop.targetWidth}×${resizeCrop.targetHeight} Video`;
       case 'gif':
-        return `Create ${gif.width}px GIF (${gif.fps}fps)`;
+        return `Create ${gif.width}px ${gif.format.toUpperCase()} (${gif.fps}fps)`;
       case 'merge':
         return `Merge ${mergeFiles.length} Clips`;
       case 'rotate-speed':
         return 'Apply Transform & Export';
       case 'strip-metadata':
-        return 'Strip All Metadata (Lossless)';
+        return 'Clear Metadata & Check Output';
       case 'batch':
         return `Process ${batchItems.length} File${batchItems.length === 1 ? '' : 's'} Locally`;
       case 'extract-frames':
-        return extractFrames.mode === 'burst'
+        return extractFrames.mode === 'sheet' ? 'Create PNG Contact Sheet' : extractFrames.mode === 'burst'
           ? `Extract ${extractFrames.burstCount} ${extractFrames.format.toUpperCase()} Frames (ZIP)`
           : `Grab ${extractFrames.format.toUpperCase()} Frame @ ${currentTime.toFixed(1)}s`;
       case 'volume-boost':
         return `Boost Audio to ${Math.round(volumeBoost.gainPercent)}%`;
       case 'loop-video':
-        return `Create ${loopVideo.loopCount}× Seamless Loop`;
+        return `Repeat Clip ${loopVideo.loopCount}×`;
       case 'reverse-video':
         return reverseVideo.mode === 'boomerang' ? 'Export Boomerang Clip' : 'Export Reversed Video';
       case 'watermark':
@@ -232,6 +236,8 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
 
   return (
     <aside className="rounded-2xl studio-panel p-4 sm:p-5 flex flex-col gap-4">
+      <SavedToolPresets />
+      {(probe?.audioTrackCount ?? 0) > 1 && !['convert', 'extract-audio', 'mute', 'strip-metadata', 'batch'].includes(activeTool) && <p className="text-[11px]" style={{ color: 'var(--accent-amber)' }}>This edit uses the primary video and audio tracks. Use Audio Extractor to select another soundtrack.</p>}
       {/* ==================== TOOL 1: COMPRESS ==================== */}
       {activeTool === 'compress' && (
         <div className="space-y-4">
@@ -242,7 +248,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               className="rounded-xl py-2 text-xs font-medium min-h-[44px] sm:min-h-[38px] cursor-pointer"
               style={pillBtn(compress.mode === 'target-mb')}
             >
-              Exact Target MB
+              Verified Size Limit
             </button>
             <button
               type="button"
@@ -260,6 +266,9 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
                 <label className="text-xs font-medium block mb-2" style={{ color: 'var(--text-secondary)' }}>
                   Platform Presets
                 </label>
+                <label className="text-xs flex items-center justify-between gap-2 mb-2">Size unit
+                  <select aria-label="Size unit" value={compress.sizeUnit ?? 'MB'} onChange={e => updateCompress({ sizeUnit: e.target.value as 'MB' | 'MiB' })} className="studio-control rounded-lg p-2"><option value="MB">MB (1,000,000 bytes)</option><option value="MiB">MiB (1,048,576 bytes)</option></select>
+                </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
                     { label: 'Discord (10 MB)', mb: 10 },
@@ -270,7 +279,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
                     <button
                       key={p.mb}
                       type="button"
-                      onClick={() => updateCompress({ targetMb: p.mb })}
+                      onClick={() => updateCompress({ targetMb: p.mb, sizeUnit: 'MB' })}
                       className="rounded-xl px-2.5 py-2 text-xs font-medium min-h-[44px] sm:min-h-[36px] cursor-pointer"
                       style={pillBtn(compress.targetMb === p.mb)}
                     >
@@ -282,17 +291,17 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
 
               <div>
                 <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span style={{ color: 'var(--text-secondary)' }}>Custom Target Size (MB)</span>
-                  <span className="font-mono-tabular font-semibold">{compress.targetMb} MB</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>Custom size limit</span>
+                  <span className="font-mono-tabular font-semibold">{compress.targetMb} {compress.sizeUnit ?? 'MB'}</span>
                 </div>
                 <input
                   type="number"
-                  min={1}
+                  min={0.05}
                   max={2000}
-                  step={1}
+                  step={0.05}
                   data-testid="compress-target-mb-input"
                   value={compress.targetMb}
-                  onChange={(e) => updateCompress({ targetMb: Math.max(1, Number(e.target.value) || 1) })}
+                  onChange={(e) => updateCompress({ targetMb: Math.max(0.05, Number(e.target.value) || 0.05) })}
                   className="w-full rounded-xl px-3 py-2 text-sm font-mono-tabular studio-control min-h-[44px]"
                 />
               </div>
@@ -495,7 +504,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               }}
             >
               {convertRemuxCheck.allowed
-                ? 'Instant Remux Available — zero re-encoding, completes in ~1 second.'
+                ? 'Instant Remux Available — compatible streams can be copied without re-encoding.'
                 : convertRemuxCheck.reason}
             </div>
           )}
@@ -516,10 +525,10 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
       {activeTool === 'iphone-fix' && (
         <div className="space-y-4">
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Converts iPhone 10-bit HEVC / Dolby Vision / HLG <code>.MOV</code> footage into crisp, universal 8-bit Rec.709 H.264 <code>.MP4</code> with AAC audio for Windows, Premiere, Discord, and Android.
+            Export compatible H.264 MP4 with AAC audio. HDR appearance depends on your browser decoder; compare the preview before exporting. Dolby Vision mastering and reference HDR tone mapping are not supported.
           </p>
           <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
-            <span>Apply GPU HDR → Rec.709 Tone Mapping</span>
+            <span>Use browser-managed SDR canvas conversion</span>
             <input
               type="checkbox"
               checked={iphoneFix.toneMapHdr}
@@ -542,6 +551,8 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
       {/* ==================== TOOL 5: AUDIO EXTRACTOR ==================== */}
       {activeTool === 'extract-audio' && (
         <div className="space-y-4">
+          {(probe?.audioTracks?.length ?? 0) > 0 && <label className="block text-xs">Source audio track<select aria-label="Source audio track" value={extractAudio.trackNumber ?? probe?.audioTracks?.[0]?.number} onChange={e => updateExtractAudio({ trackNumber: Number(e.target.value) })} className="w-full mt-1 studio-control rounded-lg p-2">{probe!.audioTracks!.map(t => <option key={t.number} value={t.number}>Track {t.number} · {t.name || t.language} · {t.codec} · {t.channels}ch</option>)}</select></label>}
+
           <div>
             <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
               Audio Output Format
@@ -589,6 +600,11 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               </div>
             </div>
           )}
+          {extractAudio.format !== 'copy' && <div className="grid grid-cols-2 gap-2">
+            <label className="text-xs">Sample rate<select aria-label="Audio sample rate" value={extractAudio.sampleRate ?? ''} onChange={e => updateExtractAudio({ sampleRate: e.target.value ? Number(e.target.value) : undefined })} className="block w-full mt-1 studio-control rounded-lg p-2"><option value="">Keep source</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option></select></label>
+            <label className="text-xs">Channels<select aria-label="Audio channels" value={extractAudio.numberOfChannels ?? ''} onChange={e => updateExtractAudio({ numberOfChannels: e.target.value ? Number(e.target.value) : undefined })} className="block w-full mt-1 studio-control rounded-lg p-2"><option value="">Keep source</option><option value="1">Mono</option><option value="2">Stereo</option></select></label>
+          </div>}
+          <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Exports the selected audio track. WAV and FLAC preserve decoded audio; they cannot recover detail lost in the source.</p>
         </div>
       )}
 
@@ -699,12 +715,20 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               />
             </div>
           </div>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="text-xs">Output width<input aria-label="Output width" type="number" min={2} max={7680} step={2} value={resizeCrop.targetWidth} onChange={e => updateResizeCrop({ targetWidth: Math.max(2, Math.min(7680, Math.floor((Number(e.target.value) || 2) / 2) * 2)) })} className="w-full mt-1 studio-control rounded-lg p-2" /></label>
+            <label className="text-xs">Output height<input aria-label="Output height" type="number" min={2} max={7680} step={2} value={resizeCrop.targetHeight} onChange={e => updateResizeCrop({ targetHeight: Math.max(2, Math.min(7680, Math.floor((Number(e.target.value) || 2) / 2) * 2)) })} className="w-full mt-1 studio-control rounded-lg p-2" /></label>
+          </div>
+          <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Custom resolution is free. Available export sizes depend on your device encoder.</p>
         </div>
       )}
 
       {/* ==================== TOOL 8: VIDEO TO GIF ==================== */}
       {activeTool === 'gif' && (
         <div className="space-y-4">
+          <label className="block text-xs">Animation format<select aria-label="Animation format" value={gif.format} onChange={e => updateGif({ format: e.target.value as 'gif' | 'webp' })} className="block w-full mt-1 studio-control rounded-lg p-2"><option value="gif">GIF · Broad compatibility</option><option value="webp">Animated WebP · Full color</option></select></label>
+          <label className="block text-xs">Playback<select aria-label="Animation playback" value={gif.loopCount} onChange={e => updateGif({ loopCount: Number(e.target.value) as 0 | 1 })} className="block w-full mt-1 studio-control rounded-lg p-2"><option value="0">Loop forever</option><option value="1">Play once</option></select></label>
+
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="text-xs block mb-1" style={{ color: 'var(--text-secondary)' }}>
@@ -870,6 +894,12 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               1080p (9:16)
             </button>
           </div>
+          <button type="button" disabled={!mergeFiles[0] || isProcessing} onClick={async () => {
+            try { const p = await mediaEngine.probe(mergeFiles[0]!); updateMerge({ targetWidth: p.displayWidth || p.width, targetHeight: p.displayHeight || p.height, targetFps: p.fps.fps }); }
+            catch (error) { useStudioStore.getState().setError(error instanceof Error ? error.message : 'Could not inspect the first clip.'); }
+          }} className="w-full studio-control rounded-xl p-2 text-xs disabled:opacity-40">Match first clip resolution &amp; frame rate</button>
+          <label className="flex items-center justify-between text-xs gap-2">Copy matching streams when safe<input type="checkbox" checked={merge.preferStreamCopy} onChange={e => updateMerge({ preferStreamCopy: e.target.checked })} /></label>
+          <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Matching codec configuration and aligned tracks can join without quality loss. Mixed formats use a normalized export.</p>
         </div>
       )}
 
@@ -952,6 +982,8 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               className="w-4 h-4 accent-indigo-500"
             />
           </label>
+          <label className="flex items-center justify-between gap-2 text-xs">Mute soundtrack<input aria-label="Mute transformed audio" type="checkbox" checked={rotateSpeed.muteAudio} onChange={e => updateRotateSpeed({ muteAudio: e.target.checked })} /></label>
+          <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Sound follows playback speed and changes pitch. Enable mute for a silent export.</p>
         </div>
       )}
 
@@ -1119,10 +1151,11 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               className="rounded-xl py-2 text-xs font-medium min-h-[44px] sm:min-h-[38px] cursor-pointer"
               style={pillBtn(extractFrames.mode === 'burst')}
             >
-              Contact Sheet ZIP
+              Frame ZIP
             </button>
           </div>
 
+          <button type="button" onClick={() => updateExtractFrames({ mode: 'sheet' })} className="w-full studio-control rounded-xl p-2 text-xs" style={pillBtn(extractFrames.mode === 'sheet')}>Timestamped contact sheet (PNG)</button>
           <div>
             <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
               Image Format
@@ -1142,7 +1175,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
             </div>
           </div>
 
-          {extractFrames.mode === 'burst' ? (
+          {extractFrames.mode !== 'single' ? (
             <div>
               <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
                 Frames to Extract Evenly
@@ -1286,6 +1319,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               <span>{copiedSpecs ? 'Copied!' : 'Copy Spec Sheet'}</span>
             </button>
           </div>
+          <button type="button" onClick={() => void saveBlobToUserDevice(new Blob([JSON.stringify({ ...probe, inspectionNote: 'Null fields are unknown; detected HDR does not establish bit depth or complete metadata coverage.' }, null, 2)], { type: 'application/json' }), `${probe.fileName.replace(/\.[^.]+$/, '')}-specs.json`)} className="w-full studio-control rounded-lg p-2 text-xs">Download JSON spec sheet</button>
           <div className="rounded-xl studio-control divide-y text-xs" style={{ borderColor: 'var(--border-subtle)' }}>
             {([
               ['Container', probe.container.toUpperCase()],
@@ -1294,10 +1328,12 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               ['Resolution', `${probe.displayWidth} × ${probe.displayHeight}`],
               ['Rotation', `${probe.rotation}°`],
               ['Exact FPS', probe.fps.label],
+              ['Frame cadence', probe.frameRateMode === 'constant-sampled' ? 'Constant (sampled)' : probe.frameRateMode === 'variable-sampled' ? 'Variable / dropped frames (sampled)' : 'Unknown'],
+              ['Codec profile string', probe.videoCodecString ?? 'Unknown'],
               ['Video Codec', probe.videoCodec ? probe.videoCodec.toUpperCase() : 'None'],
               ['Video Bitrate', probe.videoBitrate ? `${Math.round(probe.videoBitrate / 1000)} kbps` : 'Auto'],
-              ['Dynamic Range', probe.hasHdr ? '10-bit HDR' : '8-bit SDR'],
-              ['Color Transfer', probe.colorSpace?.transfer ?? 'Rec.709 / sRGB'],
+              ['Dynamic Range', probe.hasHdr ? 'HDR signaled' : 'No HDR signal detected'],
+              ['Color Transfer', probe.colorSpace?.transfer ?? 'Unknown'],
               ['Audio Codec', probe.audioCodec ? probe.audioCodec.toUpperCase() : 'No Audio'],
               ['Audio Format', probe.audioSampleRate ? `${probe.audioChannels ?? 2}ch • ${probe.audioSampleRate} Hz` : '—'],
               ['Metadata Tags', `${probe.metadataTags.length} detected`],
@@ -1333,7 +1369,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
             </button>
           </div>
           <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
-            <span style={{ color: 'var(--text-secondary)' }}>Include Reversed Audio</span>
+            <span style={{ color: 'var(--text-secondary)' }}>Include audio (forward + reverse for Boomerang)</span>
             <input
               type="checkbox"
               checked={reverseVideo.includeAudio}
@@ -1343,7 +1379,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
             />
           </label>
           <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            Processes up to 15 seconds smoothly in memory for instant Reels, TikTok, and social loops.
+            Processes your full clip in bounded frame windows at up to 30 fps. Boomerang retains both forward and reversed audio when enabled; long clips take longer.
           </p>
         </div>
       )}
@@ -1359,10 +1395,18 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               type="text"
               value={watermark.text}
               onChange={(e) => updateWatermark({ text: e.target.value })}
-              placeholder="@yourhandle or trydemotion.com"
+              placeholder="@yourhandle"
               className="w-full rounded-xl px-3 py-2 text-sm studio-control min-h-[42px]"
             />
           </div>
+          <label className="block text-xs">Logo image (optional)
+            <input data-testid="watermark-logo-input" type="file" accept="image/png,image/jpeg,image/webp" className="block w-full mt-2 text-xs" onChange={e => updateWatermark({ logoFile: e.target.files?.[0] ?? null })} />
+          </label>
+          {watermark.logoFile && <div className="space-y-2 text-xs">
+            <p className="break-all">Using {watermark.logoFile.name} instead of text.</p>
+            <label className="block">Logo width: {watermark.logoWidthPercent ?? 20}%<input aria-label="Logo width" type="range" min={5} max={70} value={watermark.logoWidthPercent ?? 20} onChange={e => updateWatermark({ logoWidthPercent: Number(e.target.value) })} className="w-full studio-range" /></label>
+            <button type="button" onClick={() => updateWatermark({ logoFile: null })} className="studio-control rounded-lg p-2">Remove logo</button>
+          </div>}
           <div>
             <label className="text-xs font-medium block mb-1.5" style={{ color: 'var(--text-secondary)' }}>
               Corner Position
@@ -1496,7 +1540,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
             </div>
             <input
               type="range"
-              min={20}
+              min={0}
               max={150}
               step={5}
               value={replaceAudio.musicVolume}
@@ -1504,36 +1548,17 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               className="w-full studio-range"
             />
           </div>
+          <label className="flex items-center justify-between gap-2 text-xs">Keep original audio<input data-testid="keep-original-audio" type="checkbox" checked={replaceAudio.keepOriginalAudio} onChange={e => updateReplaceAudio({ keepOriginalAudio: e.target.checked })} /></label>
+          {replaceAudio.keepOriginalAudio && <label className="block text-xs">Original audio: {replaceAudio.originalVolume ?? 100}%<input aria-label="Original audio level" type="range" min={0} max={150} step={5} value={replaceAudio.originalVolume ?? 100} onChange={e => updateReplaceAudio({ originalVolume: Number(e.target.value) })} className="w-full studio-range" /></label>}
+          <label className="flex items-center justify-between gap-2 text-xs">Loop music to fill video<input type="checkbox" checked={replaceAudio.loopMusic ?? true} onChange={e => updateReplaceAudio({ loopMusic: e.target.checked })} /></label>
+          <label className="block text-xs">Music starts at (seconds)<input aria-label="Music offset" type="number" min={0} step={0.1} value={replaceAudio.offsetSec ?? 0} onChange={e => updateReplaceAudio({ offsetSec: Math.max(0, Number(e.target.value) || 0) })} className="w-full mt-1 studio-control rounded-lg p-2" /></label>
+          <label className="block text-xs">Music fade in/out (seconds)<input aria-label="Music fade" type="number" min={0} max={10} step={0.1} value={replaceAudio.fadeSec ?? 0} onChange={e => updateReplaceAudio({ fadeSec: Math.max(0, Math.min(10, Number(e.target.value) || 0)) })} className="w-full mt-1 studio-control rounded-lg p-2" /></label>
+          <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Compatible video is copied without re-encoding. Audio is mixed locally with overload protection.</p>
         </div>
       )}
 
       {/* ==================== TOOL 21: PRIVACY BLUR ==================== */}
-      {activeTool === 'blur-video' && (
-        <div className="space-y-3">
-          {([
-            ['Horizontal Position', 'xPercent', blurVideo.xPercent, 0, 80],
-            ['Vertical Position', 'yPercent', blurVideo.yPercent, 0, 80],
-            ['Box Width', 'widthPercent', blurVideo.widthPercent, 10, 80],
-            ['Box Height', 'heightPercent', blurVideo.heightPercent, 10, 80],
-            ['Blur Strength', 'strength', blurVideo.strength, 6, 36],
-          ] as const).map(([label, key, val, min, max]) => (
-            <div key={key}>
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span style={{ color: 'var(--text-secondary)' }}>{label}</span>
-                <span className="font-mono-tabular">{val}{key === 'strength' ? 'px' : '%'}</span>
-              </div>
-              <input
-                type="range"
-                min={min}
-                max={max}
-                value={val}
-                onChange={(e) => updateBlurVideo({ [key]: Number(e.target.value) })}
-                className="w-full studio-range"
-              />
-            </div>
-          ))}
-        </div>
-      )}
+      {activeTool === 'blur-video' && <PrivacyRegionControls />}
 
       {/* ==================== TOOL 22: FADE IN & OUT ==================== */}
       {activeTool === 'fade-video' && (
@@ -1589,6 +1614,9 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
               </button>
             ))}
           </div>
+          <label className="block text-xs">Custom part length (seconds)<input aria-label="Custom part length" type="number" min={0.1} step={0.1} value={splitVideo.segmentSec} onChange={e => updateSplitVideo({ segmentSec: Math.max(0.1, Number(e.target.value) || 0.1) })} className="mt-1 w-full studio-control rounded-lg p-2" /></label>
+          <label className="block text-xs">Cut precision<select aria-label="Split precision" value={splitVideo.mode ?? 'accurate'} onChange={e => updateSplitVideo({ mode: e.target.value as 'accurate' | 'lossless' })} className="mt-1 w-full studio-control rounded-lg p-2"><option value="accurate">Exact cuts (re-encode)</option><option value="lossless">Fast cuts (may include neighboring keyframes)</option></select></label>
+          <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Includes the entire source and final short part. A JSON boundary manifest is included in the ZIP.</p>
           {probe && (
             <div className="rounded-xl p-3 studio-control text-xs flex items-center justify-between">
               <span style={{ color: 'var(--text-secondary)' }}>Estimated parts</span>
@@ -1651,7 +1679,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
             Target Frame Rate
           </label>
           <div className="grid grid-cols-4 gap-1.5">
-            {([15, 24, 30, 60] as const).map((f) => (
+            {([15, 24000 / 1001, 24, 30000 / 1001, 30, 60000 / 1001, 60] as const).map((f) => (
               <button
                 key={f}
                 type="button"
@@ -1659,7 +1687,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
                 className="rounded-xl py-2.5 text-xs font-mono-tabular font-semibold cursor-pointer"
                 style={pillBtn(changeFps.targetFps === f)}
               >
-                {f} fps
+                {Number.isInteger(f) ? f : f.toFixed(3)} fps
               </button>
             ))}
           </div>
@@ -1762,8 +1790,9 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
       {activeTool === 'normalize-audio' && (
         <div className="space-y-3">
           <div className="rounded-xl p-3 studio-control text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Automatically scans your video audio and levels it cleanly to crisp broadcast loudness (-1 dB peak) without distortion.
+            Scans the primary audio track and adjusts sample-peak level while copying compatible video. Peak normalization does not measure broadcast loudness (LUFS) or true peak. AAC encoding can slightly change the final peak.
           </div>
+          <label className="block text-xs">Target sample peak (dBFS)<input aria-label="Target sample peak" type="number" min={-24} max={-0.1} step={0.1} value={normalizeAudio.targetPeakDb} onChange={e => updateNormalizeAudio({ targetPeakDb: Math.max(-24, Math.min(-0.1, Number(e.target.value) || -1)) })} className="mt-1 w-full studio-control rounded-lg p-2" /></label>
           <label className="flex items-center justify-between gap-2 text-xs cursor-pointer min-h-[36px]">
             <span style={{ color: 'var(--text-secondary)' }}>Smooth fade at start &amp; end</span>
             <input
@@ -1816,6 +1845,7 @@ export const ToolInspector: React.FC<ToolInspectorProps> = ({
             <span>{renderPrimaryButtonLabel()}</span>
           </button>
 
+          {isProcessing && <button type="button" data-testid="cancel-export-btn" onClick={onCancel} className="w-full studio-control rounded-xl py-2 text-xs cursor-pointer">Cancel export</button>}
           {isProcessing && (
             <div className="space-y-1">
               <div className="w-full h-2 rounded-full overflow-hidden studio-control">

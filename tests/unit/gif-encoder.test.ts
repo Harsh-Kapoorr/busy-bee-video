@@ -30,3 +30,11 @@ describe('GIF89a pure TypeScript encoder', () => {
     expect(bytes[bytes.length - 1]).toBe(0x3b); // GIF trailer
   });
 });
+
+it('omits the looping extension when play-once is selected', async () => {
+  const rgba = new Uint8ClampedArray(16 * 16 * 4).fill(255);
+  const once = encodeGif89a(16, 16, [{ rgba, delayCs: 10 }], { loopCount: 1 });
+  const repeat = encodeGif89a(16, 16, [{ rgba, delayCs: 10 }], { loopCount: 0 });
+  expect(new TextDecoder().decode(await once.arrayBuffer())).not.toContain('NETSCAPE2.0');
+  expect(new TextDecoder().decode(await repeat.arrayBuffer())).toContain('NETSCAPE2.0');
+});

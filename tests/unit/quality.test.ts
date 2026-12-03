@@ -30,6 +30,11 @@ describe('parseFractionalFps', () => {
     expect(res.denominator).toBe(1001);
   });
 
+  it('does not confuse exact 24/30 fps footage with nearby NTSC rates', () => {
+    expect(parseFractionalFps(24)).toMatchObject({ numerator: 24, denominator: 1, isFractional: false });
+    expect(parseFractionalFps(30)).toMatchObject({ numerator: 30, denominator: 1, isFractional: false });
+  });
+
   it('handles integer rates cleanly', () => {
     const res = parseFractionalFps(60);
     expect(res.numerator).toBe(60);

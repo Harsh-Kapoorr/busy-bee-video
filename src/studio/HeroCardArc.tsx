@@ -16,7 +16,7 @@ export const HeroCardArc: React.FC<HeroCardArcProps> = ({ onSelectTool }) => {
       style={{ perspective: '1350px' }}
     >
       {/* 7 Plain-English Visual Tool Cards with Bespoke Aesthetic Background Graphics */}
-      <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 overflow-x-auto lg:overflow-visible no-scrollbar py-5 px-4">
+      <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 overflow-x-auto xl:overflow-visible no-scrollbar py-5 px-4">
         {/* Card 1: Far Left — Shrink Video */}
         <button
           type="button"

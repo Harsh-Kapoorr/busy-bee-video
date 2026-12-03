@@ -291,7 +291,7 @@ export function encodeGif89a(
     loopCount & 0xff, (loopCount >> 8) & 0xff,
     0x00,
   ]);
-  chunks.push(netscape);
+  if (loopCount !== 1) chunks.push(netscape);
 
   for (const frame of frames) {
     const delay = Math.max(2, Math.round(frame.delayCs));

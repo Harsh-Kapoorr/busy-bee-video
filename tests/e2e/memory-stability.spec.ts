@@ -23,7 +23,7 @@ test.describe('Memory & OPFS Leak Stability (5 Consecutive Runs)', () => {
       await expect(page.getByTestId('studio-dropzone')).toBeVisible();
     }
 
-    // Verify OPFS has 0 orphaned localcut-tmp-* files remaining
+    // Verify OPFS has 0 orphaned busybee-tmp-* files remaining
     const opfsOrphans = await page.evaluate(async () => {
       if (!navigator.storage?.getDirectory) return 0;
       try {
@@ -31,7 +31,7 @@ test.describe('Memory & OPFS Leak Stability (5 Consecutive Runs)', () => {
         let count = 0;
         // @ts-expect-error AsyncIterator
         for await (const [name] of root.entries()) {
-          if (typeof name === 'string' && name.startsWith('localcut-tmp-')) count++;
+          if (typeof name === 'string' && name.startsWith('busybee-tmp-')) count++;
         }
         return count;
       } catch {

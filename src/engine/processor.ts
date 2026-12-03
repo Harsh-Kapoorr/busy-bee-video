@@ -5,6 +5,8 @@ import {
   CanvasSink,
   CanvasSource,
   Conversion,
+  EncodedVideoPacketSource,
+  EncodedAudioPacketSource,
   FlacOutputFormat,
   Input,
   MkvOutputFormat,
@@ -38,6 +40,8 @@ import {
 import { GpuFramePipeline } from './gpu-pipeline';
 import { encodeGif89a, type GifFrameInput } from './gif-encoder';
 import { createAdaptiveOutputTarget } from './io';
+import { frameClock, gifFrameDelay, targetSizeBytes } from './media-plans';
+import { AnimatedWebpEncoder } from './webp-encoder';
 import { mergeMetadataTagLists, scanBufferForMetadataTags } from './metadata';
 import {
   canStreamCopy,
@@ -183,6 +187,8 @@ export async function probeMediaFile(file: File): Promise<MediaProbeInfo> {
     const audioTrack = audioTracks[0] ?? null;
 
     let fps = parseFractionalFps(30);
+    let frameRateMode: MediaProbeInfo['frameRateMode'] = 'unknown';
+    let videoCodecString: string | null = null;
     let videoBitrate: number | null = null;
     let hasHdr = false;
     let colorSpace: MediaProbeInfo['colorSpace'] = null;
@@ -199,6 +205,12 @@ export async function probeMediaFile(file: File): Promise<MediaProbeInfo> {
       } catch {
         // use defaults
       }
+      try {
+        const metrics = await videoTrack.computeFrameRateMetrics({ targetPacketCount: 256 });
+        frameRateMode = metrics.frameRateIsConstant ? 'constant-sampled' : 'variable-sampled';
+        if (metrics.bestGuessFrameRate > 0) fps = parseFractionalFps(metrics.bestGuessFrameRate);
+        videoCodecString = (await videoTrack.getDecoderConfig())?.codec ?? null;
+      } catch { /* Packet-derived mode remains unknown for unsupported tracks. */ }
       try {
         hasHdr = await videoTrack.hasHighDynamicRange();
       } catch {
@@ -257,6 +269,9 @@ export async function probeMediaFile(file: File): Promise<MediaProbeInfo> {
       audioSampleRate: audioTrack?.sampleRate ?? null,
       audioChannels: audioTrack?.numberOfChannels ?? null,
       audioTrackCount: audioTracks.length,
+      frameRateMode,
+      videoCodecString,
+      audioTracks: await Promise.all(audioTracks.map(async track => ({ number: track.number, name: await track.getName(), codec: await track.getCodec(), language: await track.getLanguageCode(), sampleRate: await track.getSampleRate(), channels: await track.getNumberOfChannels() }))),
       videoBitrate,
       audioBitrate,
       hasHdr,
@@ -326,7 +341,7 @@ async function ensureCodecSupportForAudio(codec: string | null): Promise<void> {
   }
 }
 
-async function runMediabunnyConversion(params: {
+export async function runMediabunnyConversion(params: {
   file: File;
   outputFormat: OutputFormat;
   mimeType: string;
@@ -335,6 +350,9 @@ async function runMediabunnyConversion(params: {
   audio?: Parameters<typeof Conversion.init>[0]['audio'];
   trim?: Parameters<typeof Conversion.init>[0]['trim'];
   tags?: Parameters<typeof Conversion.init>[0]['tags'];
+  tracks?: 'all' | 'primary';
+  audioTrackNumber?: number;
+  copy?: Parameters<typeof Conversion.init>[0]['copy'];
   usedStreamCopy: boolean;
   engineLabel: string;
   summaryNote?: string;
@@ -348,6 +366,7 @@ async function runMediabunnyConversion(params: {
   });
 
   const targetHandle = await createAdaptiveOutputTarget();
+  let conversion: Conversion | undefined;
 
   try {
     const audioTrack = await input.getPrimaryAudioTrack();
@@ -360,17 +379,20 @@ async function runMediabunnyConversion(params: {
       target: targetHandle.target,
     });
 
-    const conversion = await Conversion.init({
+    conversion = await Conversion.init({
       input,
       output,
       video: params.video,
-      audio: params.audio,
+      audio: params.audioTrackNumber === undefined ? params.audio : (track, n) => track.number !== params.audioTrackNumber ? { discard: true } : typeof params.audio === 'function' ? params.audio(track, n) : params.audio,
       trim: params.trim,
       tags: params.tags,
+      tracks: params.tracks,
+      copy: params.copy,
       showWarnings: false,
     });
 
-    if (!conversion.isValid) {
+    const unexpectedlyDropped = conversion.discardedTracks.filter(d => d.reason !== 'discarded_by_user' && (d.track.type === 'audio' || d.track.type === 'video'));
+    if (!conversion.isValid || unexpectedlyDropped.length > 0) {
       const reasons = conversion.discardedTracks
         .map((d) => `${d.track.type}: ${d.reason}`)
         .join('; ');
@@ -382,23 +404,29 @@ async function runMediabunnyConversion(params: {
     }
 
     await conversion.execute();
+    const outputVideos = output.tracks.filter(track => track.type === 'video');
+    const preservedVideo = outputVideos.length > 0 && outputVideos.every(track => track.source instanceof EncodedVideoPacketSource);
+    const copiedMedia = output.tracks.filter(track => track.type === 'video' || track.type === 'audio').every(track => track.source instanceof EncodedVideoPacketSource || track.source instanceof EncodedAudioPacketSource);
     const blob = await targetHandle.finalize(params.mimeType);
-    const outDuration = await input.computeDuration().catch(() => 0);
+    const resultInput = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
+    let outDuration: number;
+    try { outDuration = await resultInput.computeDuration(); }
+    finally { resultInput.dispose(); }
 
     return {
       blob,
       fileName: params.outFileName,
       mimeType: params.mimeType,
       sizeBytes: blob.size,
-      durationSec: params.trim
-        ? Math.max(0.1, (params.trim.end ?? outDuration) - (params.trim.start ?? 0))
-        : outDuration,
+      durationSec: outDuration,
       elapsedMs: Math.round(performance.now() - t0),
-      usedStreamCopy: params.usedStreamCopy,
-      engineLabel: params.engineLabel,
+      usedStreamCopy: params.usedStreamCopy && copiedMedia,
+      preservedVideo,
+      engineLabel: params.usedStreamCopy && !copiedMedia ? 'Compatible media conversion (re-encoded)' : params.engineLabel,
       summaryNote: params.summaryNote,
     };
   } catch (err) {
+    await conversion?.cancel().catch(() => {});
     await targetHandle.cleanup();
     const msg = err instanceof Error ? err.message : String(err);
     if (msg.includes('Encoding error') && !params._retriedAacPolyfill) {
@@ -440,6 +468,7 @@ export async function runCompressTool(
   if (options.mode === 'target-mb') {
     const plan = computeSmartCompressionPlan({
       targetMb: options.targetMb,
+      sizeUnit: options.sizeUnit,
       durationSec: Math.max(0.5, probe.duration),
       width: srcW,
       height: srcH,
@@ -469,7 +498,11 @@ export async function runCompressTool(
     sourceAudioIsCompatible &&
     (!probe.audioBitrate || probe.audioBitrate <= audioBitrate + 16_000);
 
-  return runMediabunnyConversion({
+  const started = performance.now();
+  const ceiling = options.mode === 'target-mb' ? targetSizeBytes(options.targetMb, options.sizeUnit) : null;
+  let smallestBytes = Infinity;
+  for (let attempt = 0; attempt < 4; attempt++) {
+  const result = await runMediabunnyConversion({
     file,
     outputFormat: format,
     mimeType: mime,
@@ -494,8 +527,22 @@ export async function runCompressTool(
     usedStreamCopy: false,
     engineLabel: `WebCodecs ${options.codec.toUpperCase()} Encoder`,
     summaryNote,
-    onProgress,
+    onProgress: p => onProgress?.(ceiling ? (attempt + p) / 4 : p),
   });
+  smallestBytes = Math.min(smallestBytes, result.sizeBytes);
+  if (ceiling === null || result.sizeBytes <= ceiling) {
+    result.elapsedMs = Math.round(performance.now() - started);
+    if (ceiling !== null) {
+      result.verifiedTargetBytes = ceiling;
+      result.summaryNote = `Verified ${result.sizeBytes.toLocaleString()} bytes ≤ ${ceiling.toLocaleString()} bytes · ${summaryNote}`;
+    }
+    onProgress?.(1);
+    return result;
+  }
+  videoBitrate = Math.floor(videoBitrate * Math.max(0.1, (ceiling / result.sizeBytes) * 0.85));
+  if (videoBitrate < 8_000) break;
+  }
+  throw new Error(`Could not meet the selected limit on this device. The smallest attempt was ${smallestBytes.toLocaleString()} bytes (limit ${ceiling?.toLocaleString()}). Choose a larger size, shorter clip, or mute the audio. No oversized file was marked successful.`);
 }
 
 /* ============================================================================
@@ -638,32 +685,39 @@ export async function runTrimTool(
 ): Promise<ProcessResult> {
   const start = Math.max(0, options.startSec);
   const end = Math.min(probe.duration || options.endSec, options.endSec);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) throw new Error('The end time must be after the start time and inside the clip.');
 
   if (options.cutMode === 'remove-middle') {
     // Cut out [start, end] by keeping [0, start] + [end, duration]
     await ensureAacEncoder();
     const partA =
-      start > 0.1
+      start > 0
         ? await runMediabunnyConversion({
             file,
             outputFormat: new Mp4OutputFormat({ fastStart: 'in-memory' }),
             mimeType: 'video/mp4',
             outFileName: 'partA.mp4',
             trim: { start: 0, end: start },
-            usedStreamCopy: true,
-            engineLabel: 'Lossless Split A',
+            tracks: 'primary',
+            video: { codec: 'avc', forceTranscode: true, allowTransformationMetadata: false },
+            audio: probe.audioTrackCount ? { codec: 'aac', bitrate: 192_000 } : { discard: true },
+            usedStreamCopy: false,
+            engineLabel: 'Frame-accurate Split A',
           })
         : null;
     const partB =
-      end < (probe.duration || 0) - 0.1
+      end < (probe.duration || 0)
         ? await runMediabunnyConversion({
             file,
             outputFormat: new Mp4OutputFormat({ fastStart: 'in-memory' }),
             mimeType: 'video/mp4',
             outFileName: 'partB.mp4',
             trim: { start: end, end: probe.duration },
-            usedStreamCopy: true,
-            engineLabel: 'Lossless Split B',
+            tracks: 'primary',
+            video: { codec: 'avc', forceTranscode: true, allowTransformationMetadata: false },
+            audio: probe.audioTrackCount ? { codec: 'aac', bitrate: 192_000 } : { discard: true },
+            usedStreamCopy: false,
+            engineLabel: 'Frame-accurate Split B',
           })
         : null;
 
@@ -671,6 +725,7 @@ export async function runTrimTool(
     if (partA) clips.push(new File([partA.blob], 'partA.mp4', { type: 'video/mp4' }));
     if (partB) clips.push(new File([partB.blob], 'partB.mp4', { type: 'video/mp4' }));
 
+    if (clips.length === 0) throw new Error('Removing this range would leave an empty video. Keep at least one frame.');
     if (clips.length === 1) {
       return {
         blob: clips[0]!,
@@ -679,8 +734,8 @@ export async function runTrimTool(
         sizeBytes: clips[0]!.size,
         durationSec: Math.max(0.1, probe.duration - (end - start)),
         elapsedMs: (partA?.elapsedMs ?? 0) + (partB?.elapsedMs ?? 0),
-        usedStreamCopy: true,
-        engineLabel: 'Lossless Stream Copy',
+        usedStreamCopy: false,
+        engineLabel: 'Frame-accurate Cut',
         summaryNote: `Removed ${start.toFixed(2)}s – ${end.toFixed(2)}s`,
       };
     }
@@ -718,13 +773,15 @@ export async function runTrimTool(
     mimeType: 'video/mp4',
     outFileName: replaceExt(file.name, '-trimmed', 'mp4'),
     trim: { start, end },
+    tracks: 'primary',
+    copy: copyDecision.allowed ? { mode: 'forced', shiftTolerance: Infinity, boundaryPolicy: 'expand' } : undefined,
     video: forceTranscode
       ? { codec: 'avc', bitrate: QUALITY_HIGH, forceTranscode: true }
       : undefined,
     audio: forceTranscode && probe.audioTrackCount > 0 ? { codec: 'aac', bitrate: 128_000 } : undefined,
     usedStreamCopy: copyDecision.allowed,
     engineLabel: copyDecision.allowed ? 'Lossless Stream Copy' : 'Frame-Accurate WebCodecs',
-    summaryNote: `Trimmed ${start.toFixed(2)}s → ${end.toFixed(2)}s (${(end - start).toFixed(2)}s)`,
+    summaryNote: copyDecision.allowed ? `Requested ${start.toFixed(2)}s → ${end.toFixed(2)}s; fast cuts may expand to adjacent keyframes.` : `Frame-accurate ${start.toFixed(2)}s → ${end.toFixed(2)}s`,
     onProgress,
   });
 }
@@ -857,8 +914,8 @@ export async function runIphoneFixTool(
     },
     audio: probe.audioTrackCount > 0 ? { codec: 'aac', bitrate: 192_000 } : { discard: true },
     usedStreamCopy: false,
-    engineLabel: 'GPU Rec.709 Tone-Map + H.264 Universal',
-    summaryNote: 'Converted to universal 8-bit Rec.709 H.264 MP4 + AAC audio',
+    engineLabel: 'Browser color conversion · H.264 + AAC',
+    summaryNote: probe.hasHdr ? 'HDR appearance depends on your browser decoder. Compare the preview before use; Dolby Vision mastering is not supported.' : 'Compatible H.264 MP4 + AAC export',
     onProgress,
   });
 }
@@ -887,12 +944,14 @@ export async function runExtractAudioTool(
     await ensureMp3Encoder();
     return runMediabunnyConversion({
       file,
+      tracks: 'all',
+      audioTrackNumber: options.trackNumber ?? probe.audioTracks?.[0]?.number,
       outputFormat: new Mp3OutputFormat(),
       mimeType: 'audio/mpeg',
       outFileName: replaceExt(file.name, '-audio', 'mp3'),
       trim,
       video: { discard: true },
-      audio: { codec: 'mp3', bitrate: options.mp3BitrateKbps * 1000, forceTranscode: true },
+      audio: { sampleRate: options.sampleRate, numberOfChannels: options.numberOfChannels, codec: 'mp3', bitrate: options.mp3BitrateKbps * 1000, forceTranscode: true },
       usedStreamCopy: false,
       engineLabel: 'LAME MP3 Encoder (WASM)',
       summaryNote: `Extracted MP3 @ ${options.mp3BitrateKbps} kbps`,
@@ -903,15 +962,17 @@ export async function runExtractAudioTool(
   if (options.format === 'wav') {
     return runMediabunnyConversion({
       file,
+      tracks: 'all',
+      audioTrackNumber: options.trackNumber ?? probe.audioTracks?.[0]?.number,
       outputFormat: new WavOutputFormat(),
       mimeType: 'audio/wav',
       outFileName: replaceExt(file.name, '-audio', 'wav'),
       trim,
       video: { discard: true },
-      audio: { codec: 'pcm-s16', forceTranscode: true },
+      audio: { sampleRate: options.sampleRate, numberOfChannels: options.numberOfChannels, codec: 'pcm-s16', forceTranscode: true },
       usedStreamCopy: false,
       engineLabel: 'Uncompressed 16-bit PCM WAV',
-      summaryNote: 'Extracted lossless 16-bit PCM WAV',
+      summaryNote: 'Decoded primary audio to 16-bit PCM WAV; lossy source detail cannot be restored',
       onProgress,
     });
   }
@@ -920,15 +981,17 @@ export async function runExtractAudioTool(
     await ensureFlacEncoder();
     return runMediabunnyConversion({
       file,
+      tracks: 'all',
+      audioTrackNumber: options.trackNumber ?? probe.audioTracks?.[0]?.number,
       outputFormat: new FlacOutputFormat(),
       mimeType: 'audio/flac',
       outFileName: replaceExt(file.name, '-audio', 'flac'),
       trim,
       video: { discard: true },
-      audio: { codec: 'flac', forceTranscode: true },
+      audio: { sampleRate: options.sampleRate, numberOfChannels: options.numberOfChannels, codec: 'flac', forceTranscode: true },
       usedStreamCopy: false,
       engineLabel: 'FLAC Lossless Encoder',
-      summaryNote: 'Extracted lossless FLAC audio',
+      summaryNote: 'Encoded primary audio to FLAC; lossy source detail cannot be restored',
       onProgress,
     });
   }
@@ -938,12 +1001,15 @@ export async function runExtractAudioTool(
   if (normAudio === 'aac') {
     return runMediabunnyConversion({
       file,
+      tracks: 'all',
+      audioTrackNumber: options.trackNumber ?? probe.audioTracks?.[0]?.number,
       outputFormat: new AdtsOutputFormat(),
       mimeType: 'audio/aac',
       outFileName: replaceExt(file.name, '-original', 'aac'),
       trim,
       video: { discard: true },
-      usedStreamCopy: true,
+      copy: { mode: 'forced' },
+    usedStreamCopy: true,
       engineLabel: 'Lossless Audio Stream Copy',
       summaryNote: 'Extracted original AAC track with zero re-encoding',
       onProgress,
@@ -952,11 +1018,14 @@ export async function runExtractAudioTool(
 
   return runMediabunnyConversion({
     file,
+    tracks: 'all',
+    audioTrackNumber: options.trackNumber ?? probe.audioTracks?.[0]?.number,
     outputFormat: new Mp4OutputFormat({ fastStart: 'in-memory' }),
     mimeType: 'audio/mp4',
     outFileName: replaceExt(file.name, '-original', 'm4a'),
     trim,
     video: { discard: true },
+    copy: { mode: 'forced' },
     usedStreamCopy: true,
     engineLabel: 'Lossless Audio Stream Copy',
     summaryNote: 'Extracted original audio stream in M4A container',
@@ -1066,7 +1135,8 @@ export async function runGifTool(
     const duration = probe.duration || (await input.computeDuration());
     const start = Math.max(0, options.startSec);
     const end = Math.min(duration, Math.max(start + 0.2, options.endSec));
-    const clipDur = Math.min(15, end - start); // safety cap for memory on mobile
+    const clipDur = end - start;
+    if (!(clipDur > 0) || start >= duration) throw new Error('Select a GIF/WebP range inside the source duration.');
 
     const srcW = videoTrack.displayWidth || 640;
     const srcH = videoTrack.displayHeight || 360;
@@ -1074,28 +1144,37 @@ export async function runGifTool(
     const outH = makeEven(Math.round((outW / srcW) * srcH));
 
     const sink = new CanvasSink(videoTrack, { width: outW, height: outH, fit: 'contain' });
-    const frameCount = Math.max(2, Math.round(clipDur * options.fps));
-    const delayCs = Math.max(2, Math.round(100 / options.fps));
+    const frameCount = frameClock(clipDur, options.fps).count;
+    const memoryBytes = frameCount * outW * outH * 4;
+    if (options.format === 'gif' && memoryBytes > 160 * 1024 * 1024) {
+      throw new Error(`This GIF needs about ${Math.ceil(memoryBytes / 1024 / 1024)} MB of frame memory. Reduce the width, frame rate, or selected duration. Your selection will never be silently shortened.`);
+    }
 
-    const scratch = document.createElement('canvas');
-    scratch.width = outW;
-    scratch.height = outH;
-    const sCtx = scratch.getContext('2d', { willReadFrequently: true });
+    const scratch = new OffscreenCanvas(outW, outH);
+    const sCtx = scratch.getContext('2d', { willReadFrequently: options.format === 'gif', alpha: false });
     if (!sCtx) throw new Error('2D canvas unavailable for GIF quantization.');
 
     const frames: GifFrameInput[] = [];
+    const webp = options.format === 'webp' ? new AnimatedWebpEncoder(outW, outH, options.loopCount) : null;
     for (let i = 0; i < frameCount; i++) {
       const ts = start + (i / options.fps);
       const wrapped = await sink.getCanvas(ts);
       if (wrapped?.canvas) {
         sCtx.drawImage(wrapped.canvas as CanvasImageSource, 0, 0, outW, outH);
-        const imgData = sCtx.getImageData(0, 0, outW, outH);
-        frames.push({ rgba: imgData.data, delayCs });
+        if (webp) {
+          const still = await scratch.convertToBlob({ type: 'image/webp', quality: 0.85 });
+          await webp.addFrame(still, Math.round(Math.min(clipDur, (i + 1) / options.fps) * 1000) - Math.round(i / options.fps * 1000));
+        } else {
+          const imgData = sCtx.getImageData(0, 0, outW, outH);
+          frames.push({ rgba: imgData.data, delayCs: gifFrameDelay(i, options.fps, clipDur) });
+        }
+      } else {
+        throw new Error(`Could not decode the selected animation frame at ${ts.toFixed(3)}s. No partial export was saved.`);
       }
       onProgress?.((i + 1) / (frameCount + 2));
     }
 
-    const blob = encodeGif89a(outW, outH, frames, {
+    const blob = webp ? webp.finish() : encodeGif89a(outW, outH, frames, {
       loopCount: options.loopCount,
       dither: options.dither,
     });
@@ -1103,14 +1182,14 @@ export async function runGifTool(
 
     return {
       blob,
-      fileName: replaceExt(file.name, `-${outW}px-${options.fps}fps`, 'gif'),
-      mimeType: 'image/gif',
+      fileName: replaceExt(file.name, `-${outW}px-${options.fps}fps`, options.format),
+      mimeType: webp ? 'image/webp' : 'image/gif',
       sizeBytes: blob.size,
       durationSec: clipDur,
       elapsedMs: Math.round(performance.now() - t0),
       usedStreamCopy: false,
-      engineLabel: '256-Color Median-Cut GIF89a Quantizer',
-      summaryNote: `${frames.length} frames • ${outW}×${outH} @ ${options.fps}fps${options.dither ? ' (Floyd-Steinberg)' : ''}`,
+      engineLabel: webp ? 'Animated WebP · Native frame encoding' : '256-Color Median-Cut GIF89a Quantizer',
+      summaryNote: `${frameCount} frames • ${outW}×${outH} @ ${options.fps}fps${options.dither && !webp ? ' (Floyd-Steinberg)' : ''}`,
     };
   } finally {
     input.dispose();
@@ -1132,17 +1211,23 @@ export async function runMergeTool(
   }
 
   const t0 = performance.now();
+  if (options.preferStreamCopy) {
+    const { tryLosslessConcat } = await import('./concat');
+    const copied = await tryLosslessConcat(files, options, customOutFileName || replaceExt(files[0]!.name, `-merged-${files.length}clips`, 'mp4'), onProgress);
+    if (copied) return copied;
+  }
   await ensureAacEncoder(_retriedAacPolyfill);
 
   const outW = makeEven(options.targetWidth);
   const outH = makeEven(options.targetHeight);
-  const fps = Math.max(15, Math.round(options.targetFps || 30));
+  const fps = Math.max(1, options.targetFps || 30);
 
   const pipeline = new GpuFramePipeline(outW, outH);
   const targetHandle = await createAdaptiveOutputTarget();
+  let output: Output | undefined;
 
   try {
-    const output = new Output({
+    output = new Output({
       format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
       target: targetHandle.target,
     });
@@ -1203,6 +1288,7 @@ export async function runMergeTool(
               const pts = timelineOffsetSec + Math.max(0, sample.timestamp);
               const dur = Math.max(1 / fps, sample.duration || 1 / fps);
               await videoSource.add(pts, dur);
+              onProgress?.((idx + Math.max(0, sample.timestamp) / clipDur) / files.length);
               lastTs = Math.max(lastTs, sample.timestamp + dur);
             } finally {
               vf.close();
@@ -1220,6 +1306,7 @@ export async function runMergeTool(
             const aSink = new AudioBufferSink(aTrack);
             for await (const wrapped of aSink.buffers()) {
               await audioSource.add(wrapped.buffer);
+              onProgress?.((idx + 0.9) / files.length);
             }
           } else {
             // Synthesize silent 48kHz stereo buffer to keep A/V sync across silent clips
@@ -1254,6 +1341,7 @@ export async function runMergeTool(
       summaryNote: `Merged ${files.length} clips into ${outW}×${outH} (${timelineOffsetSec.toFixed(1)}s)`,
     };
   } catch (err) {
+    await output?.cancel().catch(() => {});
     await targetHandle.cleanup();
     const msg = err instanceof Error ? err.message : String(err);
     if (msg.includes('Encoding error') && !_retriedAacPolyfill) {
@@ -1280,14 +1368,13 @@ export async function runRotateSpeedTool(
     !options.muteAudio;
 
   if (isPureLosslessRotate) {
-    const totalRot = ((probe.rotation + options.rotation) % 360) as 0 | 90 | 180 | 270;
     return runMediabunnyConversion({
       file,
       outputFormat: new Mp4OutputFormat({ fastStart: 'in-memory' }),
       mimeType: 'video/mp4',
       outFileName: replaceExt(file.name, `-rot${options.rotation}`, 'mp4'),
       video: {
-        rotate: totalRot,
+        rotate: options.rotation,
       },
       usedStreamCopy: true,
       engineLabel: 'Lossless Container Matrix Rotation',
@@ -1306,13 +1393,14 @@ export async function runRotateSpeedTool(
   const speed = Math.max(0.25, Math.min(4.0, options.speed));
 
   const targetHandle = await createAdaptiveOutputTarget();
+  let output: Output | undefined;
   const t0 = performance.now();
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
 
   try {
     const vTrack = await input.getPrimaryVideoTrack();
     if (!vTrack) throw new Error('No video track found.');
-    const output = new Output({
+    output = new Output({
       format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
       target: targetHandle.target,
     });
@@ -1321,9 +1409,9 @@ export async function runRotateSpeedTool(
       codec: 'avc',
       bitrate: mapQualityTier(options.qualityTier),
     });
-    output.addVideoTrack(videoSource, { frameRate: fps });
+    output.addVideoTrack(videoSource);
 
-    const keepAudio = probe.audioTrackCount > 0 && !options.muteAudio && Math.abs(speed - 1.0) < 0.01;
+    const keepAudio = probe.audioTrackCount > 0 && !options.muteAudio;
     const audioSource = new AudioBufferSource({ codec: 'aac', bitrate: 128_000 });
     if (keepAudio) {
       output.addAudioTrack(audioSource);
@@ -1359,7 +1447,26 @@ export async function runRotateSpeedTool(
       if (aTrack) {
         const aSink = new AudioBufferSink(aTrack);
         for await (const wrapped of aSink.buffers()) {
-          await audioSource.add(wrapped.buffer);
+          const buffer = wrapped.buffer;
+          if (Math.abs(speed - 1) < 0.0001) {
+            await audioSource.add(buffer);
+          } else {
+            const sr = buffer.sampleRate;
+            const startFrame = Math.max(0, Math.round(wrapped.timestamp / speed * sr));
+            const endFrame = Math.max(0, Math.round((wrapped.timestamp + buffer.duration) / speed * sr));
+            if (endFrame <= startFrame) continue;
+            const retimed = new AudioBuffer({ sampleRate: sr, numberOfChannels: buffer.numberOfChannels, length: endFrame - startFrame });
+            for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+              const source = buffer.getChannelData(ch), destination = retimed.getChannelData(ch);
+              for (let i = 0; i < destination.length; i++) {
+                const position = Math.max(0, Math.min(source.length - 1, (startFrame + i) * speed - wrapped.timestamp * sr));
+                const low = Math.floor(position), fraction = position - low;
+                destination[i] = source[low]! * (1 - fraction) + source[Math.min(source.length - 1, low + 1)]! * fraction;
+              }
+            }
+            await audioSource.add(retimed);
+          }
+          onProgress?.(0.95 + 0.04 * Math.min(1, (wrapped.timestamp + buffer.duration) / totalDur));
         }
       }
     }
@@ -1382,6 +1489,7 @@ export async function runRotateSpeedTool(
       summaryNote: `Speed ${speed}× • Rotate ${options.rotation}°${options.flipH ? ' • Flip H' : ''}${options.flipV ? ' • Flip V' : ''}`,
     };
   } catch (err) {
+    await output?.cancel().catch(() => {});
     await targetHandle.cleanup();
     throw err;
   } finally {
@@ -1425,18 +1533,21 @@ export async function runStripMetadataTool(
     tags: {}, // Strip all container metadata atoms cleanly
     usedStreamCopy: copyDecision.allowed,
     engineLabel: copyDecision.allowed ? 'Lossless Forensic Metadata Strip' : 'Clean Container Remux',
-    summaryNote: `Stripped ${probe.metadataTags.length} metadata tag(s) — 0 sensitive tags remaining`,
+    summaryNote: 'Container metadata cleared. Output checks pending.',
     onProgress,
   });
 
   if (options.verifyClean) {
     const outBytes = new Uint8Array(await res.blob.arrayBuffer());
     const remaining = scanBufferForMetadataTags(outBytes).filter(
-      (t) => t.category === 'gps' || t.category === 'device'
+      (t) => t.category === 'gps' || t.category === 'device' || t.category === 'timestamp'
     );
     res.remainingSensitiveTags = remaining;
+    res.metadataVerification = 'checked';
+    res.summaryNote = `${remaining.length} detected sensitive tags remaining in supported checks. Unrecognized or proprietary metadata is not covered.`;
   } else {
-    res.remainingSensitiveTags = [];
+    res.metadataVerification = 'skipped';
+    res.summaryNote = 'Container metadata cleared; output verification was skipped.';
   }
 
   return res;

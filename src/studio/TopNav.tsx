@@ -204,6 +204,8 @@ export const TopNav: React.FC<TopNavProps> = ({
               <Search className="w-4 h-4" />
             </button>
 
+            <button type="button" data-testid="privacy-verify-btn-mobile" aria-label="Verify local privacy" onClick={() => setShowPrivacyDrawer(true)} className="sm:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full studio-control text-xs font-semibold">Private</button>
+
             <button
               type="button"
               data-testid="privacy-verify-btn"

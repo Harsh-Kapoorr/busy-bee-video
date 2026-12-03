@@ -137,7 +137,7 @@ test.describe('Studio Tools Fidelity & Output Verification', () => {
     await expect(page.getByTestId('metadata-risk-table')).toContainText('+28.6139+077.2090');
     await page.getByTestId('run-export-btn').click();
     await expect(page.getByTestId('export-result-card')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('forensic-clean-report')).toContainText('0 sensitive tags remaining');
+    await expect(page.getByTestId('forensic-clean-report')).toContainText('0 detected sensitive tags remaining');
 
     const dlPromise = page.waitForEvent('download');
     await page.getByTestId('download-output-btn').click();
@@ -189,7 +189,7 @@ test.describe('Studio Tools Fidelity & Output Verification', () => {
     await page.goto('/compress-video', { waitUntil: 'networkidle' });
     await page.getByTestId('try-demo-btn').click();
     await expect(page.getByTestId('run-export-btn')).toBeEnabled({ timeout: 30_000 });
-    await expect(page.getByText('localcut-demo-720p.mp4')).toBeVisible();
+    await expect(page.getByText('busy-bee-demo-720p.mp4')).toBeVisible();
   });
 
   test('Corrupt file displays clean error without crashing, and subsequent valid file still works', async ({

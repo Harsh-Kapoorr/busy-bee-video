@@ -66,8 +66,8 @@ async function resolveFile(urlPath) {
 const server = createServer(async (req, res) => {
   try {
     const rawUrl = req.url || '/';
-    if (rawUrl === '/') {
-      res.writeHead(302, { Location: BASE_PREFIX });
+    if (rawUrl === '/' || rawUrl === BASE_PREFIX || !rawUrl.startsWith(`${BASE_PREFIX}/`)) {
+      res.writeHead(302, { Location: rawUrl === '/' || rawUrl === BASE_PREFIX ? `${BASE_PREFIX}/` : `${BASE_PREFIX}${rawUrl}` });
       res.end();
       return;
     }

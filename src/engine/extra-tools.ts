@@ -8,15 +8,17 @@ import {
   Mp4OutputFormat,
   Output,
   QUALITY_HIGH,
-  VideoSampleSink,
   CanvasSource,
 } from 'mediabunny';
 import { downloadZip } from 'client-zip';
 import { ensureAacEncoder } from './codecs';
-import { GpuFramePipeline } from './gpu-pipeline';
 import { createAdaptiveOutputTarget } from './io';
 import { makeEven } from './quality';
 import { runMergeTool } from './processor';
+import { runCanvasTransform } from './pro-tools';
+import { runAudioEffect } from './audio-processing';
+import { frameClock, requireDuration, limitSample } from './media-plans';
+import { drawWatermark, colorFilterString } from './visual-effects';
 import type {
   ColorFilterOptions,
   ExtractFramesOptions,
@@ -85,7 +87,7 @@ export async function runExtractFramesTool(
       const ts = Math.max(0, Math.min(duration - 0.02, options.timestampSec));
       const wrapped = await sink.getCanvas(ts);
       if (!wrapped?.canvas) throw new Error('Could not decode frame at selected timestamp.');
-      const blob = await canvasToBlob(wrapped.canvas as HTMLCanvasElement, mime);
+      const blob = await canvasToBlob(wrapped.canvas as HTMLCanvasElement, mime, options.imageQuality ?? 0.92);
       onProgress?.(1);
       return {
         blob,
@@ -95,18 +97,31 @@ export async function runExtractFramesTool(
         durationSec: 0,
         elapsedMs: Math.round(performance.now() - t0),
         usedStreamCopy: false,
-        engineLabel: `Lossless-Precision ${ext.toUpperCase()} Frame Grab`,
+        engineLabel: `Full-resolution ${ext.toUpperCase()} Frame Grab`,
         summaryNote: `Extracted full-resolution ${probe.displayWidth || probe.width}×${probe.displayHeight || probe.height} frame at ${ts.toFixed(2)}s`,
       };
     }
 
     const count = options.burstCount;
     const entries: Array<{ name: string; input: Blob }> = [];
+    const tileW = 320, tileH = Math.round(tileW * (probe.displayHeight || probe.height) / Math.max(1, probe.displayWidth || probe.width));
+    const columns = Math.min(4, count);
+    const sheet = options.mode === 'sheet' ? new OffscreenCanvas(columns * tileW, Math.ceil(count / columns) * (Math.min(480, tileH) + 28)) : null;
+    const sheetCtx = sheet?.getContext('2d');
+    if (sheetCtx && sheet) { sheetCtx.fillStyle = '#111111'; sheetCtx.fillRect(0, 0, sheet.width, sheet.height); }
     for (let i = 0; i < count; i++) {
       const ts = (i / Math.max(1, count - 1)) * Math.max(0.05, duration - 0.04);
       const wrapped = await sink.getCanvas(ts);
       if (wrapped?.canvas) {
-        const blob = await canvasToBlob(wrapped.canvas as HTMLCanvasElement, mime);
+        if (sheet && sheetCtx) {
+          const x = (i % columns) * tileW, y = Math.floor(i / columns) * (Math.min(480, tileH) + 28);
+          const scale = Math.min(tileW / wrapped.canvas.width, Math.min(480, tileH) / wrapped.canvas.height);
+          const dw = wrapped.canvas.width * scale, dh = wrapped.canvas.height * scale;
+          sheetCtx.drawImage(wrapped.canvas, x + (tileW - dw) / 2, y + (Math.min(480, tileH) - dh) / 2, dw, dh);
+          sheetCtx.fillStyle = '#ffffff'; sheetCtx.font = '14px monospace';
+          sheetCtx.fillText(`${i + 1} · ${ts.toFixed(3)}s`, x + 8, y + Math.min(480, tileH) + 19);
+        }
+        const blob = await canvasToBlob(wrapped.canvas as HTMLCanvasElement, mime, options.imageQuality ?? 0.92);
         entries.push({
           name: `frame-${String(i + 1).padStart(2, '0')}-${ts.toFixed(2)}s.${ext}`,
           input: blob,
@@ -115,6 +130,11 @@ export async function runExtractFramesTool(
       onProgress?.((i + 1) / (count + 1));
     }
 
+    if (sheet) {
+      const blob = await sheet.convertToBlob({ type: 'image/png' });
+      onProgress?.(1);
+      return { blob, fileName: replaceExt(file.name, '-contact-sheet', 'png'), mimeType: 'image/png', sizeBytes: blob.size, durationSec: 0, elapsedMs: Math.round(performance.now() - t0), usedStreamCopy: false, engineLabel: 'Timestamped Contact Sheet', summaryNote: `${count} frames with source timestamps` };
+    }
     const zipBlob = await downloadZip(entries).blob();
     onProgress?.(1);
     return {
@@ -137,115 +157,16 @@ export async function runExtractFramesTool(
  * TOOL 14: AUDIO VOLUME BOOSTER (SOFT-CLIP PROTECTED)
  * ========================================================================== */
 export async function runVolumeBoostTool(
-  file: File,
-  probe: MediaProbeInfo,
-  options: VolumeBoostOptions,
-  onProgress?: (progress: number) => void,
-  _retriedAacPolyfill = false
+  file: File, probe: MediaProbeInfo, options: VolumeBoostOptions, onProgress?: (progress: number) => void
 ): Promise<ProcessResult> {
-  if (probe.audioTrackCount === 0) {
-    throw new Error('This video has no audio track to boost.');
-  }
-
-  const t0 = performance.now();
-  await ensureAacEncoder(_retriedAacPolyfill);
-
-  const outW = makeEven(probe.displayWidth || probe.width || 1280);
-  const outH = makeEven(probe.displayHeight || probe.height || 720);
-  const fps = probe.fps.fps || 30;
-  const gain = Math.max(0.1, Math.min(4.0, options.gainPercent / 100));
-
-  const pipeline = new GpuFramePipeline(outW, outH);
-  const targetHandle = await createAdaptiveOutputTarget();
-  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-
-  try {
-    const vTrack = await input.getPrimaryVideoTrack();
-    const aTrack = await input.getPrimaryAudioTrack();
-    if (!aTrack) throw new Error('No audio track found.');
-
-    const output = new Output({
-      format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
-      target: targetHandle.target,
-    });
-
-    const videoSource = new CanvasSource(pipeline.getCanvas(), {
-      codec: 'avc',
-      bitrate: QUALITY_HIGH,
-    });
-    if (vTrack) output.addVideoTrack(videoSource, { frameRate: fps });
-
-    const audioSource = new AudioBufferSource({
-      codec: 'aac',
-      bitrate: 192_000,
-    });
-    output.addAudioTrack(audioSource);
-
-    await output.start();
-
-    if (vTrack) {
-      const vSink = new VideoSampleSink(vTrack);
-      const totalDur = Math.max(0.1, probe.duration || 1);
-      for await (const sample of vSink.samples()) {
-        const vf = sample.toVideoFrame();
-        try {
-          pipeline.processFrame(vf, sample.displayWidth, sample.displayHeight, {
-            targetWidth: outW,
-            targetHeight: outH,
-            fitMode: 'crop',
-          });
-          await videoSource.add(Math.max(0, sample.timestamp), Math.max(1 / fps, sample.duration || 1 / fps));
-          onProgress?.(Math.min(0.6, (sample.timestamp / totalDur) * 0.6));
-        } finally {
-          vf.close();
-          sample.close();
-        }
-      }
-      videoSource.close();
-    }
-
-    const aSink = new AudioBufferSink(aTrack);
-    for await (const wrapped of aSink.buffers()) {
-      const srcBuf = wrapped.buffer;
-      const offline = new OfflineAudioContext(srcBuf.numberOfChannels, srcBuf.length, srcBuf.sampleRate);
-      const outBuf = offline.createBuffer(srcBuf.numberOfChannels, srcBuf.length, srcBuf.sampleRate);
-      for (let ch = 0; ch < srcBuf.numberOfChannels; ch++) {
-        const inp = srcBuf.getChannelData(ch);
-        const out = outBuf.getChannelData(ch);
-        for (let i = 0; i < inp.length; i++) {
-          const v = inp[i]! * gain;
-          out[i] = options.softClip ? Math.tanh(v) : Math.max(-1, Math.min(1, v));
-        }
-      }
-      await audioSource.add(outBuf);
-    }
-
-    audioSource.close();
-    await output.finalize();
-    onProgress?.(1);
-
-    const blob = await targetHandle.finalize('video/mp4');
-    return {
-      blob,
-      fileName: replaceExt(file.name, `-boost-${options.gainPercent}pct`, 'mp4'),
-      mimeType: 'video/mp4',
-      sizeBytes: blob.size,
-      durationSec: probe.duration,
-      elapsedMs: Math.round(performance.now() - t0),
-      usedStreamCopy: false,
-      engineLabel: options.softClip ? 'DSP Gain + Soft-Clip Limiter' : 'DSP Volume Booster',
-      summaryNote: `Boosted audio to ${options.gainPercent}%${options.softClip ? ' with anti-distortion soft limiter' : ''}`,
-    };
-  } catch (err) {
-    await targetHandle.cleanup();
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('Encoding error') && !_retriedAacPolyfill) {
-      return runVolumeBoostTool(file, probe, options, onProgress, true);
-    }
-    throw err;
-  } finally {
-    input.dispose();
-  }
+  if (probe.audioTrackCount === 0) throw new Error('This video has no audio track to boost.');
+  const gain = Math.max(0, Math.min(4, options.gainPercent / 100));
+  return runAudioEffect({
+    file, probe, suffix: `-volume-${options.gainPercent}pct`,
+    summary: `Audio gain ${options.gainPercent}%${options.softClip ? ' with soft knee protection' : ''}`,
+    transform: (data) => { for (let i = 0; i < data.length; i++) data[i] = limitSample(data[i]! * gain, options.softClip); },
+    onProgress,
+  });
 }
 
 /* ============================================================================
@@ -265,13 +186,13 @@ export async function runLoopVideoTool(
       targetWidth: makeEven(probe.displayWidth || probe.width || 1280),
       targetHeight: makeEven(probe.displayHeight || probe.height || 720),
       targetFps: probe.fps.fps || 30,
-      preferStreamCopy: false,
+      preferStreamCopy: true,
       qualityTier: 'high',
     },
     onProgress,
     replaceExt(file.name, `-loop-${count}x`, 'mp4')
   );
-  res.engineLabel = `Seamless ${count}× Video Looper`;
+  res.engineLabel = `${count}× Video Looper · ${res.usedStreamCopy ? 'Lossless join' : 'Normalized export'}`;
   res.summaryNote = `Looped clip ${count} times (${res.durationSec.toFixed(1)}s total)`;
   return res;
 }
@@ -280,128 +201,90 @@ export async function runLoopVideoTool(
  * TOOL 17: VIDEO REVERSE & BOOMERANG
  * ========================================================================== */
 export async function runReverseVideoTool(
-  file: File,
-  probe: MediaProbeInfo,
-  options: ReverseVideoOptions,
-  onProgress?: (progress: number) => void,
-  _retriedAacPolyfill = false
+  file: File, probe: MediaProbeInfo, options: ReverseVideoOptions, onProgress?: (progress: number) => void
 ): Promise<ProcessResult> {
   const t0 = performance.now();
-  await ensureAacEncoder(_retriedAacPolyfill);
-
-  const fps = Math.min(30, Math.max(10, Math.round(probe.fps.fps || 24)));
-  const maxDur = Math.min(probe.duration || 5, 15);
-  const outW = makeEven(Math.min(1280, probe.displayWidth || probe.width || 1280));
-  const outH = makeEven(
-    Math.round((outW / Math.max(1, probe.displayWidth || 1280)) * (probe.displayHeight || 720))
-  );
-
+  const duration = requireDuration(probe.duration);
+  const fps = Math.min(30, Math.max(1, probe.fps.fps || 24));
+  const clock = frameClock(duration, fps);
+  const width = makeEven(probe.displayWidth || probe.width || 1280);
+  const height = makeEven(probe.displayHeight || probe.height || 720);
+  // Bound the bitmap cache by bytes, not by shortening the user's clip.
+  const windowFrames = Math.max(1, Math.min(60, Math.floor(32 * 1024 * 1024 / (width * height * 4))));
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-  const targetHandle = await createAdaptiveOutputTarget();
-
+  const handle = await createAdaptiveOutputTarget();
+  const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: handle.target });
+  const bitmaps: ImageBitmap[] = [];
   try {
-    const vTrack = await input.getPrimaryVideoTrack();
-    if (!vTrack) throw new Error('No video track found to reverse.');
-    const aTrack = options.includeAudio ? await input.getPrimaryAudioTrack() : null;
-
-    const sink = new CanvasSink(vTrack, { width: outW, height: outH });
-    const totalFrames = Math.max(2, Math.min(360, Math.round(maxDur * fps)));
-    const frames: ImageBitmap[] = [];
-
-    for (let i = 0; i < totalFrames; i++) {
-      const ts = (i / Math.max(1, totalFrames - 1)) * Math.max(0.05, maxDur - 0.02);
-      const wrapped = await sink.getCanvas(ts);
-      if (wrapped?.canvas) {
-        frames.push(await createImageBitmap(wrapped.canvas as HTMLCanvasElement));
-      }
-      onProgress?.((i / totalFrames) * 0.45);
-    }
-
-    if (frames.length === 0) throw new Error('Unable to decode video frames for reversal.');
-
-    const sequence =
-      options.mode === 'boomerang'
-        ? [...frames, ...frames.slice(0, -1).reverse()]
-        : [...frames].reverse();
-
-    const canvas =
-      typeof OffscreenCanvas !== 'undefined'
-        ? new OffscreenCanvas(outW, outH)
-        : Object.assign(document.createElement('canvas'), { width: outW, height: outH });
-    const ctx = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
-
-    const output = new Output({
-      format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
-      target: targetHandle.target,
-    });
+    const video = await input.getPrimaryVideoTrack();
+    if (!video) throw new Error('No video track found to reverse.');
+    const audio = options.includeAudio ? await input.getPrimaryAudioTrack() : null;
+    if (audio) await ensureAacEncoder();
+    const sink = new CanvasSink(video, { width, height, fit: 'contain' });
+    const canvas = new OffscreenCanvas(width, height);
+    const ctx = canvas.getContext('2d')!;
     const videoSource = new CanvasSource(canvas, { codec: 'avc', bitrate: QUALITY_HIGH });
-    output.addVideoTrack(videoSource, { frameRate: fps });
-
-    let audioSource: AudioBufferSource | null = null;
-    if (aTrack) {
-      audioSource = new AudioBufferSource({ codec: 'aac', bitrate: 160_000 });
-      output.addAudioTrack(audioSource);
-    }
-
+    output.addVideoTrack(videoSource);
+    const audioSource = audio ? new AudioBufferSource({ codec: 'aac', bitrate: 192_000 }) : null;
+    if (audioSource) output.addAudioTrack(audioSource);
     await output.start();
-    const frameDur = 1 / fps;
-    for (let i = 0; i < sequence.length; i++) {
-      ctx.drawImage(sequence[i]!, 0, 0, outW, outH);
-      await videoSource.add(i * frameDur, frameDur);
-      onProgress?.(0.45 + (i / sequence.length) * 0.45);
+    const passes = options.mode === 'boomerang' ? [false, true] : [true];
+    for (let pass = 0; pass < passes.length; pass++) {
+      for (let start = 0; start < clock.count; start += windowFrames) {
+        const count = Math.min(windowFrames, clock.count - start);
+        for (let j = 0; j < count; j++) {
+          const index = passes[pass] ? clock.count - start - count + j : start + j;
+          const wrapped = await sink.getCanvas(clock.timestamp(index));
+          if (!wrapped) throw new Error(`Could not decode frame at ${clock.timestamp(index).toFixed(3)}s. No partial export was saved.`);
+          bitmaps.push(await createImageBitmap(wrapped.canvas));
+        }
+        if (passes[pass]) bitmaps.reverse();
+        for (let j = 0; j < count; j++) {
+          ctx.drawImage(bitmaps[j]!, 0, 0);
+          await videoSource.add(pass * duration + clock.timestamp(start + j), clock.duration(start + j));
+          onProgress?.(0.8 * (pass + (start + j + 1) / clock.count) / passes.length);
+        }
+        for (const bitmap of bitmaps) bitmap.close();
+        bitmaps.length = 0;
+      }
     }
     videoSource.close();
-    for (const bmp of frames) bmp.close();
-
-    if (aTrack && audioSource) {
-      const aSink = new AudioBufferSink(aTrack);
-      const chunks: AudioBuffer[] = [];
-      for await (const wrapped of aSink.buffers(0, maxDur)) {
-        chunks.push(wrapped.buffer);
-      }
-      if (chunks.length > 0) {
-        const sr = chunks[0]!.sampleRate;
-        const chCount = chunks[0]!.numberOfChannels;
-        const totalLen = chunks.reduce((s, c) => s + c.length, 0);
-        const offline = new OfflineAudioContext(chCount, Math.max(1, totalLen), sr);
-        const merged = offline.createBuffer(chCount, Math.max(1, totalLen), sr);
-        let offset = 0;
-        for (const c of chunks) {
-          for (let ch = 0; ch < chCount; ch++) {
-            merged.getChannelData(ch).set(c.getChannelData(Math.min(ch, c.numberOfChannels - 1)), offset);
+    if (audio && audioSource) {
+      const sampleRate = audio.sampleRate;
+      const channels = audio.numberOfChannels;
+      const totalSamples = Math.round(duration * sampleRate);
+      const blockSize = sampleRate;
+      const audioSink = new AudioBufferSink(audio);
+      for (let pass = 0; pass < passes.length; pass++) {
+        for (let start = 0; start < totalSamples; start += blockSize) {
+          const length = Math.min(blockSize, totalSamples - start);
+          const sourceStart = passes[pass] ? totalSamples - start - length : start;
+          const buffer = new AudioBuffer({ length, numberOfChannels: channels, sampleRate });
+          for await (const wrapped of audioSink.buffers(sourceStart / sampleRate, (sourceStart + length) / sampleRate)) {
+            for (let ch = 0; ch < channels; ch++) {
+              const data = wrapped.buffer.getChannelData(ch);
+              const offset = Math.round(wrapped.timestamp * sampleRate) - sourceStart;
+              const low = Math.max(0, -offset), high = Math.min(data.length, length - offset);
+              if (high > low) buffer.getChannelData(ch).set(data.subarray(low, high), Math.max(0, offset));
+            }
           }
-          offset += c.length;
+          if (passes[pass]) for (let ch = 0; ch < channels; ch++) buffer.getChannelData(ch).reverse();
+          await audioSource.add(buffer);
+          onProgress?.(0.8 + 0.19 * (pass + (start + length) / totalSamples) / passes.length);
         }
-        for (let ch = 0; ch < chCount; ch++) {
-          merged.getChannelData(ch).reverse();
-        }
-        await audioSource.add(merged);
       }
       audioSource.close();
     }
-
     await output.finalize();
+    const blob = await handle.finalize('video/mp4');
     onProgress?.(1);
-    const blob = await targetHandle.finalize('video/mp4');
-    return {
-      blob,
-      fileName: replaceExt(file.name, options.mode === 'boomerang' ? '-boomerang' : '-reversed', 'mp4'),
-      mimeType: 'video/mp4',
-      sizeBytes: blob.size,
-      durationSec: sequence.length * frameDur,
-      elapsedMs: Math.round(performance.now() - t0),
-      usedStreamCopy: false,
-      engineLabel: options.mode === 'boomerang' ? 'Boomerang Frame Engine' : 'Reverse Frame Engine',
-      summaryNote: `${options.mode === 'boomerang' ? 'Boomerang' : 'Reversed'} ${sequence.length} frames (${(sequence.length * frameDur).toFixed(1)}s)`,
-    };
-  } catch (err) {
-    await targetHandle.cleanup();
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('Encoding error') && !_retriedAacPolyfill) {
-      return runReverseVideoTool(file, probe, options, onProgress, true);
-    }
-    throw err;
+    return { blob, fileName: replaceExt(file.name, options.mode === 'boomerang' ? '-boomerang' : '-reversed', 'mp4'), mimeType: 'video/mp4', sizeBytes: blob.size, durationSec: duration * passes.length, elapsedMs: Math.round(performance.now() - t0), usedStreamCopy: false, engineLabel: 'Bounded-memory Reverse Engine', summaryNote: `Entire ${duration.toFixed(2)}s source · ${width}×${height} · ${fps.toFixed(3)} fps · ${options.mode}` };
+  } catch (error) {
+    await output.cancel().catch(() => {});
+    await handle.cleanup();
+    throw error;
   } finally {
+    for (const bitmap of bitmaps) bitmap.close();
     input.dispose();
   }
 }
@@ -410,357 +293,41 @@ export async function runReverseVideoTool(
  * TOOL 18: WATERMARK & CREATOR HANDLE OVERLAY
  * ========================================================================== */
 export async function runWatermarkTool(
-  file: File,
-  probe: MediaProbeInfo,
-  options: WatermarkOptions,
-  onProgress?: (progress: number) => void,
-  _retriedAacPolyfill = false
+  file: File, probe: MediaProbeInfo, options: WatermarkOptions, onProgress?: (progress: number) => void
 ): Promise<ProcessResult> {
-  const t0 = performance.now();
-  await ensureAacEncoder(_retriedAacPolyfill);
-
-  const outW = makeEven(probe.displayWidth || probe.width || 1280);
-  const outH = makeEven(probe.displayHeight || probe.height || 720);
-  const fps = probe.fps.fps || 30;
-  const label = (options.text || 'trydemotion.com').trim();
-
-  const canvas =
-    typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(outW, outH)
-      : Object.assign(document.createElement('canvas'), { width: outW, height: outH });
-  const ctx = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
-
-  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-  const targetHandle = await createAdaptiveOutputTarget();
-
+  const label = options.text.trim();
+  if (!label && !options.logoFile) throw new Error('Add watermark text or choose a logo image.');
+  const logo = options.logoFile ? await createImageBitmap(options.logoFile) : null;
   try {
-    const vTrack = await input.getPrimaryVideoTrack();
-    const aTrack = await input.getPrimaryAudioTrack();
-    if (!vTrack) throw new Error('No video track found.');
-
-    const output = new Output({
-      format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
-      target: targetHandle.target,
+    return await runCanvasTransform({ file, probe, suffix: '-watermarked', engineLabel: 'Logo & Text Watermark',
+      summaryNote: `Your ${logo ? 'logo' : 'text'} · ${options.position} · ${Math.round(options.opacity * 100)}% opacity`, onProgress,
+      drawFrame: (ctx, vf, w, h) => drawWatermark(ctx, vf, w, h, options, logo),
     });
-    const videoSource = new CanvasSource(canvas, { codec: 'avc', bitrate: QUALITY_HIGH });
-    output.addVideoTrack(videoSource, { frameRate: fps });
-
-    let audioSource: AudioBufferSource | null = null;
-    if (aTrack) {
-      audioSource = new AudioBufferSource({ codec: 'aac', bitrate: 160_000 });
-      output.addAudioTrack(audioSource);
-    }
-
-    await output.start();
-    const vSink = new VideoSampleSink(vTrack);
-    const totalDur = Math.max(0.1, probe.duration || 1);
-    const pad = Math.round(Math.min(outW, outH) * 0.04);
-    const fontPx = Math.max(14, Math.round((options.fontSize / 100) * (outH * 0.055)));
-
-    for await (const sample of vSink.samples()) {
-      const vf = sample.toVideoFrame();
-      try {
-        ctx.drawImage(vf, 0, 0, outW, outH);
-        ctx.save();
-        ctx.globalAlpha = Math.max(0.15, Math.min(1, options.opacity));
-        ctx.font = `600 ${fontPx}px -apple-system, BlinkMacSystemFont, sans-serif`;
-        const metrics = ctx.measureText(label);
-        const textW = metrics.width;
-        const boxPadX = Math.round(fontPx * 0.65);
-        const boxPadY = Math.round(fontPx * 0.35);
-        const boxW = textW + boxPadX * 2;
-        const boxH = fontPx + boxPadY * 2;
-
-        let x = outW - boxW - pad;
-        let y = outH - boxH - pad;
-        if (options.position === 'bottom-left') {
-          x = pad;
-          y = outH - boxH - pad;
-        } else if (options.position === 'top-right') {
-          x = outW - boxW - pad;
-          y = pad;
-        } else if (options.position === 'top-left') {
-          x = pad;
-          y = pad;
-        } else if (options.position === 'center') {
-          x = (outW - boxW) / 2;
-          y = (outH - boxH) / 2;
-        }
-
-        if (options.pillBackground) {
-          ctx.fillStyle = 'rgba(17, 17, 17, 0.72)';
-          ctx.beginPath();
-          ctx.roundRect(x, y, boxW, boxH, Math.round(boxH * 0.35));
-          ctx.fill();
-        }
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(label, x + boxPadX, y + boxH / 2 + 1);
-        ctx.restore();
-
-        await videoSource.add(Math.max(0, sample.timestamp), Math.max(1 / fps, sample.duration || 1 / fps));
-        onProgress?.(Math.min(0.85, (sample.timestamp / totalDur) * 0.85));
-      } finally {
-        vf.close();
-        sample.close();
-      }
-    }
-    videoSource.close();
-
-    if (aTrack && audioSource) {
-      const aSink = new AudioBufferSink(aTrack);
-      for await (const wrapped of aSink.buffers()) {
-        await audioSource.add(wrapped.buffer);
-      }
-      audioSource.close();
-    }
-
-    await output.finalize();
-    onProgress?.(1);
-    const blob = await targetHandle.finalize('video/mp4');
-    return {
-      blob,
-      fileName: replaceExt(file.name, '-watermarked', 'mp4'),
-      mimeType: 'video/mp4',
-      sizeBytes: blob.size,
-      durationSec: probe.duration,
-      elapsedMs: Math.round(performance.now() - t0),
-      usedStreamCopy: false,
-      engineLabel: 'GPU Canvas Watermark Compositor',
-      summaryNote: `Stamped "${label}" (${options.position}, ${Math.round(options.opacity * 100)}% opacity)`,
-    };
-  } catch (err) {
-    await targetHandle.cleanup();
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('Encoding error') && !_retriedAacPolyfill) {
-      return runWatermarkTool(file, probe, options, onProgress, true);
-    }
-    throw err;
-  } finally {
-    input.dispose();
-  }
+  } finally { logo?.close(); }
 }
 
 /* ============================================================================
  * TOOL 19: COLOR GRADE & FILTER STUDIO
  * ========================================================================== */
-function buildCanvasFilterString(opts: ColorFilterOptions): string {
-  const parts: string[] = [];
-  if (opts.preset === 'cinematic') {
-    parts.push('contrast(1.12) saturate(1.15) sepia(0.14)');
-  } else if (opts.preset === 'noir') {
-    parts.push('grayscale(1) contrast(1.28)');
-  } else if (opts.preset === 'vivid') {
-    parts.push('saturate(1.42) contrast(1.08)');
-  } else if (opts.preset === 'vintage') {
-    parts.push('sepia(0.38) contrast(0.95) brightness(1.04)');
-  } else if (opts.preset === 'cool') {
-    parts.push('hue-rotate(-14deg) saturate(1.12) contrast(1.06)');
-  }
-  parts.push(`brightness(${opts.brightness}%) contrast(${opts.contrast}%) saturate(${opts.saturation}%)`);
-  return parts.join(' ');
-}
-
 export async function runColorFilterTool(
-  file: File,
-  probe: MediaProbeInfo,
-  options: ColorFilterOptions,
-  onProgress?: (progress: number) => void,
-  _retriedAacPolyfill = false
+  file: File, probe: MediaProbeInfo, options: ColorFilterOptions, onProgress?: (progress: number) => void
 ): Promise<ProcessResult> {
-  const t0 = performance.now();
-  await ensureAacEncoder(_retriedAacPolyfill);
-
-  const outW = makeEven(probe.displayWidth || probe.width || 1280);
-  const outH = makeEven(probe.displayHeight || probe.height || 720);
-  const fps = probe.fps.fps || 30;
-  const filterStr = buildCanvasFilterString(options);
-
-  const canvas =
-    typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(outW, outH)
-      : Object.assign(document.createElement('canvas'), { width: outW, height: outH });
-  const ctx = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
-
-  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-  const targetHandle = await createAdaptiveOutputTarget();
-
-  try {
-    const vTrack = await input.getPrimaryVideoTrack();
-    const aTrack = await input.getPrimaryAudioTrack();
-    if (!vTrack) throw new Error('No video track found.');
-
-    const output = new Output({
-      format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
-      target: targetHandle.target,
-    });
-    const videoSource = new CanvasSource(canvas, { codec: 'avc', bitrate: QUALITY_HIGH });
-    output.addVideoTrack(videoSource, { frameRate: fps });
-
-    let audioSource: AudioBufferSource | null = null;
-    if (aTrack) {
-      audioSource = new AudioBufferSource({ codec: 'aac', bitrate: 160_000 });
-      output.addAudioTrack(audioSource);
-    }
-
-    await output.start();
-    const vSink = new VideoSampleSink(vTrack);
-    const totalDur = Math.max(0.1, probe.duration || 1);
-
-    for await (const sample of vSink.samples()) {
-      const vf = sample.toVideoFrame();
-      try {
-        ctx.filter = filterStr;
-        ctx.drawImage(vf, 0, 0, outW, outH);
-        ctx.filter = 'none';
-        await videoSource.add(Math.max(0, sample.timestamp), Math.max(1 / fps, sample.duration || 1 / fps));
-        onProgress?.(Math.min(0.85, (sample.timestamp / totalDur) * 0.85));
-      } finally {
-        vf.close();
-        sample.close();
-      }
-    }
-    videoSource.close();
-
-    if (aTrack && audioSource) {
-      const aSink = new AudioBufferSink(aTrack);
-      for await (const wrapped of aSink.buffers()) {
-        await audioSource.add(wrapped.buffer);
-      }
-      audioSource.close();
-    }
-
-    await output.finalize();
-    onProgress?.(1);
-    const blob = await targetHandle.finalize('video/mp4');
-    return {
-      blob,
-      fileName: replaceExt(file.name, `-${options.preset === 'none' ? 'graded' : options.preset}`, 'mp4'),
-      mimeType: 'video/mp4',
-      sizeBytes: blob.size,
-      durationSec: probe.duration,
-      elapsedMs: Math.round(performance.now() - t0),
-      usedStreamCopy: false,
-      engineLabel: `Color Grade Studio (${options.preset})`,
-      summaryNote: `Applied ${options.preset} look (${options.brightness}% bri / ${options.contrast}% con / ${options.saturation}% sat)`,
-    };
-  } catch (err) {
-    await targetHandle.cleanup();
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('Encoding error') && !_retriedAacPolyfill) {
-      return runColorFilterTool(file, probe, options, onProgress, true);
-    }
-    throw err;
-  } finally {
-    input.dispose();
-  }
+  return runCanvasTransform({ file, probe, suffix: `-${options.preset === 'none' ? 'graded' : options.preset}`,
+    engineLabel: 'Color Grade Studio', summaryNote: `Applied ${options.preset} look`, onProgress,
+    drawFrame: (ctx, vf, w, h) => {
+      ctx.filter = colorFilterString(options);
+      ctx.drawImage(vf, 0, 0, w, h);
+      ctx.filter = 'none';
+    },
+  });
 }
 
 /* ============================================================================
  * TOOL 20: BACKGROUND MUSIC & AUDIO REPLACER
  * ========================================================================== */
 export async function runReplaceAudioTool(
-  file: File,
-  probe: MediaProbeInfo,
-  options: ReplaceAudioOptions,
-  onProgress?: (progress: number) => void,
-  _retriedAacPolyfill = false
+  file: File, probe: MediaProbeInfo, options: ReplaceAudioOptions, onProgress?: (progress: number) => void
 ): Promise<ProcessResult> {
-  if (!options.audioFile) {
-    throw new Error('Select an MP3, WAV, or M4A music track first.');
-  }
-  const t0 = performance.now();
-  await ensureAacEncoder(_retriedAacPolyfill);
-
-  const outW = makeEven(probe.displayWidth || probe.width || 1280);
-  const outH = makeEven(probe.displayHeight || probe.height || 720);
-  const fps = probe.fps.fps || 30;
-  const pipeline = new GpuFramePipeline(outW, outH);
-
-  const audioCtx = new AudioContext();
-  let decodedMusic: AudioBuffer;
-  try {
-    const raw = await options.audioFile.arrayBuffer();
-    decodedMusic = await audioCtx.decodeAudioData(raw);
-  } finally {
-    await audioCtx.close().catch(() => {});
-  }
-
-  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-  const targetHandle = await createAdaptiveOutputTarget();
-
-  try {
-    const vTrack = await input.getPrimaryVideoTrack();
-    if (!vTrack) throw new Error('No video track found.');
-    const duration = Math.max(0.2, probe.duration || 1);
-
-    const output = new Output({
-      format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
-      target: targetHandle.target,
-    });
-    const videoSource = new CanvasSource(pipeline.getCanvas(), { codec: 'avc', bitrate: QUALITY_HIGH });
-    output.addVideoTrack(videoSource, { frameRate: fps });
-
-    const audioSource = new AudioBufferSource({ codec: 'aac', bitrate: 192_000 });
-    output.addAudioTrack(audioSource);
-
-    await output.start();
-    const vSink = new VideoSampleSink(vTrack);
-    for await (const sample of vSink.samples()) {
-      const vf = sample.toVideoFrame();
-      try {
-        pipeline.processFrame(vf, sample.displayWidth, sample.displayHeight, {
-          targetWidth: outW,
-          targetHeight: outH,
-          fitMode: 'crop',
-        });
-        await videoSource.add(Math.max(0, sample.timestamp), Math.max(1 / fps, sample.duration || 1 / fps));
-        onProgress?.(Math.min(0.8, (sample.timestamp / duration) * 0.8));
-      } finally {
-        vf.close();
-        sample.close();
-      }
-    }
-    videoSource.close();
-
-    const sr = decodedMusic.sampleRate;
-    const chCount = Math.min(2, decodedMusic.numberOfChannels);
-    const targetSamples = Math.max(1, Math.round(duration * sr));
-    const offline = new OfflineAudioContext(chCount, targetSamples, sr);
-    const outBuf = offline.createBuffer(chCount, targetSamples, sr);
-    const gain = Math.max(0.05, Math.min(2, options.musicVolume / 100));
-    for (let ch = 0; ch < chCount; ch++) {
-      const src = decodedMusic.getChannelData(ch);
-      const dst = outBuf.getChannelData(ch);
-      for (let i = 0; i < targetSamples; i++) {
-        dst[i] = Math.tanh((src[i % src.length] ?? 0) * gain);
-      }
-    }
-    await audioSource.add(outBuf);
-    audioSource.close();
-
-    await output.finalize();
-    onProgress?.(1);
-    const blob = await targetHandle.finalize('video/mp4');
-    return {
-      blob,
-      fileName: replaceExt(file.name, '-music-replaced', 'mp4'),
-      mimeType: 'video/mp4',
-      sizeBytes: blob.size,
-      durationSec: duration,
-      elapsedMs: Math.round(performance.now() - t0),
-      usedStreamCopy: false,
-      engineLabel: 'Local Audio Track Muxer (AAC)',
-      summaryNote: `Replaced soundtrack with ${options.audioFile.name} (${options.musicVolume}% level)`,
-    };
-  } catch (err) {
-    await targetHandle.cleanup();
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('Encoding error') && !_retriedAacPolyfill) {
-      return runReplaceAudioTool(file, probe, options, onProgress, true);
-    }
-    throw err;
-  } finally {
-    input.dispose();
-  }
+  const { runMusicMix } = await import('./music-mixer');
+  return runMusicMix(file, probe, options, onProgress);
 }

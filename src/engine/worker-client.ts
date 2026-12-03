@@ -26,6 +26,20 @@ class MediaWorkerClient {
   private worker: Worker | null = null;
   private pending = new Map<string, PendingJob>();
   private seq = 0;
+  private localControllers = new Set<AbortController>();
+
+  private async runLocal<T>(run: (progress: ((p: number) => void) & { signal: AbortSignal }) => Promise<T>, onProgress?: (p: number) => void): Promise<T> {
+    const controller = new AbortController();
+    this.localControllers.add(controller);
+    const check = () => { if (controller.signal.aborted) throw new DOMException('Export canceled.', 'AbortError'); };
+    const progress = Object.assign((p: number) => { check(); onProgress?.(p); }, { signal: controller.signal });
+    try {
+      check();
+      const result = await run(progress);
+      check();
+      return result;
+    } finally { this.localControllers.delete(controller); }
+  }
 
   private ensureWorker(): Worker | null {
     if (typeof Worker === 'undefined') return null;
@@ -73,7 +87,7 @@ class MediaWorkerClient {
     const worker = this.ensureWorker();
     if (!worker) {
       // Fallback to dynamic main-thread import only if Worker construction is blocked
-      return this.dispatchMainThread<T>(payload, onProgress);
+      return this.runLocal(progress => this.dispatchMainThread<T>(payload, progress), onProgress);
     }
     const id = `job-${++this.seq}-${Date.now()}`;
     return new Promise<T>((resolve, reject) => {
@@ -165,16 +179,16 @@ class MediaWorkerClient {
   }
 
   gif(file: File, probe: MediaProbeInfo, options: GifOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    // GIF uses CanvasSink + 2D getImageData; run on main thread if OffscreenCanvas 2d isn't available in worker
-    return this.dispatchMainThread<ProcessResult>({ type: 'gif', file, probe, options }, onProgress);
+    // Quantization stays off the UI thread; terminating the worker cancels CPU-bound GIF work.
+    return this.dispatch<ProcessResult>({ type: 'gif', file, probe, options }, onProgress);
   }
 
   merge(files: File[], options: MergeOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    return this.dispatchMainThread<ProcessResult>({ type: 'merge', files, options }, onProgress);
+    return this.runLocal(progress => this.dispatchMainThread<ProcessResult>({ type: 'merge', files, options }, progress), onProgress);
   }
 
   rotateSpeed(file: File, probe: MediaProbeInfo, options: RotateSpeedOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    return this.dispatchMainThread<ProcessResult>({ type: 'rotate-speed', file, probe, options }, onProgress);
+    return this.runLocal(progress => this.dispatchMainThread<ProcessResult>({ type: 'rotate-speed', file, probe, options }, progress), onProgress);
   }
 
   stripMetadata(file: File, probe: MediaProbeInfo, options: StripMetadataOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
@@ -187,8 +201,11 @@ class MediaWorkerClient {
     options: import('./types').ExtractFramesOptions,
     onProgress?: (p: number) => void
   ): Promise<ProcessResult> {
-    const mod = await import('./extra-tools');
-    return mod.runExtractFramesTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./extra-tools');
+      progress(0);
+      return mod.runExtractFramesTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async volumeBoost(
@@ -197,8 +214,11 @@ class MediaWorkerClient {
     options: import('./types').VolumeBoostOptions,
     onProgress?: (p: number) => void
   ): Promise<ProcessResult> {
-    const mod = await import('./extra-tools');
-    return mod.runVolumeBoostTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./extra-tools');
+      progress(0);
+      return mod.runVolumeBoostTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async loopVideo(
@@ -207,8 +227,11 @@ class MediaWorkerClient {
     options: import('./types').LoopVideoOptions,
     onProgress?: (p: number) => void
   ): Promise<ProcessResult> {
-    const mod = await import('./extra-tools');
-    return mod.runLoopVideoTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./extra-tools');
+      progress(0);
+      return mod.runLoopVideoTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async reverseVideo(
@@ -217,8 +240,11 @@ class MediaWorkerClient {
     options: import('./types').ReverseVideoOptions,
     onProgress?: (p: number) => void
   ): Promise<ProcessResult> {
-    const mod = await import('./extra-tools');
-    return mod.runReverseVideoTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./extra-tools');
+      progress(0);
+      return mod.runReverseVideoTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async watermark(
@@ -227,8 +253,11 @@ class MediaWorkerClient {
     options: import('./types').WatermarkOptions,
     onProgress?: (p: number) => void
   ): Promise<ProcessResult> {
-    const mod = await import('./extra-tools');
-    return mod.runWatermarkTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./extra-tools');
+      progress(0);
+      return mod.runWatermarkTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async colorFilter(
@@ -237,8 +266,11 @@ class MediaWorkerClient {
     options: import('./types').ColorFilterOptions,
     onProgress?: (p: number) => void
   ): Promise<ProcessResult> {
-    const mod = await import('./extra-tools');
-    return mod.runColorFilterTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./extra-tools');
+      progress(0);
+      return mod.runColorFilterTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async replaceAudio(
@@ -247,58 +279,91 @@ class MediaWorkerClient {
     options: import('./types').ReplaceAudioOptions,
     onProgress?: (p: number) => void
   ): Promise<ProcessResult> {
-    const mod = await import('./extra-tools');
-    return mod.runReplaceAudioTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./extra-tools');
+      progress(0);
+      return mod.runReplaceAudioTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async blurVideo(file: File, probe: MediaProbeInfo, options: import('./types').BlurVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runBlurVideoTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runBlurVideoTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async fadeVideo(file: File, probe: MediaProbeInfo, options: import('./types').FadeVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runFadeVideoTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runFadeVideoTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async splitVideo(file: File, probe: MediaProbeInfo, options: import('./types').SplitVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runSplitVideoTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runSplitVideoTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async timelapse(file: File, probe: MediaProbeInfo, options: import('./types').TimelapseOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runTimelapseTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runTimelapseTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async letterbox(file: File, probe: MediaProbeInfo, options: import('./types').LetterboxOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runLetterboxTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runLetterboxTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async changeFps(file: File, probe: MediaProbeInfo, options: import('./types').ChangeFpsOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runChangeFpsTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runChangeFpsTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async imageToVideo(file: File, probe: MediaProbeInfo, options: import('./types').ImageToVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runImageToVideoTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runImageToVideoTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async vignette(file: File, probe: MediaProbeInfo, options: import('./types').VignetteOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runVignetteTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runVignetteTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async frameVideo(file: File, probe: MediaProbeInfo, options: import('./types').FrameVideoOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runFrameVideoTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runFrameVideoTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   async normalizeAudio(file: File, probe: MediaProbeInfo, options: import('./types').NormalizeAudioOptions, onProgress?: (p: number) => void): Promise<ProcessResult> {
-    const mod = await import('./pro-tools');
-    return mod.runNormalizeAudioTool(file, probe, options, onProgress);
+    return this.runLocal(async progress => {
+      const mod = await import('./pro-tools');
+      progress(0);
+      return mod.runNormalizeAudioTool(file, probe, options, progress);
+    }, onProgress);
   }
 
   previewSlice(params: {
@@ -312,12 +377,13 @@ class MediaWorkerClient {
   }
 
   cancelAll(): void {
+    for (const controller of this.localControllers) controller.abort();
     if (this.worker) {
       this.worker.terminate();
       this.worker = null;
     }
     for (const [, job] of this.pending) {
-      job.reject(new Error('Job canceled by user.'));
+      job.reject(new DOMException('Export canceled.', 'AbortError'));
     }
     this.pending.clear();
   }

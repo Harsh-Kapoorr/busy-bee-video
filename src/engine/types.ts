@@ -68,6 +68,9 @@ export interface MediaProbeInfo {
   audioSampleRate: number | null;
   audioChannels: number | null;
   audioTrackCount: number;
+  frameRateMode?: 'constant-sampled' | 'variable-sampled' | 'unknown';
+  videoCodecString?: string | null;
+  audioTracks?: Array<{ number: number; name: string | null; codec: string | null; language: string; sampleRate: number; channels: number }>;
   videoBitrate: number | null;
   audioBitrate: number | null;
   hasHdr: boolean;
@@ -122,6 +125,7 @@ export interface CompressionPlan {
 export interface CompressOptions {
   mode: 'target-mb' | 'quality';
   targetMb: number;
+  sizeUnit?: 'MB' | 'MiB';
   qualityTier: QualityTier;
   codec: VideoCodecId;
   autoScaleBpp: boolean;
@@ -152,6 +156,9 @@ export interface IphoneFixOptions {
 export interface ExtractAudioOptions {
   format: AudioOutputFormat;
   mp3BitrateKbps: 128 | 192 | 320;
+  trackNumber?: number;
+  sampleRate?: number;
+  numberOfChannels?: number;
   startSec?: number;
   endSec?: number;
 }
@@ -203,10 +210,11 @@ export interface StripMetadataOptions {
 }
 
 export interface ExtractFramesOptions {
-  mode: 'single' | 'burst';
+  mode: 'single' | 'burst' | 'sheet';
   format: 'png' | 'jpeg' | 'webp';
   timestampSec: number;
   burstCount: 4 | 8 | 12 | 20;
+  imageQuality?: number;
 }
 
 export interface VolumeBoostOptions {
@@ -229,6 +237,8 @@ export interface WatermarkOptions {
   opacity: number;
   fontSize: number;
   pillBackground: boolean;
+  logoFile?: File | null;
+  logoWidthPercent?: number;
 }
 
 export type ColorFilterPreset = 'none' | 'cinematic' | 'noir' | 'vivid' | 'vintage' | 'cool';
@@ -244,14 +254,26 @@ export interface ReplaceAudioOptions {
   audioFile: File | null;
   keepOriginalAudio: boolean;
   musicVolume: number;
+  originalVolume?: number;
+  loopMusic?: boolean;
+  fadeSec?: number;
+  offsetSec?: number;
 }
 
-export interface BlurVideoOptions {
+export interface PrivacyRegion {
+  mode?: 'blur' | 'pixelate' | 'solid';
+  startSec?: number;
+  endSec?: number;
+  keyframes?: Array<{ time: number; xPercent: number; yPercent: number; widthPercent: number; heightPercent: number }>;
   xPercent: number;
   yPercent: number;
   widthPercent: number;
   heightPercent: number;
   strength: number;
+}
+
+export interface BlurVideoOptions extends PrivacyRegion {
+  regions?: PrivacyRegion[];
 }
 
 export interface FadeVideoOptions {
@@ -261,7 +283,8 @@ export interface FadeVideoOptions {
 }
 
 export interface SplitVideoOptions {
-  segmentSec: 15 | 30 | 60;
+  segmentSec: number;
+  mode?: 'lossless' | 'accurate';
 }
 
 export interface TimelapseOptions {
@@ -273,7 +296,7 @@ export interface LetterboxOptions {
 }
 
 export interface ChangeFpsOptions {
-  targetFps: 15 | 24 | 30 | 60;
+  targetFps: number;
 }
 
 export interface ImageToVideoOptions {
@@ -309,6 +332,9 @@ export interface ProcessResult {
   engineLabel: string;
   summaryNote?: string;
   remainingSensitiveTags?: MetadataTagEntry[];
+  metadataVerification?: 'checked' | 'skipped';
+  preservedVideo?: boolean;
+  verifiedTargetBytes?: number;
 }
 
 export interface PreviewSliceResult {

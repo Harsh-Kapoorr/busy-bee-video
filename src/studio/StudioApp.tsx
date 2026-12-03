@@ -28,6 +28,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const initializedRef = useRef(false);
+  const cancelRequestedRef = useRef(false);
+  const runningRef = useRef(false);
   const [commandOpen, setCommandOpen] = useState(false);
 
   const activeTool = useStudioStore((s) => s.activeTool);
@@ -76,7 +78,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 
       if (tool === 'merge') {
         const existing = useStudioStore.getState().mergeFiles;
-        const combined = [...existing, ...files].slice(0, 20);
+        if (existing.length + files.length > 20) { setError('Merge accepts up to 20 clips at once. No selected files were added.'); return; }
+        const combined = [...existing, ...files];
         setMergeFiles(combined);
         window.minilytics?.('goal', 'video_loaded', { tool });
         return;
@@ -84,7 +87,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 
       if (tool === 'batch') {
         const existing = useStudioStore.getState().batchItems;
-        const added = files.slice(0, 25 - existing.length).map((f, i) => ({
+        if (existing.length + files.length > 25) { setError('The queue accepts up to 25 files at once. No selected files were added.'); return; }
+        const added = files.map((f, i) => ({
           id: `${Date.now()}-${i}-${f.name}`,
           file: f,
           status: 'queued' as const,
@@ -160,6 +164,9 @@ export const StudioApp: React.FC<StudioAppProps> = ({
   }, [setError, setGeneratingPreview, setPreviewSlice]);
 
   const handleRunPrimaryAction = useCallback(async () => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    cancelRequestedRef.current = false;
     const s = useStudioStore.getState();
     setError(null);
     setResult(null);
@@ -172,6 +179,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
       if (s.activeTool === 'batch') {
         const items = useStudioStore.getState().batchItems;
         for (let i = 0; i < items.length; i++) {
+          if (cancelRequestedRef.current) break;
           const item = items[i]!;
           updateBatchItem(item.id, { status: 'processing', progress: 0 });
           try {
@@ -200,6 +208,10 @@ export const StudioApp: React.FC<StudioAppProps> = ({
             }
             updateBatchItem(item.id, { status: 'done', progress: 1, result: res });
           } catch (itemErr) {
+            if (cancelRequestedRef.current) {
+              updateBatchItem(item.id, { status: 'queued', progress: 0, error: undefined });
+              break;
+            }
             updateBatchItem(item.id, {
               status: 'error',
               error: itemErr instanceof Error ? itemErr.message : 'Failed',
@@ -208,13 +220,13 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           setProgress((i + 1) / items.length);
         }
         setProcessing(false);
-        window.minilytics?.('goal', 'export_completed', { tool: 'batch' });
+        if (!cancelRequestedRef.current) window.minilytics?.('goal', 'export_completed', { tool: 'batch' });
         return;
       }
 
       if (s.activeTool === 'merge') {
         const res = await mediaEngine.merge(s.mergeFiles, s.merge, onProg);
-        setResult(res);
+        if (!cancelRequestedRef.current && useStudioStore.getState().activeTool === 'merge') setResult(res);
         window.minilytics?.('goal', 'export_completed', { tool: 'merge' });
         return;
       }
@@ -316,18 +328,26 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           setProcessing(false);
           return;
       }
-      if (res) {
+      if (res && !cancelRequestedRef.current && useStudioStore.getState().activeTool === s.activeTool) {
         setResult(res);
         window.minilytics?.('goal', 'export_completed', { tool: s.activeTool });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Processing failed.');
+      if (!cancelRequestedRef.current) setError(err instanceof Error ? err.message : 'Processing failed.');
     } finally {
+      runningRef.current = false;
+      setProcessing(false);
       if (wakeLock) {
         wakeLock.release().catch(() => {});
       }
     }
   }, [setError, setResult, setProcessing, setProgress, updateBatchItem]);
+
+  const handleCancel = useCallback(() => {
+    if (!runningRef.current) return;
+    cancelRequestedRef.current = true;
+    mediaEngine.cancelAll();
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -489,9 +509,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
                 {!isMultiTool ? (
                   <>
                     <VideoStage videoRef={videoRef} />
-                    {(activeTool === 'trim' || activeTool === 'gif') && (
-                      <TimelineScrubber videoRef={videoRef} />
-                    )}
+                    <TimelineScrubber videoRef={videoRef} />
                   </>
                 ) : (
                   <Dropzone
@@ -506,6 +524,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 
               <div className="xl:sticky xl:top-28">
                 <ToolInspector
+                  onCancel={handleCancel}
                   onRunPrimaryAction={handleRunPrimaryAction}
                   onGeneratePreview={handleGeneratePreview}
                   onAddMoreFiles={handleFilesSelected}

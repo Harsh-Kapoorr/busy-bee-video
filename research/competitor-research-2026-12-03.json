@@ -1,0 +1,1105 @@
+{
+  "date": "2026-12-03",
+  "title": "Busy Bee: 30-tool competitor research and build backlog",
+  "method": "Public product documentation and pricing, plus static source-code audit. No paid accounts purchased or competitor exports benchmarked. Proposed acceptance criteria are targets, not measured results. No application behavior changed.",
+  "positioning": "Premium everyday video utilities, free exports, no account, local processing, and transparent capability limits. Earn speed and quality claims through published same-input benchmarks.",
+  "pricing_caveat": "Tool features may be free while clean/high-resolution exports and workflow limits are paid. A paid suite containing a feature does not make the feature paid-exclusive. Prices checked on 3 December 2026; taxes, region and billing may differ.",
+  "sources": {
+    "kapwing-plan": {
+      "title": "Kapwing pricing",
+      "url": "https://www.kapwing.com/pricing",
+      "finding": "Pro displays $16 per member/month with annual billing selected; watermark-free 4K exports, up to 2 hours, brand kit/custom fonts. Free is watermarked, 720p and up to 4 minutes. Pricing table and summary disagree on some limits; verify checkout before publishing comparisons.",
+      "checked": "2026-12-03"
+    },
+    "clideo-plan": {
+      "title": "Clideo usage limitations",
+      "url": "https://help.clideo.com/hc/en-us/articles/4412770604562-Are-there-any-usage-limitations",
+      "finding": "Free: watermark, 500 MB/file, up to 720p. Pro: no watermark, up to 100 GB/file, highest processing priority, 1080p/4K and Continue in another tool. Exact checkout price was not exposed on the pricing page.",
+      "checked": "2026-12-03"
+    },
+    "veed-plan": {
+      "title": "VEED watermark policy",
+      "url": "https://support.veed.io/en/articles/7056370-will-the-videos-i-created-have-a-veed-watermark-on-them",
+      "finding": "Free/anonymous exports carry VEED branding; paid subscriptions remove it. Exact current price could not be verified from the rendered pricing page. Older tool-page prices are not treated as current.",
+      "checked": "2026-12-03"
+    },
+    "freeconvert-plan": {
+      "title": "FreeConvert pricing",
+      "url": "https://www.freeconvert.com/pricing",
+      "finding": "Monthly Basic $12.99: 1,500 conversion minutes, 1.5 GB files, CPU. Pro $29.99: 4,000 minutes, 5 GB, GPU/CPU. Free: 20 conversion minutes/day and 5 minutes/file. Operations and processing minutes are different limits.",
+      "checked": "2026-12-03"
+    },
+    "cloudconvert-plan": {
+      "title": "CloudConvert pricing",
+      "url": "https://cloudconvert.com/pricing",
+      "finding": "Free: 10 credits/day, 1 GB/file, 5-minute processing limit, 5 concurrent tasks. Paid: higher priority and uncapped listed size/time/concurrency. Dynamic paid amounts unavailable; no exact price recorded.",
+      "checked": "2026-12-03"
+    },
+    "resolve-plan": {
+      "title": "DaVinci Resolve Studio",
+      "url": "https://www.blackmagicdesign.com/products/davinciresolve/studio",
+      "finding": "Studio lists $295; professional HDR, AI and accelerated codec capabilities. Many basic editing/color features also exist in Resolve Free; do not label all as Studio-exclusive.",
+      "checked": "2026-12-03"
+    },
+    "auphonic-plan": {
+      "title": "Auphonic pricing",
+      "url": "https://auphonic.com/pricing",
+      "finding": "Free: 2 processing hours/month with a jingle. Paid credits remove the jingle and enable batch/watch-folder workflows. Exact price was not exposed in accessible text; core leveling/loudness algorithms also exist in free allowance.",
+      "checked": "2026-12-03"
+    },
+    "compress": {
+      "title": "FreeConvert compressor",
+      "url": "https://www.freeconvert.com/video-compressor",
+      "finding": "Target size, quality and codec controls.",
+      "checked": "2026-12-03"
+    },
+    "convert": {
+      "title": "CloudConvert MOV to MP4",
+      "url": "https://cloudconvert.com/mov-to-mp4",
+      "finding": "Resolution, quality and file-size conversion controls.",
+      "checked": "2026-12-03"
+    },
+    "shutter": {
+      "title": "Shutter Encoder documentation",
+      "url": "https://www.shutterencoder.com/documentation/",
+      "finding": "Free desktop benchmark for remux, cut, audio, color and queues. Not a paid product.",
+      "checked": "2026-12-03"
+    },
+    "color": {
+      "title": "Resolve color tools",
+      "url": "https://www.blackmagicdesign.com/products/davinciresolve/color",
+      "finding": "Professional color-management and grading reference; not every listed feature is paid-only.",
+      "checked": "2026-12-03"
+    },
+    "cut": {
+      "title": "Clideo cutter",
+      "url": "https://clideo.com/cut-video",
+      "finding": "In/out selection, fades and output format.",
+      "checked": "2026-12-03"
+    },
+    "resize": {
+      "title": "Kapwing resizer",
+      "url": "https://www.kapwing.com/tools/resize",
+      "finding": "Platform presets, fit/fill and active-speaker reframing.",
+      "checked": "2026-12-03"
+    },
+    "rotate": {
+      "title": "Clideo rotation",
+      "url": "https://clideo.com/rotate-video",
+      "finding": "Quarter-turn rotation and output conversion.",
+      "checked": "2026-12-03"
+    },
+    "speed": {
+      "title": "Clideo speed",
+      "url": "https://clideo.com/change-video-speed",
+      "finding": "Six speed presets/custom slider and audio muting.",
+      "checked": "2026-12-03"
+    },
+    "merge": {
+      "title": "Clideo merger",
+      "url": "https://clideo.com/merge-video",
+      "finding": "Reorder videos/images, add music, choose crop/resolution/output.",
+      "checked": "2026-12-03"
+    },
+    "loop": {
+      "title": "Clideo looper",
+      "url": "https://clideo.com/loop-video",
+      "finding": "Repeat count, output conversion and indefinitely looping GIF.",
+      "checked": "2026-12-03"
+    },
+    "reverse": {
+      "title": "Clideo reverser",
+      "url": "https://clideo.com/reverse-video",
+      "finding": "Reverse at three speeds, mute and output conversion.",
+      "checked": "2026-12-03"
+    },
+    "watermark": {
+      "title": "VEED watermark tool",
+      "url": "https://www.veed.io/tools/add-photo-to-video/add-watermark-to-video",
+      "finding": "Text/image overlays; reusable brand assets through paid Brand Kit. Ignore dated price embedded in tool copy.",
+      "checked": "2026-12-03"
+    },
+    "filter": {
+      "title": "Clideo filters",
+      "url": "https://clideo.com/filter-video",
+      "finding": "Previewable preset looks. Its FAQ explicitly says filters are free; premium increases limits/removes branding.",
+      "checked": "2026-12-03"
+    },
+    "adjust": {
+      "title": "Clideo adjustments",
+      "url": "https://clideo.com/adjust-video",
+      "finding": "Brightness, contrast, saturation, vignette and fade.",
+      "checked": "2026-12-03"
+    },
+    "split": {
+      "title": "Clideo splitter",
+      "url": "https://clideo.com/split-video",
+      "finding": "Manual timeline splits and rearrangement, with reversible edits.",
+      "checked": "2026-12-03"
+    },
+    "photo": {
+      "title": "Clideo video maker",
+      "url": "https://clideo.com/video-maker",
+      "finding": "Combine images/video/music/text and manipulate timeline layers.",
+      "checked": "2026-12-03"
+    },
+    "blur": {
+      "title": "VEED blur",
+      "url": "https://www.veed.io/tools/video-editor-effects/blur-video-online",
+      "finding": "Blur/pixelation and crop/layer workflow for selected regions. Automatic tracking is not established by this page.",
+      "checked": "2026-12-03"
+    },
+    "volume": {
+      "title": "VEED volume",
+      "url": "https://www.veed.io/tools/increase-volume-of-video",
+      "finding": "Raise/lower video audio in the browser.",
+      "checked": "2026-12-03"
+    },
+    "mute": {
+      "title": "Clideo muter",
+      "url": "https://clideo.com/mute-video",
+      "finding": "Remove soundtrack and preview result.",
+      "checked": "2026-12-03"
+    },
+    "music": {
+      "title": "Clideo add audio",
+      "url": "https://clideo.com/add-audio-to-video",
+      "finding": "Trim or loop added music and select output.",
+      "checked": "2026-12-03"
+    },
+    "gif": {
+      "title": "Ezgif video to GIF",
+      "url": "https://ezgif.com/video-to-gif",
+      "finding": "Free specialist: trim, frame rate, palette/quality/motion controls; local batch mode and ZIP are already offered. Local/private alone is not a unique advantage.",
+      "checked": "2026-12-03"
+    },
+    "fps": {
+      "title": "VEED frame-rate converter",
+      "url": "https://www.veed.io/tools/video-frame-rate-converter",
+      "finding": "Lists 16/24/30/60 fps depending on file. No verified optical-flow promise.",
+      "checked": "2026-12-03"
+    },
+    "frame": {
+      "title": "VEED frames",
+      "url": "https://www.veed.io/tools/frame-video",
+      "finding": "Frame/mockup templates and animated borders.",
+      "checked": "2026-12-03"
+    },
+    "border": {
+      "title": "Kapwing border help",
+      "url": "https://www.kapwing.com/help/how-to-add-an-outline-or-a-border-to-your-video-on-kapwing/",
+      "finding": "Border/outline workflow in the editor.",
+      "checked": "2026-12-03"
+    },
+    "mediainfo": {
+      "title": "MediaInfo",
+      "url": "https://mediaarea.net/en/MediaInfo",
+      "finding": "Free specialist benchmark for detailed container, video, audio, text and chapter reports.",
+      "checked": "2026-12-03"
+    },
+    "auphonic": {
+      "title": "Auphonic features",
+      "url": "https://auphonic.com/features",
+      "finding": "Adaptive speaker leveling; loudness/true-peak targets; noise/reverb processing; audio-only changes can retain video quality.",
+      "checked": "2026-12-03"
+    },
+    "ffmpeg": {
+      "title": "FFmpeg filter reference",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "finding": "Implementation reference for loudnorm, tonemap, fps and related filters; availability must be checked in the bundled WASM build.",
+      "checked": "2026-12-03"
+    },
+    "clideo-traffic": {
+      "title": "Semrush Clideo October 2026",
+      "url": "https://www.semrush.com/website/clideo.com/overview/",
+      "finding": "17.06M estimated whole-site visits, October 2026.",
+      "checked": "2026-12-03"
+    },
+    "veed-traffic": {
+      "title": "Semrush VEED October 2026",
+      "url": "https://www.semrush.com/website/veed.io/overview/",
+      "finding": "12.68M estimated whole-site visits, October 2026.",
+      "checked": "2026-12-03"
+    },
+    "freeconvert-traffic": {
+      "title": "Semrush FreeConvert October 2026",
+      "url": "https://www.semrush.com/website/freeconvert.com/overview/",
+      "finding": "51.03M estimated whole-site visits, October 2026; includes non-video converters.",
+      "checked": "2026-12-03"
+    }
+  },
+  "items": [
+    {
+      "id": "compress",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "FreeConvert paid; CloudConvert paid; Shutter Encoder free",
+      "current": "Target-MB/quality modes, codec choice, BPP scaling, audio budget and 3-second comparison.",
+      "gap": "Bitrate budgeting estimates size; export does not verify the requested byte ceiling. MB input is interpreted as MiB.",
+      "upgrades": [
+        "Explicit MB/MiB units and user-entered byte ceiling",
+        "Verify final size; bounded bitrate retry if over budget",
+        "Preview easy and high-motion regions; show quality/size tradeoff",
+        "Save reusable export presets; warn when target is infeasible"
+      ],
+      "implementation": "Reuse quality.ts planner; add post-export size check and max two corrective retries. Never label a single preview as a guaranteed full-file estimate.",
+      "acceptance": "All successful target-size exports are at or below selected byte ceiling; failed targets return a clear explanation. Compare quality at identical bytes.",
+      "sources": [
+        "compress",
+        "freeconvert-plan",
+        "cloudconvert-plan"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:417",
+        "src/engine/quality.ts:124"
+      ],
+      "search_intent": "compress video to 10 MB / without watermark",
+      "name": "Compress Video"
+    },
+    {
+      "id": "convert",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "CloudConvert paid; FreeConvert paid",
+      "current": "MP4/MOV/MKV/WebM, codec and quality controls, copy preference, lazy legacy fallback.",
+      "gap": "Container conversion and codec compatibility need clearer decisions and track preservation checks.",
+      "upgrades": [
+        "Show remux vs transcode before export and why",
+        "Per-track audio/subtitle selection with preserve/drop warnings",
+        "Device compatibility presets and codec capability checks",
+        "Keep chapters/rotation when requested; compact before/after spec report"
+      ],
+      "implementation": "Build a shared container/codec/track compatibility planner. Only offer supported encoder combinations; remux supported tracks.",
+      "acceptance": "Remux path preserves encoded video packet payloads; unsupported tracks are disclosed; audio stays in sync at start/middle/end.",
+      "sources": [
+        "convert",
+        "cloudconvert-plan",
+        "freeconvert-plan"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:735",
+        "src/engine/quality.ts:240"
+      ],
+      "search_intent": "MOV to MP4 without losing quality",
+      "name": "Convert Format"
+    },
+    {
+      "id": "iphone-fix",
+      "priority": "P0",
+      "effort": "L",
+      "competitors": "DaVinci Resolve Studio paid; Shutter Encoder free",
+      "current": "H.264 export, rotation option and tone-map toggle.",
+      "gap": "HDR toggle applies contrast/saturation/brightness in an sRGB 2D canvas. This does not establish a controlled HLG/PQ to Rec.709 conversion.",
+      "upgrades": [
+        "Detect SDR/HLG/PQ and show the detected transfer/primaries",
+        "Use a validated color-managed conversion with explicit output tags",
+        "Expose exposure/white balance preview and highlight comparison",
+        "Handle Dolby Vision inputs only within a verified support matrix"
+      ],
+      "implementation": "Probe decoder behavior first; avoid double tone mapping. Validate high-bit-depth path or verified FFmpeg colorspace/tonemap filters. Gate unsupported cases rather than promising universal Dolby Vision.",
+      "acceptance": "Compare known HLG/PQ/SDR charts and real iPhone clips against a color-managed reference; preserve highlights, rotation and duration; inspect output color tags.",
+      "sources": [
+        "resolve-plan",
+        "color",
+        "shutter",
+        "ffmpeg"
+      ],
+      "evidence": [
+        "src/engine/gpu-pipeline.ts:99",
+        "src/engine/processor.ts:821"
+      ],
+      "search_intent": "fix washed out iPhone video / HDR to SDR",
+      "name": "iPhone HDR Fixer"
+    },
+    {
+      "id": "trim",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "Clideo Pro; Kapwing Pro; Shutter Encoder free",
+      "current": "Keep range or remove middle; lossless/accurate selection.",
+      "gap": "Fast cuts need explicit keyframe boundaries and truthful path labeling; remove-middle can re-encode during merge.",
+      "upgrades": [
+        "Frame step, timecode entry, waveform and keyboard I/O",
+        "Multiple keep/remove ranges with undo",
+        "Show actual keyframe-aligned boundaries in fast mode",
+        "Offer exact cuts and disclose which segments need re-encoding"
+      ],
+      "implementation": "Use packet/keyframe index and segment edit list; share concat path with merger. Smart boundary re-encoding is later work.",
+      "acceptance": "Accurate mode keeps requested frames; fast mode reports actual start/end; A/V synchronization error stays within one output frame.",
+      "sources": [
+        "cut",
+        "clideo-plan",
+        "kapwing-plan",
+        "shutter"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:633"
+      ],
+      "search_intent": "trim video without re encoding",
+      "name": "Trim & Cut"
+    },
+    {
+      "id": "resize-crop",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "Kapwing Pro; Clideo Pro",
+      "current": "Aspect presets, custom size, crop geometry, blur/solid fill.",
+      "gap": "Manual static reframing lacks the active-speaker workflow offered by Kapwing.",
+      "upgrades": [
+        "Direct draggable crop with safe-area guides",
+        "1080p/custom/4K options when supported",
+        "Export several aspect ratios from one source",
+        "Optional local face-assisted framing with editable path"
+      ],
+      "implementation": "Ship manual crop and multi-aspect presets first; local tracking is a separate model/performance spike. Use one compositing definition for preview/export.",
+      "acceptance": "Reference landmarks stay inside selected crop; no stretch; safe-area overlays never appear in output.",
+      "sources": [
+        "resize",
+        "kapwing-plan",
+        "clideo-plan"
+      ],
+      "evidence": [
+        "src/engine/types.ts:163",
+        "src/engine/processor.ts:1001"
+      ],
+      "search_intent": "resize video for reels / vertical without crop",
+      "name": "Crop & Reframe"
+    },
+    {
+      "id": "rotate-speed",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "Clideo Pro; Kapwing Pro",
+      "current": "Quarter turns, flips, pixel bake and 0.25–4x speed.",
+      "gap": "Needs explicit rotation-metadata vs pixel-bake choice and verified speed/audio behavior.",
+      "upgrades": [
+        "Preview final orientation and dimensions",
+        "Preserve-pitch audio option with honest support label",
+        "Custom speed/time-to-duration input",
+        "Advanced speed ramps after constant-speed correctness"
+      ],
+      "implementation": "Keep metadata-only rotation where interoperable. Pixel flips/speed changes use transformed timestamps; add pitch-preserving DSP only after benchmark.",
+      "acceptance": "Rotation displays correctly in independent players; duration matches speed ratio; sync verified at three positions.",
+      "sources": [
+        "rotate",
+        "speed",
+        "clideo-plan"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:1269"
+      ],
+      "search_intent": "rotate video without quality loss / speed up video",
+      "name": "Rotate & Speed"
+    },
+    {
+      "id": "merge",
+      "priority": "P1",
+      "effort": "L",
+      "competitors": "Clideo Pro; Kapwing Pro",
+      "current": "Reorder up to 20 clips, output dimensions/fps/quality.",
+      "gap": "Current merge always uses CanvasSource encoding; preferStreamCopy has no fast path in this function.",
+      "upgrades": [
+        "True compatible-stream concatenation",
+        "Per-clip trims and drag sorting",
+        "Letterbox/crop choice for mixed orientation",
+        "Optional crossfades and output loudness matching"
+      ],
+      "implementation": "Separate compatible packet concat from normalization pipeline; detect codec configuration/timebase mismatch. Transitions require encoding.",
+      "acceptance": "Compatible concat preserves packet payloads; mixed silent/audio clips have no gaps or overlaps; transition export duration equals timeline math.",
+      "sources": [
+        "merge",
+        "clideo-plan",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:1123",
+        "src/studio/StudioApp.tsx:79"
+      ],
+      "search_intent": "merge videos without watermark",
+      "name": "Merge Clips"
+    },
+    {
+      "id": "loop-video",
+      "priority": "P2",
+      "effort": "S",
+      "competitors": "Clideo Pro; Ezgif free",
+      "current": "Fixed repeat counts 2/3/4/5/8, via merge.",
+      "gap": "Repeating currently inherits merger re-encoding cost; repetition does not guarantee a seamless boundary.",
+      "upgrades": [
+        "Custom repeat count or target duration",
+        "Stream-copy repetitions when compatible",
+        "Optional short crossfade to hide boundary",
+        "Distinguish repeated MP4 from infinite playback GIF"
+      ],
+      "implementation": "Reuse concat planner, trim final repetition to target duration, handle AAC padding/timestamp continuity.",
+      "acceptance": "Output duration equals requested total within one frame; no black frame/audio click at joins in fixtures.",
+      "sources": [
+        "loop",
+        "clideo-plan",
+        "gif"
+      ],
+      "evidence": [
+        "src/engine/extra-tools.ts:254"
+      ],
+      "search_intent": "loop video / repeat video to 30 seconds",
+      "name": "Loop Video"
+    },
+    {
+      "id": "reverse-video",
+      "priority": "P0",
+      "effort": "L",
+      "competitors": "Clideo Pro; Kapwing Pro",
+      "current": "Reverse/boomerang plus optional reversed audio.",
+      "gap": "Silently caps input to 15 seconds, decoded images to 360 and width to 1280. Frame cap can shorten duration; boomerang audio is reversed only once.",
+      "upgrades": [
+        "Show selected range and actual output duration before processing",
+        "Reject or disclose resource limits; never silently truncate",
+        "Chunked reversal using keyframe groups and temporary storage",
+        "Correct forward/back audio timeline, speed and endpoint choices"
+      ],
+      "implementation": "First fix cap disclosure and duration math; then implement bounded reverse windows. Release all ImageBitmaps on failure/cancel.",
+      "acceptance": "An explicitly selected 20-second clip is either fully processed or refused before export; 15s at 30fps retains intended duration; boomerang audio covers the full timeline.",
+      "sources": [
+        "reverse",
+        "clideo-plan",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/extra-tools.ts:282"
+      ],
+      "search_intent": "reverse video / boomerang maker",
+      "name": "Reverse & Boomerang"
+    },
+    {
+      "id": "watermark",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "VEED paid Brand Kit; Kapwing Pro",
+      "current": "Text, five anchors, opacity, font size and pill background.",
+      "gap": "Current options accept no image logo and have no reusable local brand kit.",
+      "upgrades": [
+        "PNG logo import and transparent overlay",
+        "Drag/resize with pixel margins and time range",
+        "Saved local logo/font/color presets",
+        "Batch watermark with filename/handle tokens"
+      ],
+      "implementation": "Decode local image once; use shared preview/export geometry; store only opt-in reusable assets locally with delete control.",
+      "acceptance": "Logo alpha, text placement, font and opacity match export; preset survives reload; no application watermark is added.",
+      "sources": [
+        "watermark",
+        "veed-plan",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/types.ts:226",
+        "src/engine/extra-tools.ts:412"
+      ],
+      "search_intent": "add logo to video free / batch watermark",
+      "name": "Watermark & Handle"
+    },
+    {
+      "id": "color-filter",
+      "priority": "P2",
+      "effort": "M",
+      "competitors": "Clideo Pro; Resolve Studio; Shutter Encoder free",
+      "current": "Six looks and brightness/contrast/saturation.",
+      "gap": "Preset filters are not LUT import or professional color management.",
+      "upgrades": [
+        "Temperature/tint, exposure and reset controls",
+        "Split comparison using identical preview/export math",
+        "Validated .cube LUT import with strength control",
+        "Save and stack non-destructive adjustments"
+      ],
+      "implementation": "Start with composable deterministic transforms; validate LUT domains and sizes. GPU implementation is optional until measured.",
+      "acceptance": "Neutral settings retain expected colors; known LUT test vectors match reference; no unintended color-space changes.",
+      "sources": [
+        "filter",
+        "color",
+        "resolve-plan"
+      ],
+      "evidence": [
+        "src/engine/extra-tools.ts:564",
+        "src/engine/types.ts:236"
+      ],
+      "search_intent": "brighten video / apply LUT online",
+      "name": "Color Grade & Filters"
+    },
+    {
+      "id": "fade-video",
+      "priority": "P2",
+      "effort": "S",
+      "competitors": "Clideo Pro; Kapwing Pro",
+      "current": "Black visual fades and optional linked audio fades.",
+      "gap": "Only linear fades to black with coupled audio timing.",
+      "upgrades": [
+        "Separate video and audio durations",
+        "Fade to custom color and selectable curve",
+        "Preview overlap on short clips",
+        "Preserve video stream for audio-only fades"
+      ],
+      "implementation": "Reuse audio DSP/packet-copy path and validate overlapping fade intervals.",
+      "acceptance": "Start/end samples and frames match selected curve; overlapping fades never cause NaN values, clipping or negative durations.",
+      "sources": [
+        "cut",
+        "adjust",
+        "clideo-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:214"
+      ],
+      "search_intent": "fade video in out online",
+      "name": "Fade In & Out"
+    },
+    {
+      "id": "split-video",
+      "priority": "P0",
+      "effort": "M",
+      "competitors": "Clideo Pro; Kapwing Pro",
+      "current": "15/30/60-second segments in a ZIP.",
+      "gap": "partCount is silently capped at 20; remaining footage beyond that is omitted. Tiny final segment can be dropped.",
+      "upgrades": [
+        "Never omit tail; explicit resource preflight",
+        "Custom duration, part count and manual markers",
+        "Exact-frame or keyframe-fast split mode",
+        "Manifest with actual boundaries and ordered filenames"
+      ],
+      "implementation": "Iterate full duration with bounded streaming output; share range planner with trim. Warn about exact vs keyframe boundaries.",
+      "acceptance": "Concatenated segment coverage includes entire input with no missing tail; test more than 20 parts and sub-0.25s remainder.",
+      "sources": [
+        "split",
+        "clideo-plan",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:248"
+      ],
+      "search_intent": "split video for status / split into equal parts",
+      "name": "Split into Parts"
+    },
+    {
+      "id": "timelapse",
+      "priority": "P2",
+      "effort": "M",
+      "competitors": "Clideo Pro speed; Kapwing Pro",
+      "current": "4/8/16/32x presets and encoded output.",
+      "gap": "Fixed ratios lack target-duration control and clear frame sampling choices.",
+      "upgrades": [
+        "Set desired final duration",
+        "Custom multiplier and output cadence",
+        "Optional frame blending with artifact preview",
+        "Stabilization as separately benchmarked advanced feature"
+      ],
+      "implementation": "Share rational time mapping with speed/FPS tools; drop frames deterministically. Defer optical flow/stabilization until measured.",
+      "acceptance": "A 10-minute 20x export lasts 30 seconds within one frame; output cadence is uniform; no unintended audio playback.",
+      "sources": [
+        "speed",
+        "clideo-plan",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:295"
+      ],
+      "search_intent": "convert video to timelapse",
+      "name": "Video to Timelapse"
+    },
+    {
+      "id": "letterbox",
+      "priority": "P2",
+      "effort": "S",
+      "competitors": "Kapwing Pro resizer; VEED paid export",
+      "current": "Three fixed cinema aspect ratios.",
+      "gap": "No custom ratio, bar color, reversible crop mode or caption-safe guides.",
+      "upgrades": [
+        "Custom ratio with exact output geometry",
+        "Choose overlay bars vs actual crop",
+        "Bar color and subtitle-safe preview",
+        "Save cinema presets"
+      ],
+      "implementation": "Reuse crop/compositor; offer overlay path for unchanged dimensions and crop path with explicit resolution loss.",
+      "acceptance": "Calculated active-picture ratio matches requested value within pixel rounding; no hidden stretching or burned-in guides.",
+      "sources": [
+        "resize",
+        "frame",
+        "kapwing-plan",
+        "veed-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:363"
+      ],
+      "search_intent": "add cinematic black bars to video",
+      "name": "Cinematic Bars"
+    },
+    {
+      "id": "vignette",
+      "priority": "P2",
+      "effort": "S",
+      "competitors": "Clideo Pro adjustments; Resolve Studio",
+      "current": "Intensity and grain controls.",
+      "gap": "No center/size/roundness/feather controls; needs consistent grain preview.",
+      "upgrades": [
+        "Drag center; size/roundness/feather",
+        "White or custom-color vignette",
+        "Before/after and reset",
+        "Seeded film grain with intensity preview"
+      ],
+      "implementation": "Composite one shared mask; use deterministic noise for repeatable outputs and stable testing.",
+      "acceptance": "Center remains unchanged when appropriate; preview mask geometry equals export; repeated seeded exports are visually stable.",
+      "sources": [
+        "adjust",
+        "color",
+        "clideo-plan",
+        "resolve-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:513"
+      ],
+      "search_intent": "add vignette to video",
+      "name": "Cinema Vignette"
+    },
+    {
+      "id": "frame-video",
+      "priority": "P2",
+      "effort": "S",
+      "competitors": "VEED paid export; Kapwing Pro",
+      "current": "Border width/color and rounded toggle.",
+      "gap": "No individual padding, radius control or reusable brand frame.",
+      "upgrades": [
+        "Independent padding and corner radius",
+        "Maintain final target canvas size",
+        "Local frame templates and shadow",
+        "Batch brand-frame preset"
+      ],
+      "implementation": "Share canvas geometry with crop/letterbox and watermark. Defer animated borders to a later milestone.",
+      "acceptance": "No clipping at corners; expected encoded dimensions; non-square video is never stretched.",
+      "sources": [
+        "frame",
+        "border",
+        "veed-plan",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:540"
+      ],
+      "search_intent": "add border to video / rounded corners",
+      "name": "Borders & Frame"
+    },
+    {
+      "id": "change-fps",
+      "priority": "P0",
+      "effort": "M",
+      "competitors": "VEED paid export; Shutter Encoder free",
+      "current": "15/24/30/60 target options.",
+      "gap": "runCanvasTransform retains source sample timestamps and iterates source frames; setting nominal frame rate alone does not establish true constant cadence.",
+      "upgrades": [
+        "Explicit CFR output using a rational frame clock",
+        "23.976/29.97/59.94 and custom rates",
+        "Preserve source duration and audio timestamps",
+        "Separate duplicate/drop mode from future motion interpolation"
+      ],
+      "implementation": "Sample source at target times or implement documented frame-rate conversion; do not call duplicated frames AI smoothing.",
+      "acceptance": "Packet timestamps have expected target spacing; decoded frame count matches duration×rate within rounding; 29.97 does not drift on long fixtures.",
+      "sources": [
+        "fps",
+        "shutter",
+        "veed-plan",
+        "ffmpeg"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:52",
+        "src/engine/pro-tools.ts:393"
+      ],
+      "search_intent": "convert variable frame rate to constant / 60 fps",
+      "name": "Change Frame Rate"
+    },
+    {
+      "id": "image-to-video",
+      "priority": "P2",
+      "effort": "M",
+      "competitors": "Clideo Pro; Auphonic paid audiograms",
+      "current": "One image plus optional audio/duration to MP4.",
+      "gap": "Needs richer podcast/cover workflows; not generative image animation.",
+      "upgrades": [
+        "Match duration to audio automatically",
+        "Aspect presets, text and multiple images",
+        "Optional pan/zoom and waveform audiogram",
+        "Batch podcast episode cover + audio exports"
+      ],
+      "implementation": "Reuse overlay/compositor and audio mux; derive waveform from decoded amplitude. No stock library or generative model required.",
+      "acceptance": "Audio start/end and total duration match; still picture retains aspect; waveform visibly follows known test tones.",
+      "sources": [
+        "photo",
+        "clideo-plan",
+        "auphonic",
+        "auphonic-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:416"
+      ],
+      "search_intent": "photo and audio to video / MP3 cover to MP4",
+      "name": "Photo + Audio to MP4"
+    },
+    {
+      "id": "normalize-audio",
+      "priority": "P0",
+      "effort": "L",
+      "competitors": "Auphonic paid; Kapwing Pro; Shutter Encoder free",
+      "current": "Sample-peak scan, gain capped at 6x, tanh processing and optional end fades.",
+      "gap": "Not integrated LUFS normalization or true-peak measurement; holds all decoded audio and unnecessarily re-encodes video.",
+      "upgrades": [
+        "Rename existing mode to peak normalization",
+        "Add measured LUFS/true-peak targets with before/after report",
+        "Adaptive leveling as a separate mode",
+        "Copy unchanged video; process audio in bounded passes"
+      ],
+      "implementation": "Implement validated loudness measurement/limiting; verify bundled loudnorm before considering WASM. Do not call sample maximum true peak.",
+      "acceptance": "Proposed release target: integrated loudness within ±0.5 LU of selected target on non-silent fixtures, true peak below selected ceiling, unchanged video packets preserved.",
+      "sources": [
+        "auphonic",
+        "auphonic-plan",
+        "shutter",
+        "ffmpeg",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:570"
+      ],
+      "search_intent": "normalize video audio / match podcast loudness",
+      "name": "Auto Level Audio"
+    },
+    {
+      "id": "blur-video",
+      "priority": "P1",
+      "effort": "M manual / L tracking",
+      "competitors": "VEED paid export; Resolve Studio advanced tracking",
+      "current": "Single static rectangular blur region.",
+      "gap": "One fixed box cannot follow faces/plates and cannot conceal multiple moving objects.",
+      "upgrades": [
+        "Draw several blur/pixelate/opaque regions",
+        "Set start/end ranges and manual position keyframes",
+        "Optional on-device detection/tracking with review",
+        "Review exported redaction frame-by-frame at tracked boundaries"
+      ],
+      "implementation": "Ship manual keyframes first. Automatic tracking needs local model licensing, drift handling, occlusion checks and explicit review UI.",
+      "acceptance": "Regions cover designated test objects through every reviewed frame; opaque masks offered for sensitive text; tracker failure is surfaced.",
+      "sources": [
+        "blur",
+        "veed-plan",
+        "resolve-plan"
+      ],
+      "evidence": [
+        "src/engine/pro-tools.ts:179",
+        "src/engine/types.ts:249"
+      ],
+      "search_intent": "blur face or license plate in video",
+      "name": "Blur Part of Video"
+    },
+    {
+      "id": "extract-audio",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "FreeConvert paid; CloudConvert paid; Shutter Encoder free",
+      "current": "Original/copy, MP3 128/192/320, WAV, FLAC and optional range.",
+      "gap": "More useful controls include track selection, metadata, sample rate and channel handling.",
+      "upgrades": [
+        "Choose among source audio tracks/languages",
+        "Sample rate, mono/stereo/downmix and output bit depth",
+        "Trim with waveform and fade options",
+        "Batch extract with meaningful filenames and tags"
+      ],
+      "implementation": "Remux original compatible audio; encode only when required. Show codec/container truthfully and disclose lossy source provenance.",
+      "acceptance": "Copy path preserves compressed audio packets; sample rate/channels match selection; upconverting to FLAC is not described as restoring lost quality.",
+      "sources": [
+        "freeconvert-plan",
+        "cloudconvert-plan",
+        "shutter"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:869",
+        "src/engine/types.ts:157"
+      ],
+      "search_intent": "extract audio from video without quality loss",
+      "name": "Extract Audio"
+    },
+    {
+      "id": "volume-boost",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "VEED paid export; Auphonic paid",
+      "current": "Up to 400% gain and soft clipping.",
+      "gap": "Soft saturation is not transparent limiting; audio-only change should preserve video.",
+      "upgrades": [
+        "Waveform plus clipping/peak indicators",
+        "Gain in percent and dB with level-matched preview",
+        "Optional limiter with headroom control",
+        "Stream-copy video and select audio track"
+      ],
+      "implementation": "Reuse bounded audio processing and unchanged video mux path; bypass DSP when gain is unity and limiter inactive.",
+      "acceptance": "100% bypass does not alter samples before required encoding; louder fixtures do not exceed ceiling; video packet payloads unchanged.",
+      "sources": [
+        "volume",
+        "veed-plan",
+        "auphonic",
+        "auphonic-plan"
+      ],
+      "evidence": [
+        "src/engine/extra-tools.ts:139"
+      ],
+      "search_intent": "increase video volume without distortion",
+      "name": "Volume Booster"
+    },
+    {
+      "id": "mute",
+      "priority": "P1",
+      "effort": "S",
+      "competitors": "Clideo Pro; VEED paid export",
+      "current": "Audio discard with original video copy where compatible.",
+      "gap": "Needs track verification and a distinct selected-interval mute workflow.",
+      "upgrades": [
+        "Verify no audio tracks remain in fully muted output",
+        "Choose retained tracks for multi-track sources",
+        "Mute selected intervals with smooth boundaries",
+        "Batch mute plus optional metadata cleanup"
+      ],
+      "implementation": "Whole-track removal is remux; interval muting is audio DSP with video copy. Make the two modes explicit.",
+      "acceptance": "Full mute output has zero audio streams; selected mute retains other intervals; video payload is preserved where compatible.",
+      "sources": [
+        "mute",
+        "clideo-plan",
+        "veed-plan"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:970",
+        "src/engine/types.ts:164"
+      ],
+      "search_intent": "remove audio from video instantly",
+      "name": "Mute Video"
+    },
+    {
+      "id": "replace-audio",
+      "priority": "P0",
+      "effort": "M",
+      "competitors": "Clideo Pro; Kapwing Pro",
+      "current": "Music input and volume; current loop fills source duration.",
+      "gap": "keepOriginalAudio exists in options but is not used by the implementation; video is re-encoded for soundtrack replacement.",
+      "upgrades": [
+        "Implement original/music mixing with independent faders",
+        "Music trim, offset, loop/trim/silence options",
+        "Fade/crossfade and optional speech ducking",
+        "Copy video and report source/output track changes"
+      ],
+      "implementation": "Mix on shared timebase with bounded buffers; remove tanh from transparent unity path; cap peak with an optional limiter.",
+      "acceptance": "Keep-original toggle measurably retains source speech; 0% music is possible; exact duration and sync; unchanged video copied.",
+      "sources": [
+        "music",
+        "clideo-plan",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/extra-tools.ts:662",
+        "src/engine/types.ts:243"
+      ],
+      "search_intent": "add background music to video keep original audio",
+      "name": "Add / Replace Music"
+    },
+    {
+      "id": "extract-frames",
+      "priority": "P2",
+      "effort": "S",
+      "competitors": "VEED tool catalog; Ezgif free; MediaInfo for inspection",
+      "current": "Single full-resolution PNG/JPEG/WebP; 4/8/12/20 frame bursts ZIP.",
+      "gap": "Bursts need frame-accurate selection, flexible intervals and better review. VEED video-to-photo page reads like GIF conversion, so still-image parity was not established there.",
+      "upgrades": [
+        "Frame stepping and exact source timecodes",
+        "Every N seconds/frames or all frames with estimated size",
+        "Contact sheet plus timestamped filenames",
+        "JPEG/WebP quality and explicit HDR still handling"
+      ],
+      "implementation": "Decode selected frames once, stream images and manifest; do not assert broad VEED still export features from ambiguous marketing.",
+      "acceptance": "Selected known frame matches exported still; dimensions correct; filenames/order match timestamps and no duplicate burst entries.",
+      "sources": [
+        "gif",
+        "mediainfo",
+        "veed-plan"
+      ],
+      "evidence": [
+        "src/engine/extra-tools.ts:57"
+      ],
+      "search_intent": "extract frames from video / video contact sheet",
+      "name": "Frame Grabber"
+    },
+    {
+      "id": "gif",
+      "priority": "P0",
+      "effort": "M",
+      "competitors": "Clideo Pro; Kapwing Pro; Ezgif free specialist",
+      "current": "GIF89a quantization, dithering, size/FPS, loop toggle.",
+      "gap": "GIF options type mentions WebP but implementation always writes GIF; clips silently capped to 15s; fixed centisecond rounding distorts some FPS timing.",
+      "upgrades": [
+        "Expose duration limit or use bounded encoding",
+        "Implement animated WebP or remove unimplemented format choice",
+        "Target-size optimization, palette/effort and crop controls",
+        "Distribute centisecond delays to preserve total duration"
+      ],
+      "implementation": "Inspect actual UI availability before assuming WebP is advertised. Add streaming/worker encoding and compare against Ezgif including its local batch mode.",
+      "acceptance": "File magic/MIME/extensions match requested format; 24/30fps GIF total delay tracks selection; selected range is not silently shortened.",
+      "sources": [
+        "gif",
+        "clideo-plan",
+        "kapwing-plan"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:1050",
+        "src/engine/types.ts:173"
+      ],
+      "search_intent": "video to GIF under 5 MB / no watermark",
+      "name": "Video to GIF"
+    },
+    {
+      "id": "strip-metadata",
+      "priority": "P0",
+      "effort": "L",
+      "competitors": "CloudConvert conversion workflow paid; MediaInfo/Shutter Encoder free inspection",
+      "current": "Container tag clearing plus optional byte scan.",
+      "gap": "Success note says zero sensitive tags before verification; scanner searches text/head/tail and verification excludes timestamps. This is not a complete forensic guarantee.",
+      "upgrades": [
+        "Show detected fields and supported container coverage",
+        "Parse metadata structures instead of raw string-only scanning",
+        "Re-probe output and report checked/remaining/unknown fields",
+        "Save redacted audit report without claiming anonymity"
+      ],
+      "implementation": "Use container-aware allowlist/remux and independent validation fixtures. No verified dedicated paid metadata-removal comparator found in this pass; CloudConvert is adjacent, not asserted equivalent.",
+      "acceptance": "Seed GPS/device/time fields in MP4/MOV/MKV; removal verified independently; unknown structures stay marked unverified; do not report zero when checks were skipped.",
+      "sources": [
+        "mediainfo",
+        "shutter",
+        "cloudconvert-plan"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:1395",
+        "src/engine/metadata.ts:74"
+      ],
+      "search_intent": "remove GPS metadata from video",
+      "name": "Strip Metadata"
+    },
+    {
+      "id": "video-inspector",
+      "priority": "P1",
+      "effort": "M",
+      "competitors": "MediaInfo free; Shutter Encoder free; paid conversion preflight workflows",
+      "current": "Codec/FPS/HDR/bitrate and copyable spec sheet.",
+      "gap": "Limited detailed track/container inspection and no source/output comparison. A dedicated paid inspector advantage is not established.",
+      "upgrades": [
+        "Per-track bit depth/profile/chroma/language and timestamps",
+        "VFR/CFR diagnosis and HDR metadata with confidence",
+        "JSON/CSV/text export plus side-by-side comparison",
+        "Actionable compatibility explanations linking to tools"
+      ],
+      "implementation": "Extend probe schema with nullable fields and provenance; MediaInfo WASM is an optional lazy-load spike after size/license review.",
+      "acceptance": "Reports match independent MediaInfo/ffprobe on fixture corpus; unknown values never fabricated; rational FPS retained.",
+      "sources": [
+        "mediainfo",
+        "shutter",
+        "cloudconvert-plan"
+      ],
+      "evidence": [
+        "src/engine/processor.ts:122",
+        "src/studio/ToolInspector.tsx:1250"
+      ],
+      "search_intent": "video codec checker / mediainfo online",
+      "name": "Spec Inspector"
+    },
+    {
+      "id": "batch",
+      "priority": "P1",
+      "effort": "L",
+      "competitors": "FreeConvert paid; CloudConvert paid; Shutter Encoder and Ezgif free",
+      "current": "25-item queue, five operations, ZIP export and device profiling.",
+      "gap": "Count cap is arbitrary; several tools execute on main thread and cancelAll only terminates worker-dispatched jobs.",
+      "upgrades": [
+        "Cooperative cancellation across every engine path",
+        "Reusable multi-step recipes with one final encode",
+        "Per-item retry, error details and output naming",
+        "Resource-based queue admission, folder output where supported, ZIP fallback"
+      ],
+      "implementation": "Introduce shared AbortSignal job context, operation planner and byte/memory budget. Never promise background processing survives browser suspension.",
+      "acceptance": "Cancel releases resources and yields no stale results; one failed item does not discard others; queue state is explicit; 25+ files accepted only within safe budget.",
+      "sources": [
+        "freeconvert-plan",
+        "cloudconvert-plan",
+        "shutter",
+        "gif"
+      ],
+      "evidence": [
+        "src/studio/StudioApp.tsx:87",
+        "src/engine/worker-client.ts:314",
+        "src/store/studioStore.ts:73"
+      ],
+      "search_intent": "batch video converter / bulk compress videos",
+      "name": "Batch Queue"
+    }
+  ],
+  "launch_order": [
+    {
+      "stage": "0 — Trust and correctness",
+      "scope": "Fix silent reverse/GIF/split truncation; real CFR timestamps; unused keepOriginalAudio; metadata verification wording; honest HDR/normalization labels.",
+      "exit": "Dedicated media fixtures prove duration, coverage, track counts and exported spec claims. No unsupported feature advertised."
+    },
+    {
+      "stage": "1 — Shared engine advantage",
+      "scope": "Operation planner for copy vs encode; unchanged-track copy; rational timestamps; cooperative cancellation; resource admission; one preview/export definition.",
+      "exit": "Packet preservation, sync, cancel cleanup and memory tests pass across supported browsers."
+    },
+    {
+      "stage": "2 — First acquisition tools",
+      "scope": "Compressor, converter, trim, crop/reframe, GIF, audio extractor, mute and batch.",
+      "exit": "Complete the P1 parity workflow, publish comparison fixtures and useful intent pages. Prioritization is a hypothesis, not measured keyword demand."
+    },
+    {
+      "stage": "3 — Pro creative depth",
+      "scope": "Local logo/brand kit; multiple keyed masks; LUTs; mixing/ducking; contact sheets; reusable recipes.",
+      "exit": "Preview/export fidelity and browser performance meet explicit gates."
+    },
+    {
+      "stage": "4 — Advanced local processing",
+      "scope": "Validated HDR mapping, LUFS/true-peak processing, local tracking; later interpolation/stabilization.",
+      "exit": "Reference-quality comparisons and device limits documented; no universal speed promise."
+    }
+  ],
+  "benchmark_protocol": [
+    "Use identical owned/licensed fixtures, settings, output resolution/codec and byte budgets; export from paid competitors only when access is available. Public pages alone cannot prove output parity.",
+    "Corpus: 10s/60s/10min at 720p/1080p/4K; motion, screen text, gradients, portrait/landscape, VFR, fractional FPS, rotation, silent and multiple audio tracks, HLG/PQ, and seeded metadata. Include 20+ split parts and long reverse cases.",
+    "Test Chrome/Edge, Safari and Firefox against their actual capabilities; include a midrange Android and iPhone. Unsupported codecs get a clear fallback or refusal.",
+    "Measure file-open-to-ready, cold/warm engine start, export-only time, time-to-download, output bytes, p50/p95 across repeat runs, peak memory and cancellation cleanup. Record browser/device/build and network.",
+    "Compare local total time against competitor upload+queue+processing+download as well as processing separately. Publish upload-speed assumption; large unsupported local encodes may be slower.",
+    "Validate decoded duration, frame counts, rational timestamps and sync using independent ffprobe; check copied packet hashes, audio loudness/true peak and output metadata. VMAF/SSIM are optional offline checks, not current product claims.",
+    "Release target proposal: no unexplained truncation, no false successful export, deterministic output geometry, responsive cancellation, and zero media upload requests. Derive speed thresholds after baseline runs, rather than inventing wins."
+  ],
+  "free_and_fast_architecture": [
+    "Browser compute removes per-export server processing costs but consumes user CPU/GPU/battery/storage. Codec availability and memory remain real limits. Free does not mean unlimited capacity.",
+    "Use stream copy for edits that do not change compressed media; copy unchanged video for audio edits and unchanged audio for visual edits. Encode only tracks that need changes.",
+    "Compose compatible transformations into one decode/encode pass. Keep quick settings simple, put precise controls in Advanced, and carry the source and edit recipe between tools.",
+    "Lazy-load self-hosted engines/models; use bounded queues and disk-backed temporary storage where supported; handle quota exhaustion and private-browsing fallback.",
+    "Current GpuFramePipeline uses a 2D canvas; WebGPU/WebGL acceleration is not established by the class name or comments. Profile before claiming GPU shader performance.",
+    "Local detection/transcription/interpolation requires model/license/download/performance evaluation. Cloud collaboration, licensed stock libraries and unlimited generative APIs do not become cost-free through static hosting.",
+    "No forced login, service watermark, artificial export credits or paid quality tier in the proposed offering. Use device-based preflight instead of silently lowering resolution/duration."
+  ],
+  "growth": [
+    "High-traffic benchmarks: Semrush estimates October 2026 visits at 51.03M FreeConvert, 17.06M Clideo, 12.68M VEED. These are modeled whole-domain visits, not unique users, paid users, tool-level traffic or keyword volumes.",
+    "Use intent-specific pages backed by actual capability: target-size compression, lossless MOV→MP4, exact trim, background music while retaining speech, status splitting, metadata checks. Audit the existing SEO page set before adding more.",
+    "Each page should contain a working preset, a real example, supported/unsupported formats, limits, useful instructions and honest output comparisons. Avoid dozens of near-identical pages.",
+    "Conversion funnel: landing → file opened → settings ready → export started → successful download → second task. Evaluate aggregate opt-in events without filenames/media/content; preserve privacy requirements.",
+    "Validate acquisition priority with current keyword volume/difficulty and own Search Console data when available. No paid keyword dataset or site analytics was connected in this research.",
+    "Browser privacy is useful but competitors such as Ezgif now also offer local batch conversion. Differentiation must include stronger workflow, correctness, output controls and measured end-to-end speed."
+  ],
+  "open_questions": [
+    "Exact current VEED, Clideo, CloudConvert and Auphonic checkout prices require further verification; do not publish invented numbers.",
+    "Paid-account export benchmarks, real mobile memory traces and production keyword demand remain unmeasured.",
+    "FreeConvert traffic includes many non-video categories; none of the domain estimates establishes traffic to a specific competitor feature.",
+    "Dedicated paid metadata stripping/inspection competitors were not established; compare against strong free specialists instead of manufacturing a paywall."
+  ],
+  "effort_legend": {
+    "S": "Small: localized options/UI/logic using an established engine path.",
+    "M": "Medium: shared-path work plus media correctness fixtures.",
+    "L": "Large: architecture, high-bit-depth/DSP/model work or cross-browser validation. No calendar estimates are implied."
+  }
+}

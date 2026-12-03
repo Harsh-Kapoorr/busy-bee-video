@@ -1,0 +1,13 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+const root = join(process.cwd(), 'dist');
+const names = (await readdir(join(root, '_astro'))).filter(name => /\.(?:js|css|woff2?)$/.test(name)).sort();
+const assets = names.map(name => `/busybee-video/_astro/${name}`);
+const digest = createHash('sha256');
+for (const name of names) digest.update(await readFile(join(root, '_astro', name)));
+const version = digest.digest('hex').slice(0, 16);
+await writeFile(join(root, 'offline-assets.json'), JSON.stringify({ version, assets }));
+const worker = await readFile(join(process.cwd(), 'public/sw.js'), 'utf8');
+await writeFile(join(root, 'sw.js'), worker.replace('__BUILD_VERSION__', version));
+console.log(`Offline cache manifest: ${assets.length} local assets, build ${version}`);

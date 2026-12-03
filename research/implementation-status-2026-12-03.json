@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-03",
+  "scope": "Implemented Busy Bee utility upgrade; local validation completed before Git push. Deployment is handled by the repository CI workflow.",
+  "checks": {
+    "typecheck": "passed, 0 errors",
+    "lint": "passed, 0 errors; 29 existing any-type warnings remain",
+    "unit": "34 passed across 6 files",
+    "chromium_e2e": "67 passed: all 30 registered tools plus output fidelity, speed/audio, rotation, privacy, offline, memory, cancellation and responsive checks",
+    "build": "passed; 72 static pages",
+    "asset_verification": "passed, 0 errors",
+    "diff_whitespace": "passed",
+    "visual_review": "Desktop and mobile screenshots inspected; loaded mobile studio had 0 horizontal overflow and no page errors.",
+    "cloudflare_staging": "passed; verified assets mounted at /busybee-video/"
+  },
+  "changes": [
+    {
+      "tool": "compress",
+      "name": "Compress Video",
+      "implemented": "Explicit MB/MiB ceilings, actual-file verification, bounded corrective retries and useful failure details."
+    },
+    {
+      "tool": "convert",
+      "name": "Convert Format",
+      "implemented": "Shared conversion rejects unexpected dropped audio/video tracks; actual stream-copy paths drive preservation badges."
+    },
+    {
+      "tool": "iphone-fix",
+      "name": "iPhone HDR Fixer",
+      "implemented": "Removed simulated HDR contrast adjustment and unsupported tone-mapping claims; browser-managed conversion is labeled honestly."
+    },
+    {
+      "tool": "trim",
+      "name": "Trim & Cut",
+      "implemented": "Frame-accurate middle removal, explicit fast-cut expansion, empty-range rejection and actual output duration reporting."
+    },
+    {
+      "tool": "resize-crop",
+      "name": "Crop & Reframe",
+      "implemented": "Custom free output dimensions and reusable local settings."
+    },
+    {
+      "tool": "rotate-speed",
+      "name": "Rotate & Speed",
+      "implemented": "Exact integer FPS probing fixed; common timeline controls and local-job cancellation."
+    },
+    {
+      "tool": "merge",
+      "name": "Merge Clips",
+      "implemented": "Conservative compatible-stream concat with normalization fallback, match-first-clip controls and per-frame cancellation checks."
+    },
+    {
+      "tool": "loop-video",
+      "name": "Loop Video",
+      "implemented": "Uses lossless concat when source timing/configuration is compatible; avoids re-encoding in that path."
+    },
+    {
+      "tool": "reverse-video",
+      "name": "Reverse & Boomerang",
+      "implemented": "Full clip duration with bounded bitmap windows and complete forward/reverse audio timeline for boomerang."
+    },
+    {
+      "tool": "watermark",
+      "name": "Watermark & Handle",
+      "implemented": "Image-logo import, sizing, opacity/placement, saved settings and shared preview/export renderer."
+    },
+    {
+      "tool": "color-filter",
+      "name": "Color Grade & Filters",
+      "implemented": "Shared preview/export filter math and automatic copying of compatible unchanged audio."
+    },
+    {
+      "tool": "fade-video",
+      "name": "Fade In & Out",
+      "implemented": "Shared conversion path with copied unchanged tracks and an actual visual fade preview."
+    },
+    {
+      "tool": "split-video",
+      "name": "Split into Parts",
+      "implemented": "Custom duration, precision modes, full tail coverage and ZIP boundary manifest; removed hidden 20-part cap."
+    },
+    {
+      "tool": "timelapse",
+      "name": "Video to Timelapse",
+      "implemented": "Removed hidden frame-count/duration cutoff and resolution reduction; deterministic output clock."
+    },
+    {
+      "tool": "letterbox",
+      "name": "Cinematic Bars",
+      "implemented": "One geometry calculation shared by preview/export instead of hardcoded preview percentages."
+    },
+    {
+      "tool": "vignette",
+      "name": "Cinema Vignette",
+      "implemented": "Shared preview/export mask geometry and saved settings."
+    },
+    {
+      "tool": "frame-video",
+      "name": "Borders & Frame",
+      "implemented": "Shared rounded-border renderer; contains the image instead of stretching it inside padding."
+    },
+    {
+      "tool": "change-fps",
+      "name": "Change Frame Rate",
+      "implemented": "Real timestamp/cadence conversion, fractional NTSC selections and truthful duplication/drop labeling."
+    },
+    {
+      "tool": "image-to-video",
+      "name": "Photo + Audio to MP4",
+      "implemented": "Removed silent 180-second audio/video duration mismatch; full selected/audio duration clock."
+    },
+    {
+      "tool": "normalize-audio",
+      "name": "Auto Level Audio",
+      "implemented": "Two bounded decoding passes, truthful sample-peak reporting, no retained full decoded track and compatible video copy."
+    },
+    {
+      "tool": "blur-video",
+      "name": "Blur Part of Video",
+      "implemented": "Up to 12 independently timed blur/pixelation/opaque regions, manual movement keyframes and shared visual preview/export."
+    },
+    {
+      "tool": "extract-audio",
+      "name": "Extract Audio",
+      "implemented": "Track selection, sample-rate/channel controls and honest PCM/FLAC provenance labels."
+    },
+    {
+      "tool": "volume-boost",
+      "name": "Volume Booster",
+      "implemented": "Block processing with unchanged compatible video copied; transparent low-level samples and soft knee overload protection."
+    },
+    {
+      "tool": "mute",
+      "name": "Mute Video",
+      "implemented": "Actual packet-copy preservation reporting and the shared timeline/preset/continued-editing workflow."
+    },
+    {
+      "tool": "replace-audio",
+      "name": "Add / Replace Music",
+      "implemented": "Original/music mixing, separate faders, zero music gain, start offset, loop-once choice, fades and compatible video copy."
+    },
+    {
+      "tool": "extract-frames",
+      "name": "Frame Grabber",
+      "implemented": "Timestamped contact sheet PNG, frame ZIP and existing full-resolution still formats."
+    },
+    {
+      "tool": "gif",
+      "name": "Video to GIF",
+      "implemented": "Cumulative delay rounding, explicit memory preflight, real animated WebP, play-once semantics and worker quantization."
+    },
+    {
+      "tool": "strip-metadata",
+      "name": "Strip Metadata",
+      "implemented": "Checks GPS/device/date categories and distinguishes checked/skipped states; no unsupported forensic-clean guarantee."
+    },
+    {
+      "tool": "video-inspector",
+      "name": "Spec Inspector",
+      "implemented": "JSON spec export, per-track details, codec string and sampled frame cadence; unknown color data stays unknown."
+    },
+    {
+      "tool": "batch",
+      "name": "Batch Queue",
+      "implemented": "Saved batch settings, cancellation stops the queue, and oversized file selections are rejected explicitly instead of silently dropping files."
+    }
+  ],
+  "common_workflow": [
+    "Local saved settings without retaining videos/logos/audio files in presets.",
+    "Frame stepping and playback controls across individual tools.",
+    "Open an exported video in another tool without uploading.",
+    "Build-versioned offline asset manifest caches the core module graph; legacy FFmpeg remains lazy."
+  ],
+  "known_limits": [
+    "Direct paid-competitor speed/quality benchmarks have not been performed; no universal superiority claim is established.",
+    "Reference HDR mapping, Dolby Vision mastering, LUFS/true-peak processing, automatic object tracking, optical-flow interpolation and LUT import are not implemented by this upgrade.",
+    "Brand presets retain settings; selected logo files must be attached again.",
+    "Lossless concat is deliberately conservative: codec configuration, dimensions, cadence and track timing must match; other inputs use normalization.",
+    "Browser/device codec support, memory, storage and battery remain physical limits. GIF memory requirements are checked rather than silently reducing duration.",
+    "Primary-track edits disclose their scope for multi-audio input. Metadata checks do not cover every proprietary structure.",
+    "Validation was performed in installed Chrome; responsive viewports do not substitute for physical iPhone/Android or Safari/Firefox codec testing."
+  ],
+  "artifacts": {
+    "desktop_preview": "busybee-upgraded-desktop.png",
+    "mobile_preview": "busybee-upgraded-mobile.png",
+    "baseline_research": "competitor-research-2026-12-03.html"
+  }
+}
