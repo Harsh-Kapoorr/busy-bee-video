@@ -1,12 +1,15 @@
 import { test, expect } from '@playwright/test';
 const BASE = '/busybee-video';
-test('expensive regex patterns time out without freezing the tool and recover on edit', async ({ page }) => {
+test('unresponsive regex workers time out without freezing the tool and recover on edit', async ({ page }) => {
   await page.goto(`${BASE}/dev/regex-tester/`);
   const tool = page.getByTestId('suite-tool-regex-tester');
   await expect(tool.getByText('2 match(es) found')).toBeVisible();
+  // Safari can optimize catastrophic expressions; force a stalled worker to test the watchdog deterministically.
+  await page.route('**/regexWorker*.js', route => route.fulfill({contentType:'text/javascript', body:'self.onmessage = () => { for (;;) {} };'}));
   await tool.locator('textarea').fill('a'.repeat(80) + '!');
   await tool.getByPlaceholder('RegEx pattern').fill('(a+)+$');
   await expect(tool.getByRole('alert')).toContainText('took too long');
+  await page.unroute('**/regexWorker*.js');
   await tool.getByPlaceholder('RegEx pattern').fill('a+');
   await expect(tool.getByText('1 match(es) found')).toBeVisible();
 });

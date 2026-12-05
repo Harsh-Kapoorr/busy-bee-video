@@ -63,6 +63,7 @@ test('a downloaded result can be downloaded again and a new task clears the old 
 test('an oversized batch is rejected before parsing and a sample still works',async({page})=>{
   await page.goto(`${BASE}/image/convert-image/`);
   const tool=page.getByTestId('suite-tool-convert-image');
+  await expect(tool.locator('input[type=file]')).toBeEnabled();
   await tool.locator('input[type=file]').setInputFiles(Array.from({length:51},(_,i)=>({name:`sample-${i}.png`,mimeType:'image/png',buffer:Buffer.from('not an image')})));
   await expect(page.getByRole('alert')).toContainText('up to 50 files');
   await page.getByRole('button',{name:'Try a sample',exact:true}).click();
