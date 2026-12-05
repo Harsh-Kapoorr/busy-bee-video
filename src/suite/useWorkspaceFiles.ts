@@ -160,5 +160,5 @@ export function useWorkspaceFiles(root: RefObject<HTMLDivElement | null>) {
       setError(e instanceof Error ? e.message : "Could not load the sample.");
     }
   }
-  return { message, error, setError, canSample, sample };
+  return { message, error, setError, canSample, sample, clearMessages:()=>{setError('');setMessage('');} };
 }

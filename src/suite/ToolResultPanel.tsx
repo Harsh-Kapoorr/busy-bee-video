@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { getAllUnifiedTools } from '@/data/industry-pillars';
-import { RESULT_EVENT, type ToolResult } from './workspaceEvents';
+import { RESULT_EVENT, INPUT_CHANGED_EVENT, type ToolResult } from './workspaceEvents';
 import { downloadBlob, formatBytes, getBasePath } from './suiteUtils';
 import { getFileActions } from './DropAnythingRouter';
 import { navigateWithFile } from './fileHandoff';
 export function ToolResultPanel({ toolId, onReset }: {toolId:string;onReset:()=>void}) {
   const [result,setResult]=useState<ToolResult|null>(null);
   const [preview,setPreview]=useState(''); const [message,setMessage]=useState('');
-  useEffect(()=>{ const update=(event:Event)=>{setResult((event as CustomEvent<ToolResult>).detail);setMessage('');};window.addEventListener(RESULT_EVENT,update);return()=>window.removeEventListener(RESULT_EVENT,update); },[]);
+  useEffect(()=>{ const update=(event:Event)=>{setResult((event as CustomEvent<ToolResult>).detail);setMessage('');};const clear=()=>setResult(null);window.addEventListener(RESULT_EVENT,update);window.addEventListener(INPUT_CHANGED_EVENT,clear);return()=>{window.removeEventListener(RESULT_EVENT,update);window.removeEventListener(INPUT_CHANGED_EVENT,clear);}; },[]);
   useEffect(()=>{ if(result?.kind!=='download') {setPreview('');return;}
     const url=URL.createObjectURL(result.blob);setPreview(url);return()=>URL.revokeObjectURL(url);
   },[result]);

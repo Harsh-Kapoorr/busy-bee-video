@@ -73,3 +73,15 @@ test('HTML and security policy contain no analytics or remote executable script 
   const policy=response.headers()['content-security-policy'];
   expect(policy).toMatch(/connect-src 'self';/);expect(policy).not.toMatch(/https:\/\//);
 });
+test('image compression verifies the downloaded byte ceiling and reports resized dimensions',async({page})=>{
+  await page.goto(`${BASE}/image/compress-image/`,{waitUntil:'networkidle'});
+  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=640;const ctx=c.getContext('2d')!;const image=ctx.createImageData(640,640);let seed=12345;for(let i=0;i<image.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)|0;image.data[i]=seed&255;image.data[i+1]=(seed>>>8)&255;image.data[i+2]=(seed>>>16)&255;image.data[i+3]=255;}ctx.putImageData(image,0,0);return c.toDataURL('image/png').split(',')[1]!;});
+  const tool=page.getByTestId('suite-tool-compress-image');
+  await tool.locator('input[type=file]').setInputFiles({name:'noise.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await tool.getByLabel('Mode',{exact:true}).selectOption('target-kb');
+  await tool.getByLabel('Max Size (KB)').fill('15');
+  await tool.getByRole('button',{name:/^Compress .*Image/}).click();
+  const pending=page.waitForEvent('download');await tool.getByRole('button',{name:'Save',exact:true}).click();
+  const bytes=await readFile((await (await pending).path())!);expect(bytes.length).toBeLessThanOrEqual(15*1024);
+  await expect(tool.getByText(/noise-compressed.*\d+×\d+/)).toBeVisible();
+});

@@ -82,7 +82,8 @@ export function canvasToBlob(
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
-        if (blob) resolve(blob);
+        if (blob && blob.type === mimeType) resolve(blob);
+        else if (blob) reject(new Error(`This browser cannot export ${mimeType}. Choose PNG or JPEG instead; your input is unchanged.`));
         else reject(new Error(`Failed to encode ${mimeType}`));
       },
       mimeType,

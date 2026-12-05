@@ -15,17 +15,18 @@ import {
 const CompressImageTool: React.FC = () => {
   const [files, setFiles] = useState<File[]>([]);
   const [format, setFormat] = useState<'image/webp' | 'image/jpeg'>('image/webp');
+  useEffect(()=>{const canvas=document.createElement('canvas');if(!canvas.toDataURL('image/webp').startsWith('data:image/webp'))setFormat('image/jpeg');},[]);
   const [mode, setMode] = useState<'quality' | 'target-kb'>('quality');
   const [quality, setQuality] = useState(0.8);
   const [targetKb, setTargetKb] = useState(200);
   const [maxWidth, setMaxWidth] = useState(0);
-  const [results, setResults] = useState<Array<{ name: string; origSize: number; blob: Blob }>>([]);
+  const [results, setResults] = useState<Array<{ name: string; origSize: number; blob: Blob; width:number; height:number }>>([]);
   const [busy, setBusy] = useState(false);
 
   const runCompress = async () => {
     if (!files.length) return;
     setBusy(true);
-    const out: Array<{ name: string; origSize: number; blob: Blob }> = [];
+    const out: Array<{ name: string; origSize: number; blob: Blob; width:number; height:number }> = [];
     const ext = format === 'image/webp' ? 'webp' : 'jpg';
     try {
       for (const f of files) {
@@ -45,6 +46,7 @@ const CompressImageTool: React.FC = () => {
         if (mode === 'quality') {
           blob = await canvasToBlob(c, format, quality);
         } else {
+          if (!Number.isFinite(targetKb) || targetKb<15 || targetKb>5000) throw new Error('Choose a target between 15 and 5,000 KB. Your images have not been changed.');
           const targetBytes = targetKb * 1024;
           let lo = 0.08;
           let hi = 0.96;
@@ -63,9 +65,17 @@ const CompressImageTool: React.FC = () => {
             }
             blob = best;
           }
+          for(let attempt=0;blob.size>targetBytes && attempt<8;attempt++) {
+            const factor=Math.min(0.85,Math.sqrt(targetBytes/blob.size)*0.9);
+            c.width=Math.max(1,Math.floor(c.width*factor));c.height=Math.max(1,Math.floor(c.height*factor));
+            if(format==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);}
+            ctx.drawImage(img,0,0,c.width,c.height);
+            blob=await canvasToBlob(c,format,0.8);
+          }
+          if(blob.size>targetBytes)throw new Error('Could not reach this size limit. Try a larger target or resize the image first.');
         }
         const base = sanitizeFilename(f.name.replace(/\.[^.]+$/, ''));
-        out.push({ name: `${base}-compressed.${ext}`, origSize: f.size, blob });
+        out.push({ name: `${base}-compressed.${ext}`, origSize: f.size, blob, width:c.width, height:c.height });
       }
       setResults(out);
     } finally {
@@ -130,7 +140,7 @@ const CompressImageTool: React.FC = () => {
             const pct = Math.round((1 - r.blob.size / Math.max(1, r.origSize)) * 100);
             return (
               <div key={r.name} className="flex items-center justify-between gap-2 p-2.5 rounded-xl studio-control text-xs">
-                <span className="truncate font-medium">{r.name}</span>
+                <span className="truncate font-medium">{r.name} · {r.width}×{r.height}</span>
                 <div className="flex items-center gap-3 shrink-0 font-mono-tabular">
                   <span>{formatBytes(r.origSize)} → <b>{formatBytes(r.blob.size)}</b> ({pct >= 0 ? `-${pct}%` : `+${Math.abs(pct)}%`})</span>
                   <button type="button" onClick={() => downloadBlob(r.blob, r.name)} className="underline font-semibold cursor-pointer">Save</button>
@@ -446,6 +456,7 @@ const ScreenshotStudioTool: React.FC = () => {
 const GridSlicerTool: React.FC = () => {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  useEffect(()=>()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);},[previewUrl]);
   const [cols, setCols] = useState(4);
   const [rows, setRows] = useState(1);
 

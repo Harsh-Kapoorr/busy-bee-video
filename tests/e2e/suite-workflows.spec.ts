@@ -36,6 +36,7 @@ for (const entry of SUITE_TOOLS) {
       const filename = file.suggestedFilename();
       if (/\.pdf$/.test(filename)) expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
       if (/\.png$/.test(filename)) expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+      if (/\.webp$/.test(filename)) expect(bytes.subarray(8,12).toString()).toBe('WEBP');
       if (/\.zip$/.test(filename)) expect(bytes.subarray(0, 2).toString()).toBe('PK');
       if (/\.wav$/.test(filename)) expect(bytes.subarray(0, 4).toString()).toBe('RIFF');
       if (/\.webm$/.test(filename)) expect(bytes.subarray(0, 4).toString('hex')).toBe('1a45dfa3');

@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { INPUT_CHANGED_EVENT } from './workspaceEvents';
 import { ToolResultPanel } from './ToolResultPanel';
 import { LocalFormSettings } from './LocalFormSettings';
 import { ToolErrorBoundary } from './ToolErrorBoundary';
@@ -69,7 +70,7 @@ export const SuiteToolShell: React.FC<SuiteToolShellProps> = ({
     (p) => p.id === allTools.find((t) => t.id === toolId)?.pillar,
   )!;
   const [session,setSession] = useState(0);
-  const reset = () => { setSession(s=>s+1); files.setError(''); };
+  const reset = () => { setSession(s=>s+1); files.clearMessages(); };
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const renderTool = () => {
@@ -263,13 +264,15 @@ export const SuiteToolShell: React.FC<SuiteToolShellProps> = ({
             ref={workspace}
             data-testid={`suite-tool-${toolId}`}
             className="apple-card rounded-3xl p-4 sm:p-6"
+            onInputCapture={(event) => { if (!(event.target instanceof HTMLInputElement && event.target.type==='file')) window.dispatchEvent(new Event(INPUT_CHANGED_EVENT)); }}
             onChangeCapture={(event) => {
               const input = event.target;
               if (input instanceof HTMLInputElement && input.type==='file' && input.files) {
                 const selected=Array.from(input.files);
+                if (!selected.length) return;
                 if(selected.length>50 || selected.some(f=>f.size>100*1024*1024) || selected.reduce((n,f)=>n+f.size,0)>250*1024*1024) {
                   event.stopPropagation();input.value='';files.setError('Use up to 50 files, each under 100 MB and 250 MB in total. Try a smaller batch; your existing input is unchanged.');
-                } else files.setError('');
+                } else { files.setError(''); window.dispatchEvent(new Event(INPUT_CHANGED_EVENT)); }
               }
             }}
           >

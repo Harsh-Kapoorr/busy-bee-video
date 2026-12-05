@@ -45,6 +45,9 @@ const DEFAULT_TIERS: TierRow[] = [
 const TierListMakerTool: React.FC = () => {
   const [title, setTitle] = useState('2026 Creator Tools Tier List');
   const [tiers, setTiers] = useState<TierRow[]>(DEFAULT_TIERS);
+  const tierUrls=useRef(new Set<string>());
+  useEffect(()=>{const next=new Set(tiers.flatMap(t=>t.items.flatMap(i=>i.imgUrl ? [i.imgUrl] : [])));for(const url of tierUrls.current)if(!next.has(url))URL.revokeObjectURL(url);tierUrls.current=next;},[tiers]);
+  useEffect(()=>()=>{for(const url of tierUrls.current)URL.revokeObjectURL(url);},[]);
   const [newItem, setNewItem] = useState('');
   const [targetTier, setTargetTier] = useState('S');
 
@@ -479,6 +482,7 @@ const ViralPostStudioTool: React.FC = () => {
 // 24. YOUTUBE THUMBNAIL PREVIEWER
 const YoutubeThumbnailPreviewTool: React.FC = () => {
   const [thumbA, setThumbA] = useState<string | null>(null);
+  useEffect(()=>()=>{if(thumbA)URL.revokeObjectURL(thumbA);},[thumbA]);
   const [title, setTitle] = useState('I Built 78 Free Browser Tools That Run Completely Offline');
   const [channel, setChannel] = useState('DEmotion Studio');
   const [duration, setDuration] = useState('12:48');

@@ -216,7 +216,7 @@ const SEEDS: ToolSeed[] = [
     title: 'Merge PDF Files Online Free — 100% Local | Busy Bee',
     description: 'Combine multiple PDF documents into one clean file right in your browser. Drag to reorder files, see exact page counts, and export with zero uploads.',
     headline: 'Merge PDF Files Locally',
-    subheadline: 'Combine unlimited PDFs in exact order with live page counts and zero cloud uploads.',
+    subheadline: 'Combine multiple PDFs in exact order with live page counts and zero cloud uploads.',
     keywords: ['merge pdf', 'combine pdf', 'join pdf', 'pdf combiner', 'offline pdf merge'],
     uniqueIntro: 'Busy Bee Merge PDF stitches multiple PDF documents together directly inside browser memory using vector page copying, preserving sharp text, links, and original page dimensions without uploading confidential assignments, contracts, or tax forms to any server.',
     workedExample: {
@@ -594,7 +594,7 @@ const SEEDS: ToolSeed[] = [
     headline: 'Universal Image Converter',
     subheadline: 'Batch convert PNG, JPG, WebP, and SVG into crisp downloads or one ZIP archive.',
     keywords: ['convert image', 'webp to png', 'png to jpg', 'jpg to webp', 'svg to png'],
-    uniqueIntro: 'Convert WebP downloads to PNG, turn transparent PNGs into white-backed JPEGs, or rasterize SVG logos into crisp 2×/4× PNGs in batches — 100% locally with zero file limits or cloud queues.',
+    uniqueIntro: 'Convert WebP downloads to PNG, turn transparent PNGs into white-backed JPEGs, or rasterize SVG logos into crisp 2×/4× PNGs in batches — 100% locally with clear per-job limits or cloud queues.',
     workedExample: {
       scenario: 'Convert 8 WebP web assets into universal PNGs with preserved alpha transparency',
       inputLabel: '8 × .webp files',
@@ -608,7 +608,7 @@ const SEEDS: ToolSeed[] = [
       { title: 'Convert & download', detail: 'Export single files immediately or bundle all converted files in a ZIP.' },
     ],
     honestLimits: [
-      'AVIF export depends on browser encoder support (supported in modern Chrome/Edge).',
+      'PNG, JPEG and WebP export depend on your browser. Unsupported formats produce a clear error.',
       'HEIC decoding depends on OS/browser support (Safari supports HEIC natively).',
     ],
     faqs: [

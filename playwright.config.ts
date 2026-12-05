@@ -41,7 +41,16 @@ export default defineConfig({
     },
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: {
+        ...devices['Desktop Firefox'],
+        launchOptions: {
+          firefoxUserPrefs: {
+            // Exercise saved attachments instead of Firefox's optional internal image viewer.
+            'browser.download.viewableInternally.enabledTypes': '',
+            'browser.helperApps.neverAsk.saveToDisk': 'application/octet-stream,image/webp',
+          },
+        },
+      },
     },
     {
       name: 'iphone-15',
