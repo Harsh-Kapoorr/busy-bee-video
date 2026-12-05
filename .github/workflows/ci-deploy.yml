@@ -40,7 +40,7 @@ jobs:
           retention-days: 7
   cross-browser:
     # Native macOS media frameworks are required for Safari recording/export coverage.
-    runs-on: ${{ matrix.browser == 'webkit' && 'macos-14' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
