@@ -136,7 +136,7 @@ export const TopToolBar: React.FC<TopToolBarProps> = ({ onOpenCommandPalette }) 
 
           <button
             type="button"
-            onClick={() => setShowPrivacyDrawer(true)}
+            onClick={(event) => { event.currentTarget.focus(); setShowPrivacyDrawer(true); }}
             data-testid="privacy-verify-btn"
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium min-h-[44px] sm:min-h-[34px] transition cursor-pointer"
             style={{

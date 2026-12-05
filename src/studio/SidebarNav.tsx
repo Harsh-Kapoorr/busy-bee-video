@@ -251,7 +251,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ onOpenCommandPalette }) 
           <button
             type="button"
             data-testid="privacy-verify-btn"
-            onClick={() => setShowPrivacyDrawer(true)}
+            onClick={(event) => { event.currentTarget.focus(); setShowPrivacyDrawer(true); }}
             className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium studio-panel cursor-pointer transition hover:border-[var(--border-strong)]"
           >
             <span className="inline-flex items-center gap-1.5">
@@ -328,7 +328,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ onOpenCommandPalette }) 
             <button
               type="button"
               data-testid="privacy-verify-btn-mobile"
-              onClick={() => setShowPrivacyDrawer(true)}
+              onClick={(event) => { event.currentTarget.focus(); setShowPrivacyDrawer(true); }}
               className="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-lg studio-panel text-xs font-medium cursor-pointer"
               style={{ color: 'var(--accent-emerald)' }}
             >

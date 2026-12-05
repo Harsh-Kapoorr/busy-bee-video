@@ -96,7 +96,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               data-testid="privacy-verify-btn-mobile"
               aria-label="Verify local privacy"
               className="sm:hidden nav-icon text-xs"
-              onClick={() => setShowPrivacyDrawer(true)}
+              onClick={(event) => { event.currentTarget.focus(); setShowPrivacyDrawer(true); }}
             >
               Private
             </button>
@@ -105,7 +105,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               data-testid="privacy-verify-btn"
               aria-label="Verify local privacy"
               className="hidden sm:inline-flex nav-icon"
-              onClick={() => setShowPrivacyDrawer(true)}
+              onClick={(event) => { event.currentTarget.focus(); setShowPrivacyDrawer(true); }}
             >
               <ShieldCheck size={18} />
             </button>
