@@ -1,25 +1,23 @@
 import { test, expect } from '@playwright/test';
 const BASE = '/busybee-video';
 test('unresponsive regex workers time out without freezing the tool and recover on edit', async ({ page }) => {
-  // Isolate worker module URLs: WebKit may reuse a fulfilled module across test contexts.
+  // Simulate one unresponsive request without replacing/caching the worker module itself.
   await page.addInitScript(() => {
     const NativeWorker=window.Worker;
     window.Worker=class extends NativeWorker {
-      constructor(url:string|URL,options?:WorkerOptions) {
-        const isolated=new URL(String(url),location.href);isolated.searchParams.set('testRun',crypto.randomUUID());
-        super(isolated,options);
+      postMessage(message: unknown, options: Transferable[] | StructuredSerializeOptions = []) {
+        if(typeof message === 'object' && message !== null && 'pattern' in message && message.pattern === '(a+)+$') return;
+        if(Array.isArray(options)) super.postMessage(message,options);
+        else super.postMessage(message,options);
       }
     };
   });
   await page.goto(`${BASE}/dev/regex-tester/`);
   const tool = page.getByTestId('suite-tool-regex-tester');
   await expect(tool.getByText('2 match(es) found')).toBeVisible();
-  // Safari can optimize catastrophic expressions; force a stalled worker to test the watchdog deterministically.
-  await page.route('**/regexWorker*.js*', route => route.fulfill({contentType:'text/javascript', headers:{'cache-control':'no-store'}, body:'self.onmessage = () => { for (;;) {} };'}));
   await tool.locator('textarea').fill('a'.repeat(80) + '!');
   await tool.getByPlaceholder('RegEx pattern').fill('(a+)+$');
   await expect(tool.getByRole('alert')).toContainText('took too long');
-  await page.unroute('**/regexWorker*.js*');
   await tool.getByPlaceholder('RegEx pattern').fill('a+');
   await expect(tool.getByText('1 match(es) found')).toBeVisible();
 });
