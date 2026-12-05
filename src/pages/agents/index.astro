@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { SuiteNav } from '../../suite/SuiteNav';
+import { AgentPlaygroundPage } from '../../agent/AgentPlaygroundPage';
+import { canonicalUrlFor } from '../../lib/seo-schema';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'Busy Bee AI Agent & MCP Access — 100% Local Browser & Stdio Server',
+  url: canonicalUrlFor('agents'),
+  description:
+    'Connect Claude Desktop, Cursor, Windsurf, Gemini CLI, and WebMCP browser agents securely to Busy Bee tools with zero cloud uploads.',
+};
+---
+
+<BaseLayout
+  title="AI Agents & Local MCP Server — Secure Browser Access | Busy Bee"
+  description="Connect AI agents securely to Busy Bee via WebMCP, window.busyBee, /llms.txt, and our local stdio MCP server with folder sandboxing and zero uploads."
+  canonicalPath="/agents"
+  jsonLd={jsonLd}
+>
+  <SuiteNav client:load activeCategory="agents" />
+  <AgentPlaygroundPage client:load />
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,75 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+const BASE='/busybee-video';
+test('directory filters survive reload and browser Back restores the previous category',async({page})=>{
+  await page.goto(`${BASE}/tools/`);
+  const directory=page.locator('#all-tools-directory');
+  await directory.getByRole('button',{name:'Images',exact:true}).click();
+  await expect(page).toHaveURL(/category=images-design/);
+  await directory.getByRole('button',{name:'PDF & Docs',exact:true}).click();
+  await page.goBack();
+  await expect(directory.getByRole('button',{name:'Images',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(directory.locator('.tool-discovery-card')).toHaveCount(7);
+  await directory.getByRole('button',{name:'Optimize & convert',exact:true}).click();
+  await directory.getByLabel('Sort tools').selectOption('az');
+  await directory.getByRole('button',{name:'List view',exact:true}).click();
+  await page.reload();
+  await expect(directory.locator('.tool-discovery-card')).toHaveCount(2);
+  await expect(directory.locator('.directory-results-grid')).toHaveClass(/is-list/);
+  await expect(directory.getByLabel('Sort tools')).toHaveValue('az');
+});
+test('draft saving is explicit, survives reload, and can be restored and deleted',async({page})=>{
+  await page.goto(`${BASE}/dev/json-formatter/`);
+  const source=page.getByTestId('suite-tool-json-formatter').locator('textarea:not([readonly])');
+  const draft='{"private_draft":"only saved by choice"}';await source.fill(draft);
+  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('busybee-form-v1:')))).toEqual([]);
+  const settings=page.locator('.local-form-settings');await settings.locator('summary').click();
+  await settings.getByLabel('Include text fields and drafts').check();
+  await settings.getByRole('button',{name:'Save this form',exact:true}).click();
+  await page.reload();await settings.locator('summary').click();
+  await expect(source).not.toHaveValue(draft);
+  await settings.getByRole('button',{name:'Restore saved form',exact:true}).click();
+  await expect(source).toHaveValue(draft);
+  await settings.getByRole('button',{name:'Delete saved form',exact:true}).click();
+  expect(await page.evaluate(()=>localStorage.getItem('busybee-form-v1:json-formatter'))).toBeNull();
+});
+test('saved tools export contains IDs only and can be imported without overwriting history',async({page})=>{
+  await page.goto(`${BASE}/privacy/`);
+  await page.evaluate(()=>localStorage.setItem('busybee-tool-library',JSON.stringify({favorites:['compress'],recent:['trim']})));
+  await page.reload();
+  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export saved tools',exact:true}).click();
+  const bytes=await readFile((await (await pending).path())!);
+  expect(JSON.parse(bytes.toString())).toEqual({format:'busybee-saved-tools',version:1,favorites:['compress']});
+  await page.getByRole('button',{name:'Clear saved tools (1)',exact:true}).click();
+  await page.getByLabel('Import saved tools file').setInputFiles({name:'saved.json',mimeType:'application/json',buffer:bytes});
+  await expect(page.getByRole('status')).toContainText('1 saved tools available');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('busybee-tool-library')!))).toEqual({favorites:['compress'],recent:['trim']});
+  await page.getByLabel('Import saved tools file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"favorites":["__proto__"]}')});
+  await expect(page.getByRole('status')).toContainText('Choose a Busy Bee');
+});
+test('a downloaded result can be downloaded again and a new task clears the old result',async({page})=>{
+  await page.goto(`${BASE}/pdf/merge-pdf/`);await page.getByRole('button',{name:'Try a sample',exact:true}).click();
+  const tool=page.getByTestId('suite-tool-merge-pdf');
+  const first=page.waitForEvent('download');await tool.getByRole('button',{name:/^Merge \d+ PDFs/}).click();
+  const original=await readFile((await (await first).path())!);
+  const result=page.getByTestId('suite-result-panel');await expect(result).toBeVisible();
+  const second=page.waitForEvent('download');await result.getByRole('button',{name:'Download again',exact:true}).click();
+  expect(await readFile((await (await second).path())!)).toEqual(original);
+  await result.getByRole('button',{name:'Start another task',exact:true}).click();
+  await expect(result).not.toBeVisible();await expect(tool.getByText('Drop 2 or more PDF files here')).toBeVisible();
+});
+test('an oversized batch is rejected before parsing and a sample still works',async({page})=>{
+  await page.goto(`${BASE}/image/convert-image/`);
+  const tool=page.getByTestId('suite-tool-convert-image');
+  await tool.locator('input[type=file]').setInputFiles(Array.from({length:51},(_,i)=>({name:`sample-${i}.png`,mimeType:'image/png',buffer:Buffer.from('not an image')})));
+  await expect(page.getByRole('alert')).toContainText('up to 50 files');
+  await page.getByRole('button',{name:'Try a sample',exact:true}).click();
+  await expect(page.getByRole('alert')).not.toBeVisible();
+  await expect(tool.getByRole('button',{name:'Convert & Download',exact:true})).toBeEnabled();
+});
+test('HTML and security policy contain no analytics or remote executable script allowlist',async({request})=>{
+  const response=await request.get(`${BASE}/dev/json-formatter/`);
+  expect(await response.text()).not.toContain('/stats/script.js');
+  const policy=response.headers()['content-security-policy'];
+  expect(policy).toMatch(/connect-src 'self';/);expect(policy).not.toMatch(/https:\/\//);
+});

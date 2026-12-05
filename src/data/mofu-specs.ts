@@ -184,7 +184,7 @@ export const PLATFORM_SPEC_PAGES: PlatformSpecPage[] = [
         a: 'macOS records at native Retina resolution (often 2880×1800+) and high bitrates in .MOV. Compressing to 1080p/720p H.264 MP4 cuts size by 80–90% for instant playback.',
       },
       {
-        q: 'Is it safe to compress internal company demos in Busy Bee Video?',
+        q: 'Is it safe to compress internal company demos in Busy Bee?',
         a: 'Yes. Busy Bee processes files 100% locally in your browser with zero server uploads, keeping unreleased features and customer data on your machine.',
       },
       {

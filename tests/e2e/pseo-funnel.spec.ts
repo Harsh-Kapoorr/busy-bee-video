@@ -6,7 +6,7 @@ test.describe('Full-funnel ToFu / MoFu / BoFu pSEO verification', () => {
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.goto('/', { waitUntil: 'networkidle' });
-    await expect(page.getByText('Video Engineering Library')).toBeVisible();
+    await expect(page.getByText('Guides & help')).toBeVisible();
     await expect(page.getByRole('link', { name: /Video Calculators/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /Platform Video Specs/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /Format & Codec Guides/i })).toBeVisible();
@@ -51,7 +51,7 @@ test.describe('Full-funnel ToFu / MoFu / BoFu pSEO verification', () => {
       },
       {
         path: '/vs/busy-bee-vs-clideo/',
-        heading: /Busy Bee Video vs\. Clideo/i,
+        heading: /Busy Bee vs\. Clideo/i,
         expectedText: 'Side-by-Side Comparison',
       },
       {

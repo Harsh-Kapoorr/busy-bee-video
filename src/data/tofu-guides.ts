@@ -212,7 +212,7 @@ export const TOFU_GUIDES: TofuGuideEntry[] = [
       },
       {
         q: 'Can I compress WhatsApp videos directly on my iPhone or Android browser?',
-        a: 'Yes. Busy Bee Video runs locally inside iOS Safari and Android Chrome with mobile memory guards and zero uploads to third-party servers.',
+        a: 'Yes. Busy Bee runs locally inside iOS Safari and Android Chrome with mobile memory guards and zero uploads to third-party servers.',
       },
       {
         q: 'How do I post a 2-minute video on WhatsApp Status?',
@@ -344,7 +344,7 @@ export const TOFU_GUIDES: TofuGuideEntry[] = [
       {
         heading: 'Verifiable zero-upload processing in your browser',
         paragraphs: [
-          'Busy Bee Video decodes and encodes frames inside your local browser tab using WebCodecs and OPFS streaming. Once loaded, you can literally disconnect Wi-Fi or turn on Airplane Mode and run every tool offline.',
+          'Busy Bee decodes and encodes frames inside your local browser tab using WebCodecs and OPFS streaming. Once loaded, you can literally disconnect Wi-Fi or turn on Airplane Mode and run every tool offline.',
         ],
         bullets: [
           'Zero media bytes transmitted over the network — verifiable in Chrome DevTools Network tab.',
@@ -355,7 +355,7 @@ export const TOFU_GUIDES: TofuGuideEntry[] = [
     ],
     faqs: [
       {
-        q: 'Can I verify that Busy Bee Video does not upload my files?',
+        q: 'Can I verify that Busy Bee does not upload my files?',
         a: 'Yes. Open your browser DevTools Network tab (or switch on Airplane Mode after loading the page) and run an export—you will see zero media upload requests.',
       },
       {

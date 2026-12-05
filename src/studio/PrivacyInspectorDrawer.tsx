@@ -1,19 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { X, ShieldCheck, WifiOff, Cpu, HardDrive } from 'lucide-react';
 import { useStudioStore } from '@/store/studioStore';
-
-const ALLOWED_ANALYTICS_PREFIXES = [
-  'https://minilytics.harsh-kapoor0704.workers.dev',
-  'https://static.cloudflareinsights.com',
-  'https://cloudflareinsights.com',
-];
 
 export const PrivacyInspectorDrawer: React.FC = () => {
   const open = useStudioStore((s) => s.showPrivacyDrawer);
   const setOpen = useStudioStore((s) => s.setShowPrivacyDrawer);
   const profile = useStudioStore((s) => s.deviceProfile);
 
-  const [externalRequests, setExternalRequests] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [externalRequests, setExternalRequests] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open || !dialog.current) return;
+    const previous = document.activeElement as HTMLElement | null;
+    dialog.current.showModal();
+    return () => { dialog.current?.close(); previous?.focus(); };
+  }, [open]);
   const [swReady, setSwReady] = useState(false);
 
   useEffect(() => {
@@ -21,15 +22,13 @@ export const PrivacyInspectorDrawer: React.FC = () => {
     try {
       const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
       const origin = window.location.origin;
-      const ext = entries.filter(
-        (e) =>
-          e.name.startsWith('http') &&
-          !e.name.startsWith(origin) &&
-          !ALLOWED_ANALYTICS_PREFIXES.some((prefix) => e.name.startsWith(prefix))
-      );
-      setExternalRequests(ext.length);
+      const external = entries.filter(e => {
+        try { const u = new URL(e.name); return /^https?:$/.test(u.protocol) && u.origin !== origin; }
+        catch { return false; }
+      });
+      setExternalRequests(external.length);
     } catch {
-      setExternalRequests(0);
+      setExternalRequests(null);
     }
 
     if ('serviceWorker' in navigator) {
@@ -42,12 +41,14 @@ export const PrivacyInspectorDrawer: React.FC = () => {
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-3"
+    <dialog
+      ref={dialog}
+      className="privacy-dialog"
+      onCancel={() => setOpen(false)}
       role="dialog"
       aria-modal="true"
-      aria-label="Live Verifiable Privacy Inspector"
-      onClick={() => setOpen(false)}
+      aria-label="Privacy & device status"
+      onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
     >
       <div
         className="w-full max-w-lg rounded-2xl p-5 sm:p-6 studio-panel shadow-2xl"
@@ -56,7 +57,7 @@ export const PrivacyInspectorDrawer: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5" style={{ color: 'var(--accent-emerald)' }} />
-            <h2 className="text-base font-semibold">Live Verifiable Privacy Inspector</h2>
+            <h2 className="text-base font-semibold">Privacy & device status</h2>
           </div>
           <button
             type="button"
@@ -72,12 +73,12 @@ export const PrivacyInspectorDrawer: React.FC = () => {
           <div className="rounded-xl p-3.5 studio-control flex items-start gap-3">
             <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--accent-emerald)' }} />
             <div>
-              <div className="font-medium">Outbound Media Uploads &amp; External Requests</div>
+              <div className="font-medium">Observed external requests</div>
               <div className="font-mono-tabular text-xs mt-1" style={{ color: 'var(--accent-emerald)' }}>
-                {externalRequests} unapproved external requests • 0 bytes of media uploaded
+                {externalRequests === null ? "Request information unavailable" : `${externalRequests} unrecognized external requests observed`}
               </div>
               <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-                Enforced by strict browser Content-Security-Policy (only anonymous Minilytics telemetry is allowlisted; media never leaves your device). Open DevTools → Network to verify live.
+                Tools are designed to process files locally. This view reads browser resource entries; it cannot measure upload bodies or prove that no data was transmitted. This version does not include analytics scripts. Use DevTools → Network for a fuller inspection.
               </p>
             </div>
           </div>
@@ -87,7 +88,7 @@ export const PrivacyInspectorDrawer: React.FC = () => {
             <div>
               <div className="font-medium">Offline Airplane-Mode PWA Status</div>
               <div className="font-mono-tabular text-xs mt-1" style={{ color: 'var(--accent-cyan)' }}>
-                {swReady ? 'Ready Offline — Turn off Wi-Fi to test' : 'Caching app shell locally...'}
+                {swReady ? 'Service worker active — offline assets may still be downloading' : 'Offline support not active yet'}
               </div>
             </div>
           </div>
@@ -117,6 +118,6 @@ export const PrivacyInspectorDrawer: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };

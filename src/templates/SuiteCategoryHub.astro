@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SuiteNav } from '../suite/SuiteNav';
+import { AllToolsDirectory } from '../suite/AllToolsDirectory';
+import { DropAnythingRouter } from '../suite/DropAnythingRouter';
+import { INDUSTRY_PILLARS, getCategoryPillar, getPillarMeta, getAllUnifiedTools } from '../data/industry-pillars';
+interface Props { category: string }
+const { category } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const pillar = getCategoryPillar(category);
+const meta = getPillarMeta(pillar);
+const tools = getAllUnifiedTools(base).filter(t => t.pillar === pillar);
+---
+<BaseLayout title={`Busy Bee ${meta.name} — ${tools.length} Free Browser Tools`} description={meta.tagline} canonicalPath={`/${category}`} jsonLd={{'@context':'https://schema.org','@type':'CollectionPage',name:meta.name}}>
+  <SuiteNav client:load activeCategory={pillar} />
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div class="space-y-3"><a href={`${base}/tools/`} class="text-sm underline">All tools</a><h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">{meta.name}</h1><p class="text-base max-w-3xl" style="color:var(--text-secondary)">{meta.tagline}</p><p class="text-sm">{tools.length} free tools · Your files stay on your device</p></div>
+    <AllToolsDirectory client:load initialPillar={pillar} />
+    <DropAnythingRouter client:visible />
+    <nav aria-label="Other categories" class="flex flex-wrap gap-2">{INDUSTRY_PILLARS.filter(p => p.id !== pillar).map(p => <a class="discovery-filter" href={`${base}${p.hubHref}`}>{p.name}</a>)}</nav>
+  </main>
+  <SiteFooter />
+</BaseLayout>

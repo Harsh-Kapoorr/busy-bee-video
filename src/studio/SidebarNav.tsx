@@ -157,7 +157,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ onOpenCommandPalette }) 
 
   return (
     <>
-      {/* Desktop & iPad Landscape: Busy Bee Video 248px Left App Sidebar */}
+      {/* Desktop & iPad Landscape: Busy Bee 248px Left App Sidebar */}
       <aside
         className="hidden lg:flex lg:flex-col lg:w-[248px] lg:shrink-0 border-r sticky top-0 h-dvh select-none"
         style={{
@@ -200,7 +200,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ onOpenCommandPalette }) 
         </div>
 
         {/* Grouped 16 Tools List */}
-        <nav aria-label="Busy Bee Video tools" className="flex-1 overflow-y-auto px-2.5 py-1">
+        <nav aria-label="Busy Bee tools" className="flex-1 overflow-y-auto px-2.5 py-1">
           {renderToolGroups()}
         </nav>
 

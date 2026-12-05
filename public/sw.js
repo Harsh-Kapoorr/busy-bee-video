@@ -14,7 +14,7 @@ self.addEventListener('install', (event) => {
     // Cache the complete module graph, including workers and codec modules that
     // may have loaded before this service worker took control. Legacy FFmpeg
     // payloads remain lazy and are cached after their first use.
-    await cache.addAll([...APP_SHELL, ...manifest.assets]);
+    await cache.addAll([...new Set([...APP_SHELL, ...manifest.assets])]);
     await self.skipWaiting();
   })());
 });
@@ -55,12 +55,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Cache navigation under one canonical key, independent of slash and handoff/search params.
+  const keyUrl = new URL(req.url);
+  if (req.mode === 'navigate') {
+    keyUrl.search = '';
+    if (!keyUrl.pathname.endsWith('/') && !keyUrl.pathname.split('/').pop().includes('.')) keyUrl.pathname += '/';
+  }
+  const key = req.mode === 'navigate' ? keyUrl.href : req;
   event.respondWith(
     fetch(req)
       .then(async (res) => {
-        if (res.ok) await (await caches.open(CACHE_VERSION)).put(req, res.clone());
+        if (res.ok) await (await caches.open(CACHE_VERSION)).put(key, res.clone());
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('/busybee-video/')))
+      .catch(async () => {
+        const cached = await caches.match(key);
+        if (cached) return cached;
+        return new Response('This page is not ready offline. Reconnect once to make it available.', {status:503,headers:{'Content-Type':'text/plain'}});
+      })
   );
 });

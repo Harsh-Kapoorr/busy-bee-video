@@ -79,7 +79,7 @@ const siblingComparisons = COMPETITOR_COMPARISONS.filter((c) => c.slug !== comp.
       <div class="text-xs font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
         Verified Comparison · {comp.lastVerified}
       </div>
-      <h1 class="text-3xl sm:text-4xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight" style="color: var(--text-primary);">
         {comp.headline}
       </h1>
       <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
@@ -88,7 +88,7 @@ const siblingComparisons = COMPETITOR_COMPARISONS.filter((c) => c.slug !== comp.
     </header>
 
     <ComparisonMatrix
-      leftHeading="Busy Bee Video"
+      leftHeading="Busy Bee"
       rightHeading={comp.competitorName}
       rows={comp.rows}
       lastVerified={comp.lastVerified}
@@ -96,7 +96,7 @@ const siblingComparisons = COMPETITOR_COMPARISONS.filter((c) => c.slug !== comp.
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <section class="apple-card rounded-2xl p-5 space-y-3">
-        <h2 class="text-base font-semibold" style="color: var(--text-primary);">Choose Busy Bee Video when</h2>
+        <h2 class="text-base font-semibold" style="color: var(--text-primary);">Choose Busy Bee when</h2>
         <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
           {comp.chooseBusyBeeWhen.map((item) => (
             <li>{item}</li>

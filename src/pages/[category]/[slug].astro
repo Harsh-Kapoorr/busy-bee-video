@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import WorkedExampleCard from '../../components/seo/WorkedExampleCard.astro';
+import FunnelCrossLinks from '../../components/seo/FunnelCrossLinks.astro';
+import { INDUSTRY_PILLARS, getAllUnifiedTools, getPillarMeta } from '../../data/industry-pillars';
+import { SuiteToolShell } from '../../suite/SuiteToolShell';
+import {
+  SUITE_TOOLS,
+  type SuiteToolEntry,
+} from '../../data/suite-tools';
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildHowToSchema,
+  canonicalUrlFor,
+} from '../../lib/seo-schema';
+
+export function getStaticPaths() {
+  return SUITE_TOOLS.map((tool) => ({
+    params: { category: tool.category, slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: SuiteToolEntry;
+}
+
+const { tool } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const unified = getAllUnifiedTools(base);
+const primary = unified.find(t => t.id === tool.id)!;
+const catMeta = getPillarMeta(primary.pillar);
+const relatedTools = unified.filter(t => t.pillar === primary.pillar)
+  .filter((t) => t.id !== tool.id)
+  .slice(0, 8);
+
+const routePath = `${tool.category}/${tool.slug}`;
+const canonicalUrl = canonicalUrlFor(routePath);
+
+const breadcrumbs = [
+  { label: 'All 78 Tools', href: `${base}/tools/` },
+  { label: catMeta.name, href: `${base}${catMeta.hubHref}` },
+  { label: tool.name, href: `${base}/${routePath}/` },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `Busy Bee — ${tool.headline}`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (Web Browser)',
+    url: canonicalUrl,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: tool.description,
+  },
+  buildBreadcrumbSchema([
+    { label: 'All 78 Tools', path: 'tools' },
+    { label: catMeta.name, path: catMeta.hubHref.replace(/^\//, '') },
+    { label: tool.name, path: routePath },
+  ]),
+  buildHowToSchema(`How to use ${tool.headline}`, tool.description, tool.steps),
+  buildFaqSchema(tool.faqs),
+];
+---
+
+<BaseLayout
+  title={tool.title}
+  description={tool.description}
+  canonicalPath={`/${routePath}`}
+  jsonLd={jsonLd}
+>
+  <SuiteToolShell
+    client:load
+    category={tool.category}
+    toolId={tool.id}
+    headline={tool.headline}
+    subheadline={tool.subheadline}
+  />
+
+  <section
+    class="border-t py-12 px-4 sm:px-6"
+    style="border-color: var(--border-subtle); background-color: var(--bg-canvas);"
+  >
+    <div class="max-w-5xl mx-auto space-y-8">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div class="space-y-2 max-w-3xl">
+        <h2 class="text-lg sm:text-xl font-semibold tracking-tight" style="color: var(--text-primary);">
+          About {tool.headline}
+        </h2>
+        <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+          {tool.uniqueIntro}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm" style="color: var(--text-secondary);">
+        {tool.highlights.map((h) => (
+          <div class="rounded-xl p-4 studio-panel leading-relaxed">{h}</div>
+        ))}
+      </div>
+
+      <WorkedExampleCard example={tool.workedExample} />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="apple-card rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-primary);">
+            How to Use {tool.headline}
+          </h2>
+          <ol class="space-y-2.5 text-xs sm:text-sm" style="color: var(--text-secondary);">
+            {tool.steps.map((step, i) => (
+              <li class="leading-relaxed">
+                <span class="font-semibold" style="color: var(--text-primary);">{i + 1}. {step.title}: </span>
+                {step.detail}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="apple-card rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-primary);">
+            Browser Limits &amp; Transparency
+          </h2>
+          <ul class="space-y-2 pl-4 list-disc text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+            {tool.honestLimits.map((lim) => (
+              <li>{lim}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-base font-semibold mb-3" style="color: var(--text-primary);">
+          Frequently Asked Questions
+        </h2>
+        <div class="space-y-2.5">
+          {tool.faqs.map((faq) => (
+            <div class="rounded-xl p-4 studio-panel">
+              <h3 class="font-medium text-sm" style="color: var(--text-primary);">{faq.q}</h3>
+              <p class="mt-1.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+                {faq.a}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <FunnelCrossLinks
+        groups={[
+          {
+            heading: `More in ${catMeta.name}`,
+            links: relatedTools.map((rel) => ({ label: rel.name, href: rel.href })),
+          },
+          {
+            heading: 'Other categories',
+            links: [
+              ...INDUSTRY_PILLARS.filter(p => p.id !== primary.pillar).map(p => ({label:p.name,href:`${base}${p.hubHref}`})),
+              { label: 'All 78 Browser Tools Directory', href: `${base}/tools/` },
+            ],
+          },
+        ]}
+      />
+    </div>
+  </section>
+
+  <SiteFooter />
+</BaseLayout>

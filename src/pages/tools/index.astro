@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { SuiteNav } from '../../suite/SuiteNav';
+import { DropAnythingRouter } from '../../suite/DropAnythingRouter';
+import { AllToolsDirectory } from '../../suite/AllToolsDirectory';
+import { SUITE_TOOLS } from '../../data/suite-tools';
+import { INDUSTRY_PILLARS } from '../../data/industry-pillars';
+import { TOOL_REGISTRY } from '../../studio/toolRegistry';
+import { canonicalUrlFor } from '../../lib/seo-schema';
+
+const totalCount = TOOL_REGISTRY.length + SUITE_TOOLS.length;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: `Busy Bee · ${totalCount} Free Local Browser Tools`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Web Browser)',
+  url: canonicalUrlFor('tools'),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description:
+    '78 free browser-only tools across Video, PDF, Image, Creator Graphics, Audio, Writing, and Dev/Data. Zero uploads, zero accounts, works offline.',
+};
+---
+
+<BaseLayout
+  title={`Busy Bee Directory · ${totalCount} Free Browser Tools (Zero Uploads)`}
+  description="78 free privacy-first tools running 100% locally in your browser: Video, PDF, Image, Screenshot Studio, Tier Lists, Invoices, Audio, JSON & CSV."
+  canonicalPath="/tools"
+  jsonLd={jsonLd}
+>
+  <SuiteNav client:load activeCategory="all" />
+
+  <main class="directory-container directory-browse-page space-y-8">
+    <section class="space-y-3 max-w-3xl">
+      <div class="text-[11px] font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+        {INDUSTRY_PILLARS.length} Categories · {totalCount} Local Browser Tools · $0 / Zero Uploads
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight" style="color: var(--text-primary);">
+        Find your next useful thing.
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+        A directory of free tools for your files, creative projects, writing, data, and business. Every file stays on your device, with zero accounts, zero paywalls, and offline access after the app is ready.
+      </p>
+
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl sm:text-2xl font-semibold tracking-tight" style="color: var(--text-primary);">
+        Browse &amp; search all {totalCount} tools
+      </h2>
+      <AllToolsDirectory client:load />
+    </section>
+    <DropAnythingRouter client:load />
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

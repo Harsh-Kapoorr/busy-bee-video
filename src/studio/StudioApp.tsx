@@ -13,6 +13,8 @@ import { VideoStage } from './VideoStage';
 import { TimelineScrubber } from './TimelineScrubber';
 import { ToolInspector } from './ToolInspector';
 import { ExportResultCard } from './ExportResultCard';
+import { takeIncomingFile } from '@/suite/fileHandoff';
+import { recordRecentTool } from '@/suite/useToolLibrary';
 import { getToolMeta } from './toolRegistry';
 
 interface StudioAppProps {
@@ -81,7 +83,6 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         if (existing.length + files.length > 20) { setError('Merge accepts up to 20 clips at once. No selected files were added.'); return; }
         const combined = [...existing, ...files];
         setMergeFiles(combined);
-        window.minilytics?.('goal', 'video_loaded', { tool });
         return;
       }
 
@@ -95,7 +96,6 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           progress: 0,
         }));
         setBatchItems([...existing, ...added]);
-        window.minilytics?.('goal', 'video_loaded', { tool });
         return;
       }
 
@@ -110,7 +110,6 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         }
         const url = URL.createObjectURL(selected);
         setLoadedMedia(selected, probed, url);
-        window.minilytics?.('goal', 'video_loaded', { tool });
 
         import('@/engine/processor')
           .then(({ extractFilmstripThumbnails }) => extractFilmstripThumbnails(selected, 8, 128))
@@ -131,6 +130,11 @@ export const StudioApp: React.FC<StudioAppProps> = ({
     },
     [setError, setMergeFiles, setBatchItems, setProbing, setLoadedMedia, setThumbnails]
   );
+
+  useEffect(() => { recordRecentTool(activeTool); }, [activeTool]);
+  useEffect(() => {
+    takeIncomingFile().then(incoming => { if(incoming) return handleFilesSelected([incoming]); }).catch(err => setError(err instanceof Error ? err.message : 'Please choose your file again.'));
+  }, [handleFilesSelected, setError]);
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
@@ -220,14 +224,12 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           setProgress((i + 1) / items.length);
         }
         setProcessing(false);
-        if (!cancelRequestedRef.current) window.minilytics?.('goal', 'export_completed', { tool: 'batch' });
         return;
       }
 
       if (s.activeTool === 'merge') {
         const res = await mediaEngine.merge(s.mergeFiles, s.merge, onProg);
         if (!cancelRequestedRef.current && useStudioStore.getState().activeTool === 'merge') setResult(res);
-        window.minilytics?.('goal', 'export_completed', { tool: 'merge' });
         return;
       }
 
@@ -330,7 +332,6 @@ export const StudioApp: React.FC<StudioAppProps> = ({
       }
       if (res && !cancelRequestedRef.current && useStudioStore.getState().activeTool === s.activeTool) {
         setResult(res);
-        window.minilytics?.('goal', 'export_completed', { tool: s.activeTool });
       }
     } catch (err) {
       if (!cancelRequestedRef.current) setError(err instanceof Error ? err.message : 'Processing failed.');
@@ -351,11 +352,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCommandOpen((o) => !o);
-        return;
-      }
+      // Global tool search is handled once by SuiteNav.
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') return;
 
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {

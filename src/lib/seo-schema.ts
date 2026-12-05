@@ -73,7 +73,7 @@ export function buildArticleSchema(opts: {
     dateModified: opts.dateModified,
     author: {
       '@type': 'Organization',
-      name: 'Busy Bee Video',
+      name: 'Busy Bee',
       url: canonicalUrlFor(''),
     },
     publisher: {

@@ -1,9 +1,9 @@
-# LocalCut — 100% Client-Side Studio Video Suite ($0/Month Infrastructure)
+# Busy Bee — Free Browser Tools Directory
 
-LocalCut is a 100% browser-based, studio-grade video utility platform powered by **Astro (pure static)**, **React 19**, **Tailwind CSS v4**, **Mediabunny (WebCodecs)**, **WebGPU/WebGL2/OffscreenCanvas**, and **OPFS streaming**.
+Busy Bee is a browser-based directory of 78 tools for files, creative work, writing, data, and business powered by **Astro (pure static)**, **React 19**, **Tailwind CSS v4**, **Mediabunny (WebCodecs)**, **WebGPU/WebGL2/OffscreenCanvas**, and **OPFS streaming**.
 
 - **Literal $0/month infrastructure**: Assets-only Cloudflare Workers Static Assets (`wrangler.jsonc` has no `main` Worker script → unlimited free static requests).
-- **Verifiable zero data exfiltration**: Strict `Content-Security-Policy` (`connect-src 'self'`) via `public/_headers`, zero external CDNs/analytics/fonts, and a live **Privacy Inspector** drawer.
+- **Local processing and restricted networking**: Strict `Content-Security-Policy` (`connect-src 'self'`) via `public/_headers`, zero external CDNs/analytics/fonts, and a privacy inspector that reports observed resources without claiming to measure request bodies.
 - **Works 100% offline**: Service Worker PWA (`public/sw.js`) caches the app shell, fonts, and engine chunks for true Airplane-Mode processing.
 - **12 Studio Tools + 52 Programmatic SEO Landing Pages**: Smart Compressor (BPP auto-scaler + 3s Before/After split preview), Lossless Trimmer, Format Converter (instant remux + lazy self-hosted FFmpeg fallback for AVI/WMV/FLV), iPhone HDR Fixer, Audio Extractor (Copy/MP3/WAV/FLAC), Instant Mute, Crop/Resize/Blur-Fill Reframer, 256-color GIF89a Maker, Multi-Clip Merger, Rotate/Flip/Speed Controller, Forensic Privacy Metadata Stripper, and Batch Queue + Streaming ZIP Export.
 
@@ -106,3 +106,59 @@ video packet hashes, source/music test tones, redaction pixels, cadence/duration
 contact sheets, animation decoding, size ceilings and cancellation. Run the standard
 checks above. To use an installed Chromium browser locally, optionally set
 `PLAYWRIGHT_CHROMIUM_PATH` when running Playwright.
+
+## Tool discovery and reliability updates
+
+The home page and directory share ten categories with the category hubs, navigation,
+sidebars, and breadcrumbs. Existing tool URLs are retained. Common task filters,
+keyboard search, favorites, and recent tools help users find tools without browsing
+all 78 cards. Favorites and history store tool IDs only in local storage.
+
+Choosing a file in the router passes it to the destination tool through a one-use
+IndexedDB handoff. The handoff is bound to that tool's path and expires after five
+minutes; consumed records are deleted and expired records are purged on the next
+router visit. No file is sent to a server. A failed handoff keeps a visible error.
+File-based suite tools can generate PDF, image, and audio examples locally.
+
+The offline manifest now includes HTML routes as well as the module graph.
+Navigation uses a canonical cache key without search parameters, so reloading an
+individual tool offline keeps that tool open. Legacy FFmpeg payloads remain lazy.
+
+YAML conversion uses the YAML 1.2 parser with bounded alias expansion. The thread
+splitter accounts for multi-digit counters and never cuts UTF-16 surrogate pairs.
+Markdown PDF export wraps measured text and adds pages instead of truncating lines.
+Its built-in PDF font supports Latin text; unsupported characters produce an error
+and the HTML download retains the original text. QR previews preserve a 1024px
+export while constraining the on-screen canvas. Time and random values are generated
+after hydration to keep server and browser markup consistent.
+
+`tests/e2e/discovery-regressions.spec.ts` covers file handoff, keyboard search, mobile
+categories, favorites/history, examples, YAML, thread/PDF exports, QR downloads, and
+hydration. The existing offline test verifies a full offline export.
+
+## Directory experience
+
+Busy Bee is organized as a general tools directory. Ten primary categories separate
+images, PDF, video, audio, design/social, writing, developer tools, data, finance/business,
+and everyday utilities. Existing tool routes are preserved. The homepage balances
+featured tools across categories and links to curated freelancer, creator, and file
+cleanup collections. The full directory supports category and subgroup filters,
+collections, tasks, A–Z sorting, grid/list layouts, favorites and recent tools.
+
+## Signup-free release UX and privacy
+
+Directory filters are bookmarkable and work with reload/Back. Saved-tool IDs can be
+exported/imported as a bounded JSON backup. The suite workspace provides a shared
+result panel with preview, repeat download, a fresh task, and compatible next tools.
+Form controls can be saved explicitly on the current device; text fields require
+separate opt-in and files/artwork are excluded. Saved data can be deleted in Privacy
+& Local Data. This is browser storage, not an encrypted vault or an account backup.
+
+Application pages load no analytics script and emit no tool telemetry. CSP script
+and connection policies allow this origin only; executable third-party origins are
+not allowlisted. A dedicated origin remains the hosting-level isolation boundary
+if these tools are mounted under another application's domain.
+
+Core regression coverage exercises every tool's primary workflow in Chromium;
+Firefox and WebKit CI cover the suite, directory, settings, recovery, and privacy
+flows. Browser-dependent codecs retain the limits described by the individual tool.

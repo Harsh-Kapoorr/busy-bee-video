@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 import { join } from 'node:path';
 
 const FIXTURE = join(process.cwd(), 'tests', 'fixtures', 'sample_1080p_h264.mp4');
-const MINILYTICS_ORIGIN = 'https://minilytics.harsh-kapoor0704.workers.dev';
 
 test.describe('Zero-Leak Network Exfiltration & Strict CSP Audit', () => {
   test('emits 0 unapproved outbound requests, 0 unapproved POST/PUT/PATCH/DELETE, 0 WebSockets, 0 unapproved sendBeacon, 0 CSP violations', async ({
@@ -27,19 +26,11 @@ test.describe('Zero-Leak Network Exfiltration & Strict CSP Audit', () => {
     page.on('request', (req) => {
       const url = req.url();
       const parsed = url.startsWith('http://') || url.startsWith('https://') ? new URL(url) : null;
-      const isAllowedMinilytics = parsed?.origin === MINILYTICS_ORIGIN;
-      if (parsed && parsed.origin !== allowedOrigin && !isAllowedMinilytics) {
+      if (parsed && parsed.origin !== allowedOrigin) {
         externalRequests.push(`${req.method()} ${url}`);
       }
       if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method().toUpperCase())) {
-        const isAllowedMinilyticsEvent =
-          req.method().toUpperCase() === 'POST' &&
-          parsed?.origin === MINILYTICS_ORIGIN &&
-          parsed.pathname === '/api/event' &&
-          (req.postDataBuffer()?.byteLength ?? 0) < 4096;
-        if (!isAllowedMinilyticsEvent) {
-          mutatingRequests.push(`${req.method()} ${url}`);
-        }
+        mutatingRequests.push(`${req.method()} ${url}`);
       }
     });
 
@@ -77,11 +68,11 @@ test.describe('Zero-Leak Network Exfiltration & Strict CSP Audit', () => {
 
     // Open live Privacy Inspector drawer and verify 0 unapproved external requests
     await page.getByTestId('privacy-verify-btn').click();
-    await expect(page.getByText('0 unapproved external requests • 0 bytes of media uploaded')).toBeVisible();
+    await expect(page.getByText('0 unrecognized external requests observed')).toBeVisible();
 
     const beaconCalls = (
       await page.evaluate(() => (window as unknown as { __beaconCalls: string[] }).__beaconCalls)
-    ).filter((u) => !u.startsWith(`${MINILYTICS_ORIGIN}/api/event`));
+    );
 
     expect(externalRequests, `External requests detected: ${externalRequests.join(', ')}`).toEqual([]);
     expect(mutatingRequests, `Mutating HTTP requests detected: ${mutatingRequests.join(', ')}`).toEqual([]);

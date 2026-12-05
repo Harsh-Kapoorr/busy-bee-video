@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/generate-offline-manifest.mjs",
+    "build": "astro build && node scripts/generate-agent-manifests.mjs && node scripts/generate-offline-manifest.mjs",
     "preview": "astro preview",
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint src scripts tests",
@@ -33,21 +33,26 @@
     "client-zip": "^2.5.1",
     "lucide-react": "^1.86.0",
     "mediabunny": "^1.66.5",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
+    "yaml": "^2.9.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@playwright/test": "^1.65.2",
     "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.20.0",
     "typescript": "^5.8.0",
     "typescript-eslint": "^8.24.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.171.0"
   }
 }

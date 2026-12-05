@@ -18,7 +18,6 @@ const ALLOWED_EXTERNAL_PREFIXES = [
   'http://www.w3.org/',
   'https://www.w3.org/',
   'https://trydemotion.com',
-  'https://minilytics.harsh-kapoor0704.workers.dev',
   'https://developer.mozilla.org',
   'https://github.com/',
 ];
@@ -54,6 +53,13 @@ async function main() {
     }
   }
 
+  const headers = await readFile(join(DIST_DIR, '_headers'), 'utf8');
+  const policy = headers.split('Content-Security-Policy:')[1]?.split('\n')[0] || '';
+  for (const directive of ['script-src','connect-src']) {
+    const value = policy.split(';').find(part=>part.trim().startsWith(directive+' ')) || '';
+    if (!value.includes("'self'") || /https?:|\*/.test(value)) errors.push(`${directive} must restrict application access to this origin`);
+  }
+
   // 2. Verify < 25 MiB per file & scan HTML/JS for unapproved external URLs
   for (const file of files) {
     const info = await stat(file);
@@ -68,6 +74,7 @@ async function main() {
     const ext = extname(file).toLowerCase();
     if (ext === '.html' || ext === '.js' || ext === '.mjs' || ext === '.css') {
       const content = await readFile(file, 'utf8');
+      if (ext === '.html' && /<script[^>]+src=["'](?:https?:)?\/\//i.test(content)) errors.push(`External executable script in ${rel}`);
       const matches = content.match(/https?:\/\/[a-zA-Z0-9._~:/?#[\]@!$&'()*+,;=%-]+/g) || [];
       for (const rawUrl of matches) {
         const clean = rawUrl.replace(/[)"'`,;>]+$/, '');

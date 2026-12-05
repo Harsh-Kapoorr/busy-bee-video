@@ -1,12 +1,12 @@
 {
-  "name": "Busy Bee — Local Browser Video Suite",
+  "name": "Busy Bee \u2014 Free Browser Tools",
   "short_name": "Busy Bee",
-  "description": "20 fast, studio-grade video tools running 100% locally in your browser with zero uploads.",
+  "description": "Free browser tools for images, PDFs, video, audio, writing, data, and business. Your files stay on your device.",
   "start_url": "/busybee-video",
   "scope": "/busybee-video",
   "display": "standalone",
-  "background_color": "#FAF9F6",
-  "theme_color": "#111111",
+  "background_color": "#FFFFFF",
+  "theme_color": "#062063",
   "icons": [
     {
       "src": "/busybee-video/favicon.svg",

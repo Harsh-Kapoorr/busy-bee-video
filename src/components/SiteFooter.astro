@@ -1,7 +1,10 @@
 ---
 import { SEO_PAGES } from '../data/seo-pages';
+import { SUITE_TOOLS } from '../data/suite-tools';
 
+import { INDUSTRY_PILLARS, getAllUnifiedTools } from '../data/industry-pillars';
 const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const allTools = getAllUnifiedTools(base);
 const coreTools = SEO_PAGES.filter((p) => p.category === 'core');
 const compressPresets = SEO_PAGES.filter((p) => p.category === 'compress');
 const convertPairs = SEO_PAGES.filter((p) => p.category === 'convert');
@@ -14,22 +17,44 @@ const workflowPages = SEO_PAGES.filter((p) => p.category === 'workflow');
       <div class="space-y-1.5 max-w-md">
         <div class="text-white font-semibold text-lg tracking-tight">Busy Bee</div>
         <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-          Free video tools that run right inside your browser. Your files stay on your device, with no sign up and no watermarks.
+          {allTools.length} free tools for everyday work, organized in one useful directory. Zero uploads, zero sign-ups, offline access after setup.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300">
-        <a href={`${base}/calculators/`} class="hover:text-white transition">Calculators</a>
-        <a href={`${base}/specs/`} class="hover:text-white transition">Platform Specs</a>
-        <a href={`${base}/compare/`} class="hover:text-white transition">Format Guides</a>
-        <a href={`${base}/vs/`} class="hover:text-white transition">Comparisons</a>
-        <a href={`${base}/guides/`} class="hover:text-white transition">Troubleshooting</a>
+        <a href={`${base}/`} class="text-white font-semibold hover:underline transition">Discover</a>
+        {INDUSTRY_PILLARS.map(p => <a href={`${base}${p.hubHref}`} class="hover:text-white transition">{p.shortName}</a>)}
+        <a href={`${base}/privacy/`} class="hover:text-white transition">Privacy &amp; local data</a>
+        <a href={`${base}/agents/`} class="hover:text-white transition">Developers &amp; AI agents</a>
+        <a href={`${base}/tools/`} class="hover:text-white transition">All {30 + SUITE_TOOLS.length} Tools</a>
       </div>
     </div>
 
-    {/* Clean Collapsible Directory (100% static HTML crawlable by Google, visually tidy) */}
+    {/* Clean Collapsible Suite Directory (100% static HTML crawlable by Google) */}
     <details class="group rounded-2xl bg-white/[0.03] border border-white/8 p-4 sm:p-5">
       <summary class="flex items-center justify-between cursor-pointer list-none text-xs font-medium text-slate-300">
-        <span>Browse all {SEO_PAGES.length} video tools &amp; presets</span>
+        <span>Browse all {allTools.length} tools by category</span>
+        <span class="font-mono-tabular text-[11px] text-slate-500 group-open:rotate-180 transition-transform">▾</span>
+      </summary>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-6 pt-5 mt-4 border-t border-white/8 text-xs text-slate-400">
+        {INDUSTRY_PILLARS.map((cat) => (
+          <div>
+            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-white mb-2.5">
+              <a href={`${base}${cat.hubHref}`} class="hover:underline">{cat.shortName}</a>
+            </h3>
+            <ul class="space-y-1.5">
+              {allTools.filter((t) => t.pillar === cat.id).map((t) => (
+                <li><a href={t.href} class="hover:text-white transition">{t.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </details>
+
+    {/* Clean Collapsible Video Directory */}
+    <details class="group rounded-2xl bg-white/[0.03] border border-white/8 p-4 sm:p-5">
+      <summary class="flex items-center justify-between cursor-pointer list-none text-xs font-medium text-slate-300">
+        <span>Video guides, presets &amp; workflows</span>
         <span class="font-mono-tabular text-[11px] text-slate-500 group-open:rotate-180 transition-transform">▾</span>
       </summary>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-5 mt-4 border-t border-white/8 text-xs text-slate-400">
@@ -72,7 +97,7 @@ const workflowPages = SEO_PAGES.filter((p) => p.category === 'workflow');
     </details>
 
     <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-      <span>Busy Bee Video · Private · No uploads · Works offline</span>
+      <span>Busy Bee · Private · No uploads · Works offline</span>
       <a href={`${base}/sitemap-index.xml`} class="hover:text-slate-300 transition">Sitemap</a>
     </div>
   </div>

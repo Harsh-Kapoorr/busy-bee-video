@@ -1,41 +1,44 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { StudioApp } from '../studio/StudioApp';
 import SiteFooter from '../components/SiteFooter.astro';
+import { HubHomeApp } from '../suite/HubHomeApp';
+import { SUITE_TOOLS } from '../data/suite-tools';
+import { TOOL_REGISTRY } from '../studio/toolRegistry';
 
 const base = (import.meta.env.BASE_URL || '/busybee-video').replace(/\/+$/, '');
+const totalTools = TOOL_REGISTRY.length + SUITE_TOOLS.length;
 
 const resourceHubs = [
   {
-    eyebrow: 'ToFu · Interactive Math',
+    eyebrow: 'Interactive calculators',
     title: 'Video Calculators',
     description: 'Estimate MB/GB file size, target-MB bitrates, 9:16 crops, GIF weights, and LUFS loudness.',
     href: `${base}/calculators/`,
     count: '6 calculators',
   },
   {
-    eyebrow: 'MoFu · 2026 Limits',
+    eyebrow: 'Upload limits',
     title: 'Platform Video Specs',
     description: 'Verified upload caps & export rules for Discord, WhatsApp, Gmail, Slack, Reels, TikTok, Shopify & GitHub.',
     href: `${base}/specs/`,
     count: '12 platforms',
   },
   {
-    eyebrow: 'MoFu · Technical',
+    eyebrow: 'Formats explained',
     title: 'Format & Codec Guides',
     description: 'MOV vs MP4, MKV vs MP4, WebM vs MP4, H.264 vs H.265, Remux vs Transcode, CFR vs VFR.',
     href: `${base}/compare/`,
     count: '8 deep dives',
   },
   {
-    eyebrow: 'MoFu · Honest Matrix',
+    eyebrow: 'Compare options',
     title: 'Tool Comparisons',
     description: 'Transparent side-by-side comparisons against Clideo, VEED, Kapwing, FreeConvert, HandBrake & more.',
     href: `${base}/vs/`,
     count: '8 comparisons',
   },
   {
-    eyebrow: 'ToFu · Playbooks',
+    eyebrow: 'Step-by-step help',
     title: 'Troubleshooting Guides',
     description: 'Fix Discord 10 MB errors, washed-out iPhone HDR, OBS MKV imports, VFR drift & NDA offline workflows.',
     href: `${base}/guides/`,
@@ -46,40 +49,23 @@ const resourceHubs = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Busy Bee · Free Browser Video Tools',
-  applicationCategory: 'MultimediaApplication',
+  name: `Busy Bee · ${totalTools} Free Browser Tools for Everyday Tasks`,
+  applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Any (Web Browser)',
   url: 'https://trydemotion.com/busybee-video/',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  featureList: [
-    'Smart Target MB Video Compressor (Discord, WhatsApp, Email, Slack)',
-    'Lossless Video Trimmer, Middle Cutter, and Story Splitter',
-    'Universal Format Converter (MP4, MOV, MKV, WebM, AVI, WMV, FLV)',
-    'iPhone 10 bit HDR to Standard MP4 Fixer',
-    'Crop & Reframe for Reels, TikTok, and Shorts (9:16 Blur Fill)',
-    'Blur Faces & Privacy Region Redactor + GPS Metadata Stripper',
-    'Color Grade, Cinema Vignette, Letterbox Bars, Borders & Watermark',
-    'Audio Extractor (MP3, WAV, FLAC), Volume Booster, Auto Level & Music Replacer',
-    'Frame Grabber (PNG/JPG/WebP), Video to GIF, Timelapse, Loop, Reverse & Boomerang',
-    'Photo + Audio to MP4, Frame Rate Converter, Spec Inspector & Batch ZIP Queue',
-  ],
   description:
-    '30 free video tools that run right inside your browser: shrink file sizes, trim, convert, blur faces, resize for Reels, fix colors, boost audio, grab PNG frames, and strip GPS metadata with zero uploads.',
+    '78 free browser-only tools across Video, PDF, Image, Finance, Creator Graphics, Audio, and Dev. Zero uploads, zero sign-ups, zero watermarks, works offline.',
 };
 ---
 
 <BaseLayout
-  title="Busy Bee · 30 Free Video Tools Right in Your Browser"
-  description="30 free video tools running locally in your browser: shrink file sizes, trim, convert, blur faces, resize for Reels, fix colors, boost audio, and grab PNG frames with zero uploads."
+  title={`Busy Bee · Your Directory of ${totalTools} Free Tools`}
+  description="78 free privacy-first tools running 100% locally in your browser: Video, PDF, Image, Finance calculators, Invoices, Screenshots, Audio, JSON & CSV. Zero uploads."
   canonicalPath="/"
   jsonLd={jsonLd}
 >
-  <StudioApp
-    client:load
-    initialPreset={{ tool: 'compress' }}
-    pageHeadline="Busy Bee"
-    pageSubheadline="Shrink file sizes, trim clips, convert formats, resize for Reels, grab photos, or boost audio. Everything stays private on your device."
-  />
+  <HubHomeApp client:load />
 
   <section
     class="border-t py-12 px-4 sm:px-6"
@@ -88,10 +74,10 @@ const jsonLd = {
     <div class="max-w-5xl mx-auto space-y-6">
       <div class="space-y-1">
         <div class="text-[11px] font-mono-tabular uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
-          Video Engineering Library
+          Guides & help
         </div>
-        <h2 class="text-xl sm:text-2xl font-serif-editorial tracking-tight" style="color: var(--text-primary);">
-          Calculators, 2026 platform specs, format guides &amp; honest comparisons
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-tight" style="color: var(--text-primary);">
+          Learn a little. Get more done.
         </h2>
       </div>
 
@@ -114,7 +100,7 @@ const jsonLd = {
               </p>
             </div>
             <div class="text-xs font-semibold" style="color: var(--accent-primary);">
-              Explore →
+              Explore
             </div>
           </a>
         ))}

@@ -47,8 +47,8 @@ export const ExportResultCard: React.FC = () => {
       });
       setSavedNotice(mode === 'picker' ? 'Saved directly to disk.' : 'Download started.');
       setTimeout(() => setSavedNotice(null), 3000);
-    } catch {
-      // user canceled picker
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setSavedNotice('Could not save this file. Your result is still ready; try Download again.');
     }
   };
 
@@ -191,7 +191,7 @@ export const ExportResultCard: React.FC = () => {
         </div>
       </div>}
       {savedNotice && (
-        <p className="text-xs" style={{ color: 'var(--accent-emerald)' }}>
+        <p role="status" className="text-xs" style={{ color: 'var(--accent-emerald)' }}>
           {savedNotice}
         </p>
       )}
