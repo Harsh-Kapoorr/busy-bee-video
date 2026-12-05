@@ -101,7 +101,7 @@ const CompressImageTool: React.FC = () => {
         </label>
         <label className="space-y-1">
           <span className="font-semibold">Mode</span>
-          <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-full px-3 py-2 rounded-xl studio-control">
+          <select aria-label="Compression mode" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-full px-3 py-2 rounded-xl studio-control">
             <option value="quality">Quality Slider</option>
             <option value="target-kb">Exact Target KB</option>
           </select>

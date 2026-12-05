@@ -237,7 +237,7 @@ const SEEDS: ToolSeed[] = [
     ],
     faqs: [
       { q: 'Does Merge PDF reduce text sharpness or rasterize pages?', a: 'No. Pages are copied at the PDF object level so vector fonts, charts, and selectable text remain 100% crisp.' },
-      { q: 'Is there a file count or page limit when merging PDFs?', a: 'There is no artificial paywall or limit. Performance is bounded only by your device memory.' },
+      { q: 'Is there a file count or page limit when merging PDFs?', a: 'There is no paywall. Each batch accepts up to 50 files, under 100 MB each and 250 MB total. Available memory can impose smaller practical limits.' },
       { q: 'Are my merged PDF documents uploaded to a cloud server?', a: 'Never. Merging happens entirely inside your browser tab and works even in Airplane Mode.' },
     ],
   },

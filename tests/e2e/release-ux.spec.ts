@@ -30,6 +30,8 @@ test('draft saving is explicit, survives reload, and can be restored and deleted
   await expect(source).not.toHaveValue(draft);
   await settings.getByRole('button',{name:'Restore saved form',exact:true}).click();
   await expect(source).toHaveValue(draft);
+  await page.getByTestId('suite-tool-json-formatter').getByRole('button',{name:'Format (2 spaces)',exact:true}).click();
+  await expect(page.getByTestId('suite-tool-json-formatter').locator('textarea[readonly]')).toHaveValue(/"private_draft": "only saved by choice"/);
   await settings.getByRole('button',{name:'Delete saved form',exact:true}).click();
   expect(await page.evaluate(()=>localStorage.getItem('busybee-form-v1:json-formatter'))).toBeNull();
 });
@@ -78,7 +80,7 @@ test('image compression verifies the downloaded byte ceiling and reports resized
   const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=640;const ctx=c.getContext('2d')!;const image=ctx.createImageData(640,640);let seed=12345;for(let i=0;i<image.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)|0;image.data[i]=seed&255;image.data[i+1]=(seed>>>8)&255;image.data[i+2]=(seed>>>16)&255;image.data[i+3]=255;}ctx.putImageData(image,0,0);return c.toDataURL('image/png').split(',')[1]!;});
   const tool=page.getByTestId('suite-tool-compress-image');
   await tool.locator('input[type=file]').setInputFiles({name:'noise.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
-  await tool.getByLabel('Mode',{exact:true}).selectOption('target-kb');
+  await tool.getByLabel('Compression mode',{exact:true}).selectOption('target-kb');
   await tool.getByLabel('Max Size (KB)').fill('15');
   await tool.getByRole('button',{name:/^Compress .*Image/}).click();
   const pending=page.waitForEvent('download');await tool.getByRole('button',{name:'Save',exact:true}).click();

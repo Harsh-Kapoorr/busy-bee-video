@@ -176,9 +176,14 @@ const AudiogramMakerTool: React.FC = () => {
 
   const handleRender = async () => {
     if (!audioFile || !canvasRef.current) return;
+    if (typeof MediaRecorder === 'undefined' || typeof canvasRef.current.captureStream !== 'function') {
+      throw new Error('This browser cannot record an audiogram. Try a recent Chrome, Firefox, or Safari version. Your audio is unchanged.');
+    }
     setRecording(true);
+    const ac = new AudioContext();
+    let rafId = 0;
+    let combined: MediaStream | undefined;
     try {
-      const ac = new AudioContext();
       const audioBuf = await ac.decodeAudioData(await audioFile.arrayBuffer());
       const src = ac.createBufferSource();
       src.buffer = audioBuf;
@@ -189,7 +194,7 @@ const AudiogramMakerTool: React.FC = () => {
       analyser.connect(dest);
 
       const canvasStream = canvasRef.current.captureStream(30);
-      const combined = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+      combined = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
       const mimeType = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(type=>MediaRecorder.isTypeSupported(type));
       if (!mimeType) throw new Error('This browser cannot record an audiogram. Try a recent Chrome, Firefox, or Safari version. Your audio is unchanged.');
       const recorder = new MediaRecorder(combined, { mimeType });
@@ -204,7 +209,6 @@ const AudiogramMakerTool: React.FC = () => {
       });
 
       const freq = new Uint8Array(analyser.frequencyBinCount);
-      let rafId = 0;
       const tick = () => {
         analyser.getByteFrequencyData(freq);
         renderStaticPreview(freq);
@@ -221,8 +225,10 @@ const AudiogramMakerTool: React.FC = () => {
       src.stop();
       recorder.stop();
       await done;
-      await ac.close();
     } finally {
+      cancelAnimationFrame(rafId);
+      combined?.getTracks().forEach(track => track.stop());
+      await ac.close();
       setRecording(false);
     }
   };

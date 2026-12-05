@@ -60,6 +60,8 @@ export const SuiteToolShell: React.FC<SuiteToolShellProps> = ({
 }) => {
   const base = getBasePath();
   const workspace = useRef<HTMLDivElement>(null);
+  const [interactive,setInteractive] = useState(false);
+  useEffect(()=>setInteractive(true),[]);
   const files = useWorkspaceFiles(workspace);
   const { favorites, toggleFavorite, storageError } = useToolLibrary();
   useEffect(() => {
@@ -219,6 +221,7 @@ export const SuiteToolShell: React.FC<SuiteToolShellProps> = ({
               <button
                 type="button"
                 className="discovery-filter"
+                disabled={!interactive}
                 onClick={files.sample}
               >
                 Try a sample
@@ -227,6 +230,7 @@ export const SuiteToolShell: React.FC<SuiteToolShellProps> = ({
             <button
               type="button"
               className="discovery-filter"
+              disabled={!interactive}
               aria-pressed={favorites.includes(toolId)}
               onClick={() => toggleFavorite(toolId)}
             >
@@ -257,8 +261,7 @@ export const SuiteToolShell: React.FC<SuiteToolShellProps> = ({
             </div>
           )}
           <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-            Everything runs on your device. Large files may take longer.
-            File tools accept up to 50 files, each under 100 MB and 250 MB in total. Some tools have smaller limits; supported formats are listed below.
+            Local processing · Up to 50 files · 100 MB each · 250 MB total. Tool-specific formats and smaller limits are listed below.
           </p>
           <div
             ref={workspace}
@@ -276,6 +279,7 @@ export const SuiteToolShell: React.FC<SuiteToolShellProps> = ({
               }
             }}
           >
+            <fieldset disabled={!interactive} className="min-w-0 border-0 p-0 m-0">
             <ToolErrorBoundary key={session} onRetry={() => location.reload()}>
             <Suspense
               fallback={
@@ -287,6 +291,7 @@ export const SuiteToolShell: React.FC<SuiteToolShellProps> = ({
               {renderTool()}
             </Suspense>
             </ToolErrorBoundary>
+            </fieldset>
           </div>
           <ToolResultPanel key={session} toolId={toolId} onReset={reset} />
           <LocalFormSettings root={workspace} toolId={toolId} />

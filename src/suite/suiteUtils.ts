@@ -20,6 +20,8 @@ export function downloadBlob(blob: Blob, filename: string, report = true): void 
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.tabIndex = -1;
+  a.setAttribute('aria-hidden', 'true');
   document.body.appendChild(a);
   a.click();
   setTimeout(() => a.remove(), 1500);
